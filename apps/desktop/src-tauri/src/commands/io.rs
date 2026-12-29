@@ -5,11 +5,11 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 use stat_core::prelude::{DatasetSummary, SerializedStatError};
 use stat_io::{
-    list_excel_sheets as io_list_excel_sheets, CsvReadOptions, CsvWriteOptions, ExcelReadOptions,
-    ExcelSheetInfo, ExcelWriteOptions, FileFormat, FileInspection, ReadOptions, SavCompression,
-    SavWriteOptions, WriteOptions,
+    list_excel_sheets as io_list_excel_sheets, CsvReadOptions, CsvWriteOptions, DatabaseConnector,
+    ExcelReadOptions, ExcelSheetInfo, ExcelWriteOptions, FileFormat, FileInspection, ReadOptions,
+    SavCompression, SavWriteOptions, SqliteConnector, TableInfo, WriteOptions,
 };
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager};
 
 use crate::events::{emit_dataset_changed, emit_status_message, StatusLevel};
 use crate::state::{to_ipc_io_error, AppState};
@@ -125,47 +125,76 @@ fn build_write_options(req: Option<SaveFileRequest>) -> WriteOptions {
 
 /// Inspects a file's format, byte size, and Excel sheets without loading all data.
 #[tauri::command]
-pub fn inspect_file(path: String) -> Result<FileInspection, SerializedStatError> {
-    stat_io::inspect_file(PathBuf::from(path)).map_err(to_ipc_io_error)
+pub async fn inspect_file(path: String) -> Result<FileInspection, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        stat_io::inspect_file(PathBuf::from(path)).map_err(to_ipc_io_error)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })?
 }
 
 /// Lists worksheets in an `.xlsx` / `.xls` / `.ods` workbook.
 #[tauri::command]
-pub fn list_excel_sheets(path: String) -> Result<Vec<ExcelSheetInfo>, SerializedStatError> {
-    io_list_excel_sheets(PathBuf::from(path)).map_err(to_ipc_io_error)
+pub async fn list_excel_sheets(path: String) -> Result<Vec<ExcelSheetInfo>, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        io_list_excel_sheets(PathBuf::from(path)).map_err(to_ipc_io_error)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })?
 }
 
 /// Reads any supported data/project file via `stat-io` into the multi-dataset session.
 #[tauri::command]
-pub fn open_dataset_file(
+pub async fn open_dataset_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
     options: Option<OpenFileRequest>,
 ) -> Result<DatasetSummary, SerializedStatError> {
-    let t0 = std::time::Instant::now();
+    let app_clone = app.clone();
+    let path_for_task = path.clone();
+    let summary = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let t0 = std::time::Instant::now();
+        let path_buf = PathBuf::from(&path_for_task);
+        let read_opts = build_read_options(options);
+        let format_label = read_opts
+            .format
+            .map(|f| format!("{f:?}"))
+            .unwrap_or_else(|| "Auto".to_string());
+        let summary = match state.open_file(&path_buf, read_opts) {
+            Ok(s) => s,
+            Err(e) => {
+                tracing::error!(path = %path_for_task, format = %format_label, error = %e.message, "Failed to open dataset file");
+                return Err(e);
+            }
+        };
+        tracing::info!(
+            path = %path_for_task,
+            format = %format_label,
+            rows = summary.row_count,
+            vars = summary.var_count,
+            duration_ms = t0.elapsed().as_millis(),
+            "Opened dataset file"
+        );
+        Ok(summary)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+
+    let state = app.state::<AppState>();
     let path_buf = PathBuf::from(&path);
-    let read_opts = build_read_options(options);
-    let format_label = read_opts
-        .format
-        .map(|f| format!("{f:?}"))
-        .unwrap_or_else(|| "Auto".to_string());
-    let summary = match state.open_file(&path_buf, read_opts) {
-        Ok(s) => s,
-        Err(e) => {
-            tracing::error!(path = %path, format = %format_label, error = %e.message, "Failed to open dataset file");
-            return Err(e);
-        }
-    };
-    let elapsed_ms = t0.elapsed().as_millis();
-    tracing::info!(
-        path = %path,
-        format = %format_label,
-        rows = summary.row_count,
-        vars = summary.var_count,
-        duration_ms = elapsed_ms,
-        "Opened dataset file"
-    );
     emit_dataset_changed(&app, &state)?;
     emit_status_message(
         &app,
@@ -185,39 +214,110 @@ pub fn open_dataset_file(
 
 /// Saves or exports the active dataset to `path` (or its current `file_path` when `path` is `None`).
 #[tauri::command]
-pub fn save_dataset_file(
+pub async fn save_dataset_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: Option<String>,
     options: Option<SaveFileRequest>,
 ) -> Result<DatasetSummary, SerializedStatError> {
-    let t0 = std::time::Instant::now();
-    let path_buf = path.as_deref().map(PathBuf::from);
-    let write_opts = build_write_options(options);
-    let format_label = write_opts
-        .format
-        .map(|f| format!("{f:?}"))
-        .unwrap_or_else(|| "Auto".to_string());
-    let summary = match state.save_active_file(path_buf.as_deref(), write_opts) {
-        Ok(s) => s,
-        Err(e) => {
-            tracing::error!(path = ?path, format = %format_label, error = %e.message, "Failed to save dataset file");
-            return Err(e);
-        }
-    };
-    let elapsed_ms = t0.elapsed().as_millis();
+    let app_clone = app.clone();
+    let summary = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let t0 = std::time::Instant::now();
+        let path_buf = path.as_deref().map(PathBuf::from);
+        let write_opts = build_write_options(options);
+        let format_label = write_opts
+            .format
+            .map(|f| format!("{f:?}"))
+            .unwrap_or_else(|| "Auto".to_string());
+        let summary = match state.save_active_file(path_buf.as_deref(), write_opts) {
+            Ok(s) => s,
+            Err(e) => {
+                tracing::error!(path = ?path, format = %format_label, error = %e.message, "Failed to save dataset file");
+                return Err(e);
+            }
+        };
+        let saved_path = summary
+            .file_path
+            .as_ref()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|| summary.name.clone());
+        tracing::info!(
+            path = %saved_path,
+            format = %format_label,
+            duration_ms = t0.elapsed().as_millis(),
+            "Saved dataset file"
+        );
+        Ok(summary)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+
+    let state = app.state::<AppState>();
     let saved_path = summary
         .file_path
         .as_ref()
         .map(|p| p.display().to_string())
         .unwrap_or_else(|| summary.name.clone());
-    tracing::info!(
-        path = %saved_path,
-        format = %format_label,
-        duration_ms = elapsed_ms,
-        "Saved dataset file"
-    );
     emit_dataset_changed(&app, &state)?;
     emit_status_message(&app, format!("Saved '{saved_path}'"), StatusLevel::Info)?;
+    Ok(summary)
+}
+
+/// Lists tables and views in a local SQLite database file for the Database Import Wizard.
+#[tauri::command]
+pub async fn list_sqlite_tables(path: String) -> Result<Vec<TableInfo>, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let conn = SqliteConnector::open(&path).map_err(to_ipc_io_error)?;
+        conn.list_tables().map_err(to_ipc_io_error)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })?
+}
+
+/// Executes a SQL query against a local SQLite database and loads the result as a new dataset.
+#[tauri::command]
+pub async fn import_sqlite_query(
+    app: AppHandle,
+    path: String,
+    sql: String,
+    dataset_name: Option<String>,
+) -> Result<DatasetSummary, SerializedStatError> {
+    let app_clone = app.clone();
+    let summary = tauri::async_runtime::spawn_blocking(move || {
+        let conn = SqliteConnector::open(&path).map_err(to_ipc_io_error)?;
+        let name = dataset_name
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("SQLiteQuery");
+        let ds = conn.import_query(&sql, name).map_err(to_ipc_io_error)?;
+        let state = app_clone.state::<AppState>();
+        state.insert_loaded_dataset(ds)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+
+    let state = app.state::<AppState>();
+    emit_dataset_changed(&app, &state)?;
+    emit_status_message(
+        &app,
+        format!(
+            "Imported SQLite query '{}' ({} cases, {} vars)",
+            summary.name, summary.row_count, summary.var_count
+        ),
+        StatusLevel::Info,
+    )?;
     Ok(summary)
 }

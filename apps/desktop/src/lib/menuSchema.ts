@@ -30,13 +30,6 @@ export interface TopMenuDef {
 
 const sep = (id: string): MenuItemDef => ({ id, separator: true });
 
-const planned = (id: string, label: string, stage: string, shortcut?: string): MenuItemDef => ({
-  id,
-  label,
-  shortcut,
-  plannedStage: stage,
-});
-
 export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
   {
     id: "file",
@@ -75,7 +68,7 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
           {
             id: "file.import.database",
             label: "Database",
-            children: [planned("file.import.database.query", "New Query...", "Tahap 4 (Database Wizard UI)")],
+            children: [{ id: "file.import.database.query", label: "New Query (SQLite)..." }],
           },
         ],
       },
@@ -93,6 +86,7 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
           { id: "file.export.dta", label: "Stata (.dta)..." },
         ],
       },
+      { id: "file.print", label: "Print...", shortcut: "Ctrl+P" },
       sep("file.sep2"),
       {
         id: "file.recent",
@@ -115,16 +109,17 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
       { id: "edit.copy", label: "Copy", shortcut: "Ctrl+C" },
       { id: "edit.paste", label: "Paste", shortcut: "Ctrl+V" },
       { id: "edit.clear", label: "Clear", shortcut: "Del" },
+      { id: "edit.select_all", label: "Select All", shortcut: "Ctrl+A" },
       sep("edit.sep2"),
       { id: "edit.insert_var", label: "Insert Variable" },
       { id: "edit.insert_cases", label: "Insert Cases" },
       sep("edit.sep3"),
       { id: "edit.find", label: "Find...", shortcut: "Ctrl+F" },
       { id: "edit.replace", label: "Replace...", shortcut: "Ctrl+H" },
-      { id: "edit.goto_case", label: "Go to Case...", shortcut: "Ctrl+G" },
+      { id: "edit.goto_case", label: "Go to Case / Line...", shortcut: "Ctrl+G" },
       { id: "edit.goto_var", label: "Go to Variable..." },
       sep("edit.sep4"),
-      planned("edit.options", "Options...", "Tahap 5"),
+      { id: "edit.options", label: "Options..." },
     ],
   },
   {
@@ -175,10 +170,10 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
     id: "data",
     label: "Data",
     items: [
-      planned("data.define_props", "Define Variable Properties...", "Tahap 6"),
-      planned("data.set_measurement", "Set Measurement Level for Unknown", "Tahap 6"),
-      planned("data.copy_props", "Copy Data Properties...", "Tahap 6"),
-      planned("data.define_dates", "Define Dates and Times...", "Tahap 6"),
+      { id: "data.define_props", label: "Define Variable Properties..." },
+      { id: "data.set_measurement", label: "Set Measurement Level for Unknown" },
+      { id: "data.copy_props", label: "Copy Data Properties..." },
+      { id: "data.define_dates", label: "Define Dates and Times..." },
       { id: "data.define_mrsets", label: "Define Multiple Response Sets..." },
       sep("data.sep1"),
       {
@@ -237,10 +232,10 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
       },
       { id: "transform.rank", label: "Rank Cases..." },
       sep("transform.sep3"),
-      planned("transform.date_wizard", "Date and Time Wizard...", "Tahap 6"),
-      planned("transform.time_series", "Create Time Series...", "Tahap 11"),
+      { id: "transform.date_wizard", label: "Date and Time Wizard..." },
+      { id: "transform.time_series", label: "Create Time Series..." },
       { id: "transform.replace_missing", label: "Replace Missing Values..." },
-      planned("transform.rng", "Random Number Generators...", "Tahap 6"),
+      { id: "transform.rng", label: "Random Number Generators..." },
     ],
   },
   {

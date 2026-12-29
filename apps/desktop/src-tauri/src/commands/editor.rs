@@ -5,7 +5,7 @@ use stat_core::prelude::{
     BulkPasteResult, DatasetPage, FindMatch, FindOptions, SerializedStatError, VariableMetadata,
     VariableType,
 };
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::events::{emit_data_mutated, emit_dataset_changed, emit_status_message, StatusLevel};
 use crate::state::{ActiveSessionSnapshot, AppState};
@@ -53,12 +53,21 @@ pub fn get_variable_definitions(
 
 /// Returns a virtual-scrolled window of rows respecting `show_value_labels`.
 #[tauri::command]
-pub fn get_data_page(
-    state: State<'_, AppState>,
+pub async fn get_data_page(
+    app: AppHandle,
     offset: usize,
     limit: usize,
 ) -> Result<DatasetPage, SerializedStatError> {
-    state.preview_page(offset, limit)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        state.preview_page(offset, limit)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })?
 }
 
 /// Sets a single cell by `(row_index, var_name)`.
@@ -266,11 +275,21 @@ pub fn redo_edit(
 
 /// Loads the built-in 50-case Indonesian student research sample dataset.
 #[tauri::command]
-pub fn load_sample_dataset(
+pub async fn load_sample_dataset(
     app: AppHandle,
-    state: State<'_, AppState>,
 ) -> Result<ActiveSessionSnapshot, SerializedStatError> {
-    let summary = state.load_sample_dataset()?;
+    let app_clone = app.clone();
+    let summary = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.load_sample_dataset()
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     emit_status_message(
         &app,
         format!(

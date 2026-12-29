@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { SPSS_MENU_SCHEMA, type MenuItemDef, type TopMenuDef } from "../lib/menuSchema";
-import { tauriApi } from "../lib/tauriApi";
+import { extractErrorMessage, tauriApi } from "../lib/tauriApi";
 import { useAppStore } from "../store/useAppStore";
 
 interface MenuBarProps {
@@ -17,20 +17,27 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 }) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const onSyntaxActionRef = useRef(onSyntaxAction);
+  const onOutputActionRef = useRef(onOutputAction);
+  onSyntaxActionRef.current = onSyntaxAction;
+  onOutputActionRef.current = onOutputAction;
 
   const uiPrefs = useAppStore((s) => s.uiPrefs);
   const activeTab = useAppStore((s) => s.activeTab);
   const recentFiles = useAppStore((s) => s.recentFiles);
   const openDatasets = useAppStore((s) => s.openDatasets);
   const activeDataset = useAppStore((s) => s.activeDataset);
+  const variableList = useAppStore((s) => s.variableList);
   const openWindows = useAppStore((s) => s.openWindows);
   const canUndo = useAppStore((s) => s.canUndo);
   const canRedo = useAppStore((s) => s.canRedo);
   const undoLabel = useAppStore((s) => s.undoLabel);
   const redoLabel = useAppStore((s) => s.redoLabel);
+  const outputSnapshot = useAppStore((s) => s.outputSnapshot);
 
   const newDataset = useAppStore((s) => s.newDataset);
   const setActiveDataset = useAppStore((s) => s.setActiveDataset);
+  const applySnapshot = useAppStore((s) => s.applySnapshot);
   const openFileFlow = useAppStore((s) => s.openFileFlow);
   const saveActiveFlow = useAppStore((s) => s.saveActiveFlow);
   const updatePrefs = useAppStore((s) => s.updatePrefs);
@@ -60,6 +67,34 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const setProductionModalOpen = useAppStore((s) => s.setProductionModalOpen);
   const setScriptBridgeModalOpen = useAppStore((s) => s.setScriptBridgeModalOpen);
   const setOmsModalOpen = useAppStore((s) => s.setOmsModalOpen);
+
+  const handleSetUnknownMeasurement = async () => {
+    const unknownVars = variableList.filter((v) => v.measure === "unknown");
+    if (unknownVars.length === 0) {
+      pushToast("Semua variabel sudah memiliki Measurement Level.", "info");
+      return;
+    }
+    try {
+      let lastSnap = null;
+      for (const v of unknownVars) {
+        const inferred =
+          v.var_type.kind === "string" || v.value_labels.length > 0 ? "nominal" : "scale";
+        lastSnap = await tauriApi.updateVariableMetadata(v.name, {
+          ...v,
+          measure: inferred,
+        });
+      }
+      if (lastSnap) {
+        await applySnapshot(lastSnap);
+      }
+      pushToast(
+        `Measurement Level diperbarui otomatis untuk ${unknownVars.length} variabel.`,
+        "info",
+      );
+    } catch (err) {
+      pushToast(extractErrorMessage(err), "error");
+    }
+  };
 
   const executeItem = (item: MenuItemDef) => {
     setOpenMenuId(null);
@@ -129,6 +164,9 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           if (picked) await openFileFlow(picked, "auto");
         })();
         return;
+      case "file.import.database.query":
+        openDialog("import_database");
+        return;
       case "file.save":
         if (onSyntaxAction) {
           onSyntaxAction("save");
@@ -166,6 +204,15 @@ export const MenuBar: React.FC<MenuBarProps> = ({
       case "file.export.dta":
         void saveActiveFlow(true, "dta");
         return;
+      case "file.print":
+        if (onSyntaxAction) {
+          onSyntaxAction("print");
+        } else if (onOutputAction) {
+          onOutputAction("print");
+        } else {
+          window.print();
+        }
+        return;
       case "file.exit":
         if (onRequestExit) {
           onRequestExit();
@@ -175,22 +222,61 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         return;
 
       case "edit.undo":
-        void undoEdit();
+        if (onSyntaxAction) {
+          onSyntaxAction("undo");
+        } else if (onOutputAction) {
+          onOutputAction("undo");
+        } else {
+          void undoEdit();
+        }
         return;
       case "edit.redo":
-        void redoEdit();
+        if (onSyntaxAction) {
+          onSyntaxAction("redo");
+        } else if (onOutputAction) {
+          onOutputAction("redo");
+        } else {
+          void redoEdit();
+        }
         return;
       case "edit.cut":
-        void cutFocusedCellToClipboard();
+        if (onSyntaxAction) {
+          onSyntaxAction("cut");
+        } else {
+          void cutFocusedCellToClipboard();
+        }
         return;
       case "edit.copy":
-        void copyFocusedCellToClipboard();
+        if (onSyntaxAction) {
+          onSyntaxAction("copy");
+        } else if (onOutputAction) {
+          onOutputAction("copy");
+        } else {
+          void copyFocusedCellToClipboard();
+        }
         return;
       case "edit.paste":
-        void pasteFromClipboardAtFocused();
+        if (onSyntaxAction) {
+          onSyntaxAction("paste");
+        } else {
+          void pasteFromClipboardAtFocused();
+        }
         return;
       case "edit.clear":
-        void clearFocusedOrSelectedCells();
+        if (onSyntaxAction) {
+          onSyntaxAction("clear");
+        } else if (onOutputAction) {
+          onOutputAction("clear");
+        } else {
+          void clearFocusedOrSelectedCells();
+        }
+        return;
+      case "edit.select_all":
+        if (onSyntaxAction) {
+          onSyntaxAction("select_all");
+        } else {
+          pushToast("Gunakan klik header baris/kolom untuk memilih data pada grid.", "info");
+        }
         return;
       case "edit.insert_var":
         void insertVariableAtFocused();
@@ -199,16 +285,31 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         void insertCaseAtFocused();
         return;
       case "edit.find":
-        openFindReplaceModal("find");
+        if (onSyntaxAction) {
+          onSyntaxAction("find");
+        } else {
+          openFindReplaceModal("find");
+        }
         return;
       case "edit.replace":
-        openFindReplaceModal("replace");
+        if (onSyntaxAction) {
+          onSyntaxAction("replace");
+        } else {
+          openFindReplaceModal("replace");
+        }
         return;
       case "edit.goto_case":
-        openGoToModal("case");
+        if (onSyntaxAction) {
+          onSyntaxAction("goto_line");
+        } else {
+          openGoToModal("case");
+        }
         return;
       case "edit.goto_var":
         openGoToModal("variable");
+        return;
+      case "edit.options":
+        openDialog("edit_options");
         return;
 
       case "view.status_bar":
@@ -243,6 +344,19 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         return;
 
       // Menu Data
+      case "data.define_props":
+        setActiveTab("variable");
+        void openWindow("data_editor");
+        return;
+      case "data.set_measurement":
+        void handleSetUnknownMeasurement();
+        return;
+      case "data.copy_props":
+        openDialog("utilities_variables");
+        return;
+      case "data.define_dates":
+        openDialog("compute");
+        return;
       case "data.define_mrsets":
         openDialog("analyze_mr_define");
         return;
@@ -289,12 +403,14 @@ export const MenuBar: React.FC<MenuBarProps> = ({
 
       // Menu Transform
       case "transform.compute":
+      case "transform.date_wizard":
         openDialog("compute");
         return;
       case "transform.count":
         openDialog("count_values");
         return;
       case "transform.shift":
+      case "transform.time_series":
         openDialog("shift_values");
         return;
       case "transform.recode_same":
@@ -324,6 +440,9 @@ export const MenuBar: React.FC<MenuBarProps> = ({
         return;
       case "transform.replace_missing":
         openDialog("replace_missing");
+        return;
+      case "transform.rng":
+        openDialog("transform_rng");
         return;
 
       // Menu Analyze (Stage 8: stat-base)
@@ -725,38 +844,84 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           (target.tagName === "INPUT" ||
             target.tagName === "TEXTAREA" ||
             target.isContentEditable);
+        const syntaxAction = onSyntaxActionRef.current;
+        const outputAction = onOutputActionRef.current;
 
         if (k === "n") {
           e.preventDefault();
-          void newDataset();
+          if (syntaxAction) syntaxAction("new");
+          else if (outputAction) outputAction("new");
+          else void newDataset();
         } else if (k === "o") {
           e.preventDefault();
-          void openFileFlow(undefined, "auto");
+          if (syntaxAction) syntaxAction("open");
+          else if (outputAction) outputAction("open");
+          else void openFileFlow(undefined, "auto");
         } else if (k === "s" && e.shiftKey) {
           e.preventDefault();
-          void saveActiveFlow(true);
+          if (syntaxAction) syntaxAction("save_as");
+          else if (outputAction) outputAction("save_as");
+          else void saveActiveFlow(true);
         } else if (k === "s") {
           e.preventDefault();
-          void saveActiveFlow(false);
+          if (syntaxAction) syntaxAction("save");
+          else if (outputAction) outputAction("save");
+          else void saveActiveFlow(false);
+        } else if (k === "p") {
+          e.preventDefault();
+          if (syntaxAction) syntaxAction("print");
+          else if (outputAction) outputAction("print");
+          else window.print();
         } else if (k === "f") {
-          e.preventDefault();
-          openFindReplaceModal("find");
+          if (syntaxAction) {
+            e.preventDefault();
+            syntaxAction("find");
+          } else if (!outputAction) {
+            e.preventDefault();
+            openFindReplaceModal("find");
+          }
         } else if (k === "h") {
-          e.preventDefault();
-          openFindReplaceModal("replace");
+          if (syntaxAction) {
+            e.preventDefault();
+            syntaxAction("replace");
+          } else if (!outputAction) {
+            e.preventDefault();
+            openFindReplaceModal("replace");
+          }
         } else if (k === "g") {
-          e.preventDefault();
-          openGoToModal("case");
-        } else if (k === "t") {
+          if (syntaxAction) {
+            e.preventDefault();
+            syntaxAction("goto_line");
+          } else if (!outputAction) {
+            e.preventDefault();
+            openGoToModal("case");
+          }
+        } else if (k === "t" && !syntaxAction && !outputAction) {
           e.preventDefault();
           toggleDataVariableTab();
         } else if (k === "z" && !inTextField) {
+          if (syntaxAction) {
+            // Let CodeMirror handle Undo/Redo natively
+            return;
+          }
           e.preventDefault();
-          if (e.shiftKey) void redoEdit();
-          else void undoEdit();
+          if (outputAction) {
+            outputAction(e.shiftKey ? "redo" : "undo");
+          } else if (e.shiftKey) {
+            void redoEdit();
+          } else {
+            void undoEdit();
+          }
         } else if (k === "y" && !inTextField) {
+          if (syntaxAction) {
+            return;
+          }
           e.preventDefault();
-          void redoEdit();
+          if (outputAction) {
+            outputAction("redo");
+          } else {
+            void redoEdit();
+          }
         }
       }
     };
@@ -776,6 +941,17 @@ export const MenuBar: React.FC<MenuBarProps> = ({
     undoEdit,
     redoEdit,
   ]);
+
+  const effectiveCanUndo = onSyntaxAction
+    ? true
+    : onOutputAction
+      ? Boolean(outputSnapshot?.can_undo)
+      : canUndo;
+  const effectiveCanRedo = onSyntaxAction
+    ? true
+    : onOutputAction
+      ? Boolean(outputSnapshot?.can_redo)
+      : canRedo;
 
   const isChecked = (key?: MenuItemDef["checkedKey"]): boolean => {
     switch (key) {
@@ -807,10 +983,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   const resolveItems = (menu: TopMenuDef): MenuItemDef[] => {
     return menu.items.flatMap((item): MenuItemDef[] => {
       if (item.id === "edit.undo") {
-        return [{ ...item, label: undoLabel ? `Undo: ${undoLabel}` : "Undo" }];
+        const label = onSyntaxAction || onOutputAction ? "Undo" : undoLabel ? `Undo: ${undoLabel}` : "Undo";
+        return [{ ...item, label }];
       }
       if (item.id === "edit.redo") {
-        return [{ ...item, label: redoLabel ? `Redo: ${redoLabel}` : "Redo" }];
+        const label = onSyntaxAction || onOutputAction ? "Redo" : redoLabel ? `Redo: ${redoLabel}` : "Redo";
+        return [{ ...item, label }];
       }
       if (item.dynamicKind === "recent_files") {
         const children: MenuItemDef[] =
@@ -846,7 +1024,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   return (
     <div
       ref={barRef}
-      className="relative z-40 flex h-7 shrink-0 items-center border-b px-1 text-[12px]"
+      className="no-print relative z-40 flex h-7 shrink-0 items-center border-b px-1 text-[12px]"
       style={{
         backgroundColor: "var(--snv-chrome-bg)",
         borderColor: "var(--snv-border)",
@@ -880,8 +1058,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({
                 onSelect={executeItem}
                 activeDatasetId={activeDataset?.id}
                 openWindows={openWindows}
-                canUndo={canUndo}
-                canRedo={canRedo}
+                canUndo={effectiveCanUndo}
+                canRedo={effectiveCanRedo}
               />
             )}
           </div>

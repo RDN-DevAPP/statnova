@@ -74,6 +74,7 @@ import type {
   SyntaxDocument,
   SyntaxPastedPayload,
   SyntaxValidationResponse,
+  TableInfo,
   TransformCommandResponse,
   TransposeConfig,
   UiPreferences,
@@ -99,6 +100,7 @@ export const EVENT_SYNTAX_CHANGED = "statnova://syntax-changed";
 export const EVENT_SYNTAX_PASTED = "statnova://syntax-pasted";
 export const EVENT_OUTPUT_APPENDED = "statnova://output-appended";
 export const EVENT_OUTPUT_CHANGED = "statnova://output-changed";
+export const EVENT_CLOSE_CONFIRM_REQUESTED = "statnova://close-confirm-requested";
 
 declare global {
   interface Window {
@@ -1080,6 +1082,34 @@ export const tauriApi = {
     return picked ?? null;
   },
 
+  async listSqliteTables(path: string): Promise<TableInfo[]> {
+    return callCommand<TableInfo[]>("list_sqlite_tables", { path });
+  },
+
+  async importSqliteQuery(
+    path: string,
+    sql: string,
+    datasetName?: string,
+  ): Promise<DatasetSummary> {
+    return callCommand<DatasetSummary>("import_sqlite_query", {
+      path,
+      sql,
+      datasetName: datasetName ?? null,
+    });
+  },
+
+  async pickOpenSqliteFile(): Promise<string | null> {
+    if (!isTauriRuntime()) return null;
+    const picked = await dialogOpen({
+      multiple: false,
+      filters: [
+        { name: "SQLite Database (*.db, *.sqlite, *.sqlite3)", extensions: ["db", "sqlite", "sqlite3"] },
+        { name: "All Files", extensions: ["*"] },
+      ],
+    });
+    return typeof picked === "string" ? picked : null;
+  },
+
   // Stage 12: Charts, Custom Dialog Builder, Extension Hub & Engine Health
   async updateChartSpec(nodeId: string, spec: ChartSpec): Promise<OutputDocumentSnapshot> {
     return callCommand<OutputDocumentSnapshot>("update_chart_spec", { nodeId, spec });
@@ -1127,6 +1157,21 @@ export const tauriApi = {
   // Stage 13: Unsaved Changes, Persistent Logs & Startup File Arguments
   async getUnsavedSummary(): Promise<UnsavedSummary> {
     return callCommand<UnsavedSummary>("get_unsaved_summary");
+  },
+
+  async registerCloseGuard(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    return callCommand<void>("register_close_guard");
+  },
+
+  async unregisterCloseGuard(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    return callCommand<void>("unregister_close_guard");
+  },
+
+  async confirmCloseWindow(fullExit: boolean): Promise<void> {
+    if (!isTauriRuntime()) return;
+    return callCommand<void>("confirm_close_window", { fullExit });
   },
 
   async consumeStartupFiles(): Promise<StartupConsumeReport> {

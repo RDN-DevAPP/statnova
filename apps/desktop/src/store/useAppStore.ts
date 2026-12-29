@@ -206,7 +206,32 @@ export type ActiveDialogId =
   | "help_shortcuts"
   | "help_engine_health"
   | "help_check_updates"
-  | "help_licenses";
+  | "help_licenses"
+  | "edit_options"
+  | "transform_rng"
+  | "import_database";
+
+const RECENT_DIALOGS_KEY = "statnova.recent_dialogs";
+
+function loadRecentDialogs(): ActiveDialogId[] {
+  try {
+    const raw = window.localStorage.getItem(RECENT_DIALOGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is ActiveDialogId => typeof x === "string").slice(0, 12);
+  } catch {
+    return [];
+  }
+}
+
+function saveRecentDialogs(items: ActiveDialogId[]) {
+  try {
+    window.localStorage.setItem(RECENT_DIALOGS_KEY, JSON.stringify(items));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AppStoreState {
   initialized: boolean;
@@ -237,6 +262,7 @@ interface AppStoreState {
   findReplaceModal: FindReplaceModalState;
   variableModal: VariableModalTarget | null;
   activeDialog: ActiveDialogId | null;
+  recentDialogs: ActiveDialogId[];
 
   // Stage 6 Syntax, Output Log & Tools Modals
   syntaxDoc: SyntaxDocument | null;
@@ -250,7 +276,7 @@ interface AppStoreState {
   exportOutputModalOpen: boolean;
   omsModalOpen: boolean;
 
-  initialize: () => Promise<() => void>;
+  initialize: (route?: "data" | "output" | "syntax") => Promise<() => void>;
   refreshPreview: () => Promise<void>;
   applySnapshot: (snap: ActiveSessionSnapshot) => Promise<void>;
   setActiveTab: (tab: DataEditorTab) => void;
@@ -271,6 +297,7 @@ interface AppStoreState {
   closeVariableModal: () => void;
   openDialog: (dialog: ActiveDialogId) => void;
   closeDialog: () => void;
+  clearRecentDialogs: () => void;
 
   // Stage 6 actions
   refreshSyntaxState: () => Promise<void>;
@@ -472,6 +499,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   findReplaceModal: { open: false, tab: "find" },
   variableModal: null,
   activeDialog: null,
+  recentDialogs: loadRecentDialogs(),
 
   syntaxDoc: null,
   lastSyntaxPaste: null,
@@ -512,27 +540,66 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set((s) => ({ findReplaceModal: { ...s.findReplaceModal, open: false } })),
   openVariableModal: (kind, varName) => set({ variableModal: { kind, varName } }),
   closeVariableModal: () => set({ variableModal: null }),
-  openDialog: (dialog) => set({ activeDialog: dialog }),
+  openDialog: (dialog) => {
+    set((s) => {
+      const nextRecent = [dialog, ...s.recentDialogs.filter((d) => d !== dialog)].slice(0, 12);
+      saveRecentDialogs(nextRecent);
+      return { activeDialog: dialog, recentDialogs: nextRecent };
+    });
+  },
   closeDialog: () => set({ activeDialog: null }),
+  clearRecentDialogs: () => {
+    saveRecentDialogs([]);
+    set({ recentDialogs: [] });
+  },
 
   refreshPreview: async () => {
     const ds = get().activeDataset;
     if (!ds || ds.var_count === 0) {
-      set({ previewPage: null, variableList: [] });
+      if (get().variableList.length > 0 || get().previewPage !== null) {
+        set({ previewPage: null, variableList: [] });
+      }
       return;
     }
     try {
-      const [page, vars] = await Promise.all([
-        tauriApi.getDataPage(0, 50),
-        tauriApi.getVariableDefinitions(),
-      ]);
-      set({ previewPage: page, variableList: vars });
+      const vars = await tauriApi.getVariableDefinitions();
+      const prev = get().variableList;
+      // Avoid replacing variableList reference when definitions are identical
+      // so AG Grid columnDefs and dialogs do not rebuild unnecessarily.
+      if (prev.length === vars.length && JSON.stringify(prev) === JSON.stringify(vars)) {
+        return;
+      }
+      set({ variableList: vars });
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
     }
   },
 
   applySnapshot: async (snap) => {
+    const prev = get();
+    const sameActive =
+      prev.initialized &&
+      prev.activeDataset?.id === snap.active_dataset?.id &&
+      prev.dataVersion === snap.data_version &&
+      prev.activeDataset?.row_count === snap.active_dataset?.row_count &&
+      prev.activeDataset?.var_count === snap.active_dataset?.var_count &&
+      prev.activeDataset?.is_modified === snap.active_dataset?.is_modified &&
+      prev.activeDataset?.file_path === snap.active_dataset?.file_path &&
+      prev.activeDataset?.weight_variable === snap.active_dataset?.weight_variable &&
+      prev.activeDataset?.filter_variable === snap.active_dataset?.filter_variable &&
+      prev.canUndo === snap.can_undo &&
+      prev.canRedo === snap.can_redo &&
+      prev.openDatasets.length === snap.open_datasets.length &&
+      prev.uiPrefs.theme === snap.ui_prefs.theme &&
+      prev.uiPrefs.show_value_labels === snap.ui_prefs.show_value_labels &&
+      prev.uiPrefs.show_gridlines === snap.ui_prefs.show_gridlines &&
+      prev.uiPrefs.output_mode === snap.ui_prefs.output_mode;
+
+    if (sameActive) {
+      // Duplicate snapshot from both command return and broadcast event — skip redundant work.
+      return;
+    }
+
     syncDocumentTheme(snap.ui_prefs.theme);
     set({
       activeDataset: snap.active_dataset,
@@ -551,16 +618,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     await get().refreshPreview();
   },
 
-  initialize: async () => {
+  initialize: async (route = "data") => {
     try {
-      const [snap, syntaxDoc, outputLog, outputSnapshot] = await Promise.all([
-        tauriApi.getSessionSnapshot(),
-        tauriApi.getSyntaxState(),
-        tauriApi.getOutputLog(),
-        tauriApi.getOutputDocument(),
-      ]);
+      const snap = await tauriApi.getSessionSnapshot();
       await get().applySnapshot(snap);
-      set({ syntaxDoc, outputLog, outputSnapshot });
+      if (route === "syntax") {
+        const syntaxDoc = await tauriApi.getSyntaxState();
+        set({ syntaxDoc });
+      } else if (route === "output") {
+        const outputSnapshot = await tauriApi.getOutputDocument();
+        set({ outputSnapshot });
+      }
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
     }
@@ -572,7 +640,6 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       onPrefsChanged: (prefs) => {
         syncDocumentTheme(prefs.theme);
         set({ uiPrefs: prefs });
-        void get().refreshPreview();
       },
       onWindowsChanged: (windows) => {
         set({ openWindows: windows });
@@ -586,28 +653,36 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           dataVersion: Math.max(s.dataVersion, payload.version),
         }));
       },
-      onSyntaxChanged: (doc) => {
-        set({ syntaxDoc: doc });
-      },
-      onSyntaxPasted: (payload) => {
-        set((s) => ({
-          syntaxDoc: payload.document,
-          lastSyntaxPaste: {
-            seq: (s.lastSyntaxPaste?.seq ?? 0) + 1,
-            payload,
-          },
-        }));
-      },
-      onOutputAppended: (outputs) => {
-        if (outputs.length === 0) {
-          set({ outputLog: [] });
-        } else {
-          set((s) => ({ outputLog: [...s.outputLog, ...outputs] }));
-        }
-      },
-      onOutputChanged: (outputSnapshot) => {
-        set({ outputSnapshot });
-      },
+      ...(route === "syntax"
+        ? {
+            onSyntaxChanged: (doc: SyntaxDocument) => {
+              set({ syntaxDoc: doc });
+            },
+            onSyntaxPasted: (payload: SyntaxPastedPayload) => {
+              set((s) => ({
+                syntaxDoc: payload.document,
+                lastSyntaxPaste: {
+                  seq: (s.lastSyntaxPaste?.seq ?? 0) + 1,
+                  payload,
+                },
+              }));
+            },
+          }
+        : {}),
+      ...(route === "output"
+        ? {
+            onOutputAppended: (outputs: ProcedureOutput[]) => {
+              if (outputs.length === 0) {
+                set({ outputLog: [] });
+              } else {
+                set((s) => ({ outputLog: [...s.outputLog, ...outputs] }));
+              }
+            },
+            onOutputChanged: (outputSnapshot: OutputDocumentSnapshot) => {
+              set({ outputSnapshot });
+            },
+          }
+        : {}),
     });
 
     return () => {
@@ -757,7 +832,6 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       const updated = await tauriApi.updateUiPrefs(patch);
       syncDocumentTheme(updated.theme);
       set({ uiPrefs: updated });
-      await get().refreshPreview();
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
     }
@@ -767,7 +841,6 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     try {
       const updated = await tauriApi.toggleValueLabels();
       set((s) => ({ uiPrefs: updated, dataVersion: s.dataVersion + 1 }));
-      await get().refreshPreview();
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
     }
@@ -1140,7 +1213,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   saveSyntaxFileFlow: async (forceSaveAs = false, contentOverride) => {
     try {
-      const current = get().syntaxDoc;
+      const current = get().syntaxDoc ?? (await tauriApi.getSyntaxState());
       let targetPath = !forceSaveAs ? current?.file_path ?? null : null;
       if (!targetPath) {
         const defaultName = current?.title?.endsWith(".sps")
@@ -1229,7 +1302,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   saveOutputFileFlow: async (forceSaveAs = false) => {
     try {
-      const current = get().outputSnapshot?.active_document;
+      const snap = get().outputSnapshot ?? (await tauriApi.getOutputDocument());
+      const current = snap?.active_document;
       let targetPath = !forceSaveAs ? current?.file_path ?? null : null;
       if (!targetPath) {
         const defaultName = current?.title?.endsWith(".snvo")

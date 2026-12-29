@@ -750,6 +750,46 @@ impl AppState {
         Ok(summary)
     }
 
+    /// Inserts an already-loaded [`Dataset`] (e.g., from a SQLite database query) as the
+    /// active dataset, replacing an untouched initial empty placeholder when present.
+    pub fn insert_loaded_dataset(
+        &self,
+        mut ds: Dataset,
+    ) -> Result<DatasetSummary, SerializedStatError> {
+        let mut guard = self.inner.write().map_err(|_| lock_poisoned_error())?;
+
+        let replace_placeholder = guard.datasets.len() == 1
+            && guard
+                .datasets
+                .values()
+                .next()
+                .is_some_and(|d| d.var_count() == 0 && d.file_path.is_none() && !d.is_modified);
+        if replace_placeholder {
+            guard.datasets.clear();
+        }
+
+        let trimmed = ds.name.trim().to_string();
+        let name_taken = !trimmed.is_empty() && guard.datasets.values().any(|d| d.name == trimmed);
+        if trimmed.is_empty() || name_taken {
+            ds.name = Self::next_dataset_name(&mut guard);
+        } else {
+            ds.name = trimmed;
+        }
+        ds.is_modified = false;
+
+        let id = ds.id;
+        let summary = ds.summary();
+        guard.datasets.insert(id, ds);
+        guard.histories.insert(id, EditHistory::new());
+        guard.data_versions.insert(id, 1);
+        guard.active_dataset_id = Some(id);
+        guard.status_message = format!(
+            "Imported '{}' ({} cases, {} variables)",
+            summary.name, summary.row_count, summary.var_count
+        );
+        Ok(summary)
+    }
+
     /// Saves the active dataset to `path` via `stat-io`, clears `is_modified`, and updates `recent_files`.
     pub fn save_active_file(
         &self,

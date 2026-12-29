@@ -130,6 +130,12 @@ export interface FileInspection {
   summary: string | null;
 }
 
+export interface TableInfo {
+  schema: string | null;
+  name: string;
+  table_type: string;
+}
+
 export type AppTheme = "classic_light" | "modern_dark";
 export type OutputViewMode = "classic_viewer" | "workbook_mode";
 

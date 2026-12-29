@@ -1,8 +1,6 @@
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Database, FolderOpen, Sparkles, X } from "lucide-react";
-import { AboutModal } from "../components/AboutModal";
 import { MenuBar } from "../components/MenuBar";
-import { OpenFileModal } from "../components/OpenFileModal";
 import { StatusBar } from "../components/StatusBar";
 import { ToastHost } from "../components/ToastHost";
 import { Toolbar } from "../components/Toolbar";
@@ -10,38 +8,82 @@ import { UnsavedChangesModal, useUnsavedCloseGuard } from "../components/Unsaved
 import { isTauriRuntime, tauriApi } from "../lib/tauriApi";
 import { DataViewGrid } from "../components/editor/DataViewGrid";
 import { FormulaBar } from "../components/editor/FormulaBar";
-import { VariableViewGrid } from "../components/editor/VariableViewGrid";
-import { FindReplaceModal } from "../components/editor/modals/FindReplaceModal";
-import { GoToModal } from "../components/editor/modals/GoToModal";
-import { MissingValuesModal } from "../components/editor/modals/MissingValuesModal";
-import { ValueLabelsModal } from "../components/editor/modals/ValueLabelsModal";
-import { VariableTypeModal } from "../components/editor/modals/VariableTypeModal";
-import { ComputeVariableDialog } from "../components/dialogs/transform/ComputeVariableDialog";
-import { RecodeDialog } from "../components/dialogs/transform/RecodeDialog";
-import { AutomaticRecodeDialog } from "../components/dialogs/transform/AutomaticRecodeDialog";
-import { DummyVariablesDialog } from "../components/dialogs/transform/DummyVariablesDialog";
-import { BinningDialog } from "../components/dialogs/transform/BinningDialog";
-import { RankCasesDialog } from "../components/dialogs/transform/RankCasesDialog";
-import { CountValuesDialog } from "../components/dialogs/transform/CountValuesDialog";
-import { ShiftValuesDialog } from "../components/dialogs/transform/ShiftValuesDialog";
-import { ReplaceMissingDialog } from "../components/dialogs/transform/ReplaceMissingDialog";
-import { SplitFileDialog } from "../components/dialogs/data/SplitFileDialog";
-import { SelectCasesDialog } from "../components/dialogs/data/SelectCasesDialog";
-import { WeightCasesDialog } from "../components/dialogs/data/WeightCasesDialog";
-import { SortCasesDialog } from "../components/dialogs/data/SortCasesDialog";
-import { SortVariablesDialog } from "../components/dialogs/data/SortVariablesDialog";
-import { TransposeDialog } from "../components/dialogs/data/TransposeDialog";
-import { MergeFilesDialog } from "../components/dialogs/data/MergeFilesDialog";
-import { RestructureDialog } from "../components/dialogs/data/RestructureDialog";
-import { AggregateDialog } from "../components/dialogs/data/AggregateDialog";
-import { DuplicateUnusualDialog } from "../components/dialogs/data/DuplicateUnusualDialog";
-import { DataValidationDialog } from "../components/dialogs/data/DataValidationDialog";
-import { AutoDataPrepDialog } from "../components/dialogs/data/AutoDataPrepDialog";
-import { ProductionFacilityModal } from "../components/dialogs/ProductionFacilityModal";
-import { ScriptBridgeSettingsModal } from "../components/dialogs/ScriptBridgeSettingsModal";
 import { AnalyzeDialogsHost } from "../components/dialogs/analyze/AnalyzeDialogsHost";
-import { OmsControlPanelModal } from "../components/output/OmsControlPanelModal";
 import { useAppStore } from "../store/useAppStore";
+
+const VariableViewGrid = lazy(() =>
+  import("../components/editor/VariableViewGrid").then((m) => ({ default: m.VariableViewGrid })),
+);
+const OpenFileModal = lazy(() =>
+  import("../components/OpenFileModal").then((m) => ({ default: m.OpenFileModal })),
+);
+const AboutModal = lazy(() =>
+  import("../components/AboutModal").then((m) => ({ default: m.AboutModal })),
+);
+const VariableTypeModal = lazy(() =>
+  import("../components/editor/modals/VariableTypeModal").then((m) => ({
+    default: m.VariableTypeModal,
+  })),
+);
+const ValueLabelsModal = lazy(() =>
+  import("../components/editor/modals/ValueLabelsModal").then((m) => ({
+    default: m.ValueLabelsModal,
+  })),
+);
+const MissingValuesModal = lazy(() =>
+  import("../components/editor/modals/MissingValuesModal").then((m) => ({
+    default: m.MissingValuesModal,
+  })),
+);
+const GoToModal = lazy(() =>
+  import("../components/editor/modals/GoToModal").then((m) => ({ default: m.GoToModal })),
+);
+const FindReplaceModal = lazy(() =>
+  import("../components/editor/modals/FindReplaceModal").then((m) => ({
+    default: m.FindReplaceModal,
+  })),
+);
+const ProductionFacilityModal = lazy(() =>
+  import("../components/dialogs/ProductionFacilityModal").then((m) => ({
+    default: m.ProductionFacilityModal,
+  })),
+);
+const ScriptBridgeSettingsModal = lazy(() =>
+  import("../components/dialogs/ScriptBridgeSettingsModal").then((m) => ({
+    default: m.ScriptBridgeSettingsModal,
+  })),
+);
+const OmsControlPanelModal = lazy(() =>
+  import("../components/output/OmsControlPanelModal").then((m) => ({
+    default: m.OmsControlPanelModal,
+  })),
+);
+
+const LazyEditorModals: React.FC = () => {
+  const pendingImport = useAppStore((s) => s.pendingImport);
+  const aboutOpen = useAppStore((s) => s.aboutOpen);
+  const variableModal = useAppStore((s) => s.variableModal);
+  const goToOpen = useAppStore((s) => s.goToModal.open);
+  const findReplaceOpen = useAppStore((s) => s.findReplaceModal.open);
+  const productionModalOpen = useAppStore((s) => s.productionModalOpen);
+  const scriptBridgeModalOpen = useAppStore((s) => s.scriptBridgeModalOpen);
+  const omsModalOpen = useAppStore((s) => s.omsModalOpen);
+
+  return (
+    <Suspense fallback={null}>
+      {pendingImport && <OpenFileModal />}
+      {aboutOpen && <AboutModal />}
+      {variableModal?.kind === "type" && <VariableTypeModal />}
+      {variableModal?.kind === "values" && <ValueLabelsModal />}
+      {variableModal?.kind === "missing" && <MissingValuesModal />}
+      {goToOpen && <GoToModal />}
+      {findReplaceOpen && <FindReplaceModal />}
+      {productionModalOpen && <ProductionFacilityModal />}
+      {scriptBridgeModalOpen && <ScriptBridgeSettingsModal />}
+      {omsModalOpen && <OmsControlPanelModal />}
+    </Suspense>
+  );
+};
 
 export const DataEditorWindow: React.FC = () => {
   const activeDataset = useAppStore((s) => s.activeDataset);
@@ -166,7 +208,13 @@ export const DataEditorWindow: React.FC = () => {
       )}
 
       {/* Interactive AG Grid Workspace */}
-      {activeTab === "data" ? <DataViewGrid /> : <VariableViewGrid />}
+      {activeTab === "data" ? (
+        <DataViewGrid />
+      ) : (
+        <Suspense fallback={<div className="flex-1" />}>
+          <VariableViewGrid />
+        </Suspense>
+      )}
 
       {/* Bottom Sheet Tabs: Data View | Variable View */}
       <div
@@ -203,42 +251,9 @@ export const DataEditorWindow: React.FC = () => {
       </div>
 
       <StatusBar />
-      <OpenFileModal />
-      <AboutModal />
-      <VariableTypeModal />
-      <ValueLabelsModal />
-      <MissingValuesModal />
-      <GoToModal />
-      <FindReplaceModal />
-
-      {/* Stage 5 Transform & Data Dialogs */}
-      <ComputeVariableDialog />
-      <RecodeDialog />
-      <AutomaticRecodeDialog />
-      <DummyVariablesDialog />
-      <BinningDialog />
-      <RankCasesDialog />
-      <CountValuesDialog />
-      <ShiftValuesDialog />
-      <ReplaceMissingDialog />
-      <SplitFileDialog />
-      <SelectCasesDialog />
-      <WeightCasesDialog />
-      <SortCasesDialog />
-      <SortVariablesDialog />
-      <TransposeDialog />
-      <MergeFilesDialog />
-      <RestructureDialog />
-      <AggregateDialog />
-      <DuplicateUnusualDialog />
-      <DataValidationDialog />
-      <AutoDataPrepDialog />
-      <ProductionFacilityModal />
-      <ScriptBridgeSettingsModal />
-      <OmsControlPanelModal />
+      <LazyEditorModals />
       <AnalyzeDialogsHost />
       <UnsavedChangesModal {...unsavedModalProps} />
-
       <ToastHost />
     </div>
   );

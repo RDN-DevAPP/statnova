@@ -7,7 +7,7 @@ use stat_output::{
     PivotAction, PivotRenderOptions, RenderedPivotGrid,
 };
 use stat_syntax::ExecutionResult;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
 use crate::events::{
@@ -59,14 +59,24 @@ pub fn set_active_output_document(
 
 /// Opens a `.snvo` Output Document archive from disk.
 #[tauri::command]
-pub fn open_output_file(
+pub async fn open_output_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
 ) -> Result<OutputDocumentSnapshot, SerializedStatError> {
-    let snap = state.open_output_file(&path)?;
-    emit_output_changed(&app, &state)?;
+    let app_clone = app.clone();
+    let snap = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.open_output_file(&path)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     let _ = open_or_focus_window(&app, WindowKind::OutputViewer);
+    emit_output_changed(&app, &state)?;
     emit_status_message(
         &app,
         format!("Opened output document '{}'", snap.active_document.title),
@@ -77,12 +87,22 @@ pub fn open_output_file(
 
 /// Saves the active Output Document to a `.snvo` archive on disk.
 #[tauri::command]
-pub fn save_output_file(
+pub async fn save_output_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
 ) -> Result<OutputDocumentSnapshot, SerializedStatError> {
-    let snap = state.save_output_file(&path)?;
+    let app_clone = app.clone();
+    let snap = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.save_output_file(&path)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     emit_output_changed(&app, &state)?;
     emit_status_message(
         &app,
@@ -250,12 +270,22 @@ pub fn update_workbook_cell(
 
 /// Executes an inline Workbook Syntax cell against the active dataset and links its output below.
 #[tauri::command]
-pub fn run_workbook_syntax_cell(
+pub async fn run_workbook_syntax_cell(
     app: AppHandle,
-    state: State<'_, AppState>,
     node_id: Uuid,
 ) -> Result<WorkbookRunResponse, SerializedStatError> {
-    let outcome = state.run_workbook_syntax_cell(node_id)?;
+    let app_clone = app.clone();
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.run_workbook_syntax_cell(node_id)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     emit_dataset_changed(&app, &state)?;
     if let Some((ds_id, version)) = outcome.mutated_dataset {
         emit_data_mutated(&app, ds_id, version)?;
@@ -277,14 +307,23 @@ pub fn run_workbook_syntax_cell(
 
 /// Exports the active Output Document to HTML, DOCX, XLSX, PDF, LaTeX, Markdown, Text, JSON, or SNVO.
 #[tauri::command]
-pub fn export_output_document(
+pub async fn export_output_document(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
     format: ExportFormat,
     options: ExportOptions,
 ) -> Result<ExportSummary, SerializedStatError> {
-    let summary = state.export_output_document(&path, format, &options)?;
+    let app_clone = app.clone();
+    let summary = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.export_output_document(&path, format, &options)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_status_message(
         &app,
         format!(

@@ -1,10 +1,15 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { AlertTriangle, BarChart3, Sliders } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
 import type { OutputItem } from "../../types/ipc";
-import { ChartEditorModal } from "../charts/ChartEditorModal";
-import { EChartCanvas } from "../charts/EChartCanvas";
 import { PivotTableRenderer } from "./PivotTableRenderer";
+
+const ChartEditorModal = lazy(() =>
+  import("../charts/ChartEditorModal").then((m) => ({ default: m.ChartEditorModal })),
+);
+const EChartCanvas = lazy(() =>
+  import("../charts/EChartCanvas").then((m) => ({ default: m.EChartCanvas })),
+);
 
 interface OutputItemCardProps {
   nodeId: string;
@@ -155,19 +160,29 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
               backgroundColor: "var(--snv-surface-muted)",
             }}
           >
-            <EChartCanvas
-              spec={item.data}
-              isDark={isDark}
-              height={310}
-              onDoubleClick={() => setChartEditorOpen(true)}
-            />
+            <Suspense
+              fallback={
+                <div className="flex h-[310px] items-center justify-center text-[11px] text-[var(--snv-text-muted)]">
+                  Loading chart...
+                </div>
+              }
+            >
+              <EChartCanvas
+                spec={item.data}
+                isDark={isDark}
+                height={310}
+                onDoubleClick={() => setChartEditorOpen(true)}
+              />
+            </Suspense>
           </div>
           {chartEditorOpen && (
-            <ChartEditorModal
-              nodeId={nodeId}
-              spec={item.data}
-              onClose={() => setChartEditorOpen(false)}
-            />
+            <Suspense fallback={null}>
+              <ChartEditorModal
+                nodeId={nodeId}
+                spec={item.data}
+                onClose={() => setChartEditorOpen(false)}
+              />
+            </Suspense>
           )}
         </div>
       );

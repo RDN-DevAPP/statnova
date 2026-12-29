@@ -1,10 +1,17 @@
-import React, { useEffect } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 import { useAppStore } from "./store/useAppStore";
-import { DataEditorWindow } from "./windows/DataEditorWindow";
-import { OutputViewerWindow } from "./windows/OutputViewerWindow";
-import { SyntaxEditorWindow } from "./windows/SyntaxEditorWindow";
+
+const DataEditorWindow = lazy(() =>
+  import("./windows/DataEditorWindow").then((m) => ({ default: m.DataEditorWindow })),
+);
+const OutputViewerWindow = lazy(() =>
+  import("./windows/OutputViewerWindow").then((m) => ({ default: m.OutputViewerWindow })),
+);
+const SyntaxEditorWindow = lazy(() =>
+  import("./windows/SyntaxEditorWindow").then((m) => ({ default: m.SyntaxEditorWindow })),
+);
 
 function resolveWindowRoute(): "data" | "output" | "syntax" {
   const params = new URLSearchParams(window.location.search);
@@ -14,23 +21,40 @@ function resolveWindowRoute(): "data" | "output" | "syntax" {
   return "data";
 }
 
+const WindowFallback: React.FC = () => (
+  <div
+    className="flex h-screen w-screen items-center justify-center text-xs"
+    style={{ backgroundColor: "var(--snv-surface)", color: "var(--snv-text-muted)" }}
+  >
+    Loading StatNova...
+  </div>
+);
+
 const AppRoot: React.FC = () => {
   const initialize = useAppStore((s) => s.initialize);
   const route = resolveWindowRoute();
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
-    void initialize().then((fn) => {
+    void initialize(route).then((fn) => {
       cleanup = fn;
     });
     return () => {
       cleanup?.();
     };
-  }, [initialize]);
+  }, [initialize, route]);
 
-  if (route === "output") return <OutputViewerWindow />;
-  if (route === "syntax") return <SyntaxEditorWindow />;
-  return <DataEditorWindow />;
+  return (
+    <Suspense fallback={<WindowFallback />}>
+      {route === "output" ? (
+        <OutputViewerWindow />
+      ) : route === "syntax" ? (
+        <SyntaxEditorWindow />
+      ) : (
+        <DataEditorWindow />
+      )}
+    </Suspense>
+  );
 };
 
 const rootEl = document.getElementById("root");

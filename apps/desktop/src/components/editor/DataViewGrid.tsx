@@ -1,19 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  AllCommunityModule,
+  CellStyleModule,
+  ColumnApiModule,
+  CustomEditorModule,
+  InfiniteRowModelModule,
   ModuleRegistry,
+  RenderApiModule,
+  RowApiModule,
+  ScrollApiModule,
+  TextEditorModule,
+  TooltipModule,
   colorSchemeDark,
   colorSchemeLight,
   themeQuartz,
   type CellContextMenuEvent,
   type CellFocusedEvent,
   type CellKeyDownEvent,
+  type CellStyle,
   type CellValueChangedEvent,
   type ColDef,
   type GridApi,
   type GridReadyEvent,
   type ICellEditorParams,
-  type ICellRendererParams,
   type IDatasource,
   type IGetRowsParams,
   type IHeaderParams,
@@ -28,7 +36,17 @@ import {
 import type { CellDisplayValue, VariableMetadata } from "../../types/ipc";
 import { MeasureIcon } from "./MeasureIcon";
 
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([
+  InfiniteRowModelModule,
+  TextEditorModule,
+  CustomEditorModule,
+  CellStyleModule,
+  ColumnApiModule,
+  RowApiModule,
+  ScrollApiModule,
+  RenderApiModule,
+  TooltipModule,
+]);
 
 interface DataGridRow {
   __rowIndex: number;
@@ -46,7 +64,7 @@ interface ContextMenuState {
 }
 
 // ---------------------------------------------------------------------------
-// Custom AG Grid Header & Cell Components
+// Custom AG Grid Header & Value-Label Editor Components
 // ---------------------------------------------------------------------------
 
 interface VarHeaderExtraParams {
@@ -88,75 +106,6 @@ const DataVariableHeader: React.FC<IHeaderParams & VarHeaderExtraParams> = ({
     >
       <MeasureIcon measure={meta.measure} varType={meta.var_type} size={13} />
       <span className="truncate font-semibold">{displayName}</span>
-    </div>
-  );
-};
-
-interface DataCellExtraParams {
-  colIndex: number;
-  meta?: VariableMetadata;
-  showValueLabels: boolean;
-}
-
-const DataCellRenderer: React.FC<ICellRendererParams<DataGridRow> & DataCellExtraParams> = ({
-  data,
-  colIndex,
-  meta,
-  showValueLabels,
-}) => {
-  if (!data || !meta || data.__isPhantom) {
-    return null;
-  }
-  const cell = data.__cells[colIndex];
-  const alignClass =
-    meta.align === "left"
-      ? "text-left"
-      : meta.align === "center"
-        ? "text-center"
-        : "text-right";
-
-  if (!cell || cell.kind === "system_missing") {
-    return (
-      <div
-        className={`h-full w-full truncate ${alignClass}`}
-        style={{ color: "var(--snv-sysmis-fg)" }}
-      >
-        .
-      </div>
-    );
-  }
-
-  if (cell.kind === "labeled" && showValueLabels) {
-    return (
-      <div
-        className="relative flex h-full w-full items-center truncate font-medium"
-        style={{
-          color: cell.is_user_missing ? "var(--snv-missing-fg)" : "var(--snv-accent)",
-          backgroundColor: cell.is_user_missing ? "var(--snv-missing-bg)" : undefined,
-        }}
-        title={`${String(cell.raw.value)} = "${cell.label}"${cell.is_user_missing ? " (User Missing)" : ""}`}
-      >
-        <span className="truncate">{cell.label}</span>
-      </div>
-    );
-  }
-
-  const text = cellDisplayFormattedText(cell);
-  return (
-    <div
-      className={`h-full w-full truncate tabular-nums ${alignClass}`}
-      style={
-        cell.is_user_missing
-          ? {
-              backgroundColor: "var(--snv-missing-bg)",
-              color: "var(--snv-missing-fg)",
-              fontStyle: "italic",
-            }
-          : undefined
-      }
-      title={cell.is_user_missing ? `${text} (User Missing)` : text}
-    >
-      {text}
     </div>
   );
 };
@@ -274,7 +223,18 @@ export const DataViewGrid: React.FC = () => {
   const openVariableModal = useAppStore((s) => s.openVariableModal);
 
   const gridApiRef = useRef<GridApi<DataGridRow> | null>(null);
+  const selectedRowsRef = useRef<number[]>(selectedCaseRows);
+  const selectedRowsSetRef = useRef<Set<number>>(new Set(selectedCaseRows));
+  const rowCountRef = useRef<number>(activeDataset?.row_count ?? 0);
+  selectedRowsRef.current = selectedCaseRows;
+  selectedRowsSetRef.current = new Set(selectedCaseRows);
+  rowCountRef.current = activeDataset?.row_count ?? 0;
+
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+
+  useEffect(() => {
+    gridApiRef.current?.refreshCells({ columns: ["__case_num"], force: true });
+  }, [selectedCaseRows]);
 
   const gridTheme = useMemo(() => {
     const scheme = uiPrefs.theme === "modern_dark" ? colorSchemeDark : colorSchemeLight;
@@ -304,6 +264,7 @@ export const DataViewGrid: React.FC = () => {
   );
 
   const colDefs = useMemo<ColDef<DataGridRow>[]>(() => {
+    const showValueLabels = uiPrefs.show_value_labels;
     const cols: ColDef<DataGridRow>[] = [
       {
         colId: "__case_num",
@@ -318,9 +279,9 @@ export const DataViewGrid: React.FC = () => {
         lockPosition: "left",
         resizable: false,
         cellClass: "select-none font-mono-code text-[11px] text-right",
-        cellStyle: (params) => {
+        cellStyle: (params): CellStyle => {
           const rowIdx = params.node?.rowIndex ?? -1;
-          const isSelected = rowIdx >= 0 && selectedCaseRows.includes(rowIdx);
+          const isSelected = rowIdx >= 0 && selectedRowsSetRef.current.has(rowIdx);
           return {
             backgroundColor: isSelected ? "var(--snv-chrome-active)" : "var(--snv-header-bg)",
             color: isSelected ? "var(--snv-accent)" : "var(--snv-text-subtle)",
@@ -333,21 +294,22 @@ export const DataViewGrid: React.FC = () => {
         onCellClicked: (params) => {
           const rowIdx = params.node?.rowIndex;
           if (rowIdx == null) return;
-          const totalRows = activeDataset?.row_count ?? 0;
+          const totalRows = rowCountRef.current;
           if (rowIdx >= totalRows) {
             setSelectedCaseRows([]);
             return;
           }
+          const currentSelected = selectedRowsRef.current;
           const ev = params.event as MouseEvent | undefined;
           if (ev?.ctrlKey || ev?.metaKey) {
-            const exists = selectedCaseRows.includes(rowIdx);
+            const exists = selectedRowsSetRef.current.has(rowIdx);
             setSelectedCaseRows(
               exists
-                ? selectedCaseRows.filter((r) => r !== rowIdx)
-                : [...selectedCaseRows, rowIdx],
+                ? currentSelected.filter((r) => r !== rowIdx)
+                : [...currentSelected, rowIdx],
             );
-          } else if (ev?.shiftKey && selectedCaseRows.length > 0) {
-            const anchor = selectedCaseRows[selectedCaseRows.length - 1];
+          } else if (ev?.shiftKey && currentSelected.length > 0) {
+            const anchor = currentSelected[currentSelected.length - 1];
             const lo = Math.min(anchor, rowIdx);
             const hi = Math.max(anchor, rowIdx);
             const range: number[] = [];
@@ -361,8 +323,14 @@ export const DataViewGrid: React.FC = () => {
     ];
 
     variableList.forEach((meta, colIdx) => {
-      const useLabelDropdown =
-        uiPrefs.show_value_labels && meta.value_labels.length > 0;
+      const useLabelDropdown = showValueLabels && meta.value_labels.length > 0;
+      const alignClass =
+        meta.align === "left"
+          ? "text-left"
+          : meta.align === "center"
+            ? "text-center"
+            : "text-right";
+
       cols.push({
         colId: meta.name,
         headerName: meta.name,
@@ -378,11 +346,52 @@ export const DataViewGrid: React.FC = () => {
           onJumpToVariableView: (name: string) => jumpToVariableInView(name, "variable"),
           onHeaderContextMenu: handleHeaderContextMenu,
         },
-        cellRenderer: DataCellRenderer,
-        cellRendererParams: {
-          colIndex: colIdx,
-          meta,
-          showValueLabels: uiPrefs.show_value_labels,
+        cellClass: `tabular-nums ${alignClass}`,
+        cellStyle: (params): CellStyle | null => {
+          const row = params.data;
+          if (!row || row.__isPhantom) return null;
+          const cell = row.__cells[colIdx];
+          if (!cell || cell.kind === "system_missing") {
+            return { color: "var(--snv-sysmis-fg)" };
+          }
+          if (cell.kind === "labeled" && showValueLabels) {
+            const style: CellStyle = {
+              color: cell.is_user_missing ? "var(--snv-missing-fg)" : "var(--snv-accent)",
+              fontWeight: 500,
+              textAlign: "left",
+            };
+            if (cell.is_user_missing) {
+              style.backgroundColor = "var(--snv-missing-bg)";
+            }
+            return style;
+          }
+          if (cell.is_user_missing) {
+            return {
+              backgroundColor: "var(--snv-missing-bg)",
+              color: "var(--snv-missing-fg)",
+              fontStyle: "italic",
+            };
+          }
+          return null;
+        },
+        valueFormatter: (params) => {
+          const row = params.data;
+          if (!row || row.__isPhantom) return "";
+          const cell = row.__cells[colIdx];
+          if (!cell || cell.kind === "system_missing") return ".";
+          if (cell.kind === "labeled" && showValueLabels) return cell.label;
+          return cellDisplayFormattedText(cell);
+        },
+        tooltipValueGetter: (params) => {
+          const row = params.data;
+          if (!row || row.__isPhantom) return null;
+          const cell = row.__cells[colIdx];
+          if (!cell || cell.kind === "system_missing") return null;
+          if (cell.kind === "labeled" && showValueLabels) {
+            return `${String(cell.raw.value)} = "${cell.label}"${cell.is_user_missing ? " (User Missing)" : ""}`;
+          }
+          const text = cellDisplayFormattedText(cell);
+          return cell.is_user_missing ? `${text} (User Missing)` : text;
         },
         cellEditor: useLabelDropdown ? ValueLabelCellEditor : "agTextCellEditor",
         cellEditorParams: useLabelDropdown ? { meta } : undefined,
@@ -395,7 +404,7 @@ export const DataViewGrid: React.FC = () => {
       });
     });
 
-    const phantomCount = Math.max(15, 22 - variableList.length);
+    const phantomCount = Math.max(10, 16 - variableList.length);
     for (let p = 0; p < phantomCount; p++) {
       const absColIdx = variableList.length + p;
       cols.push({
@@ -421,8 +430,6 @@ export const DataViewGrid: React.FC = () => {
   }, [
     variableList,
     uiPrefs.show_value_labels,
-    selectedCaseRows,
-    activeDataset?.row_count,
     setSelectedCaseRows,
     jumpToVariableInView,
     handleHeaderContextMenu,
@@ -626,8 +633,9 @@ export const DataViewGrid: React.FC = () => {
         theme={gridTheme}
         columnDefs={colDefs}
         rowModelType="infinite"
-        cacheBlockSize={200}
-        maxBlocksInCache={25}
+        cacheBlockSize={100}
+        maxBlocksInCache={12}
+        rowBuffer={10}
         infiniteInitialRowCount={Math.max((activeDataset?.row_count ?? 0) + 50, 100)}
         suppressCellFocus={false}
         singleClickEdit={false}

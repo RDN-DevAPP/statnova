@@ -1,11 +1,22 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AlertTriangle, Save, X } from "lucide-react";
-import { extractErrorMessage, isTauriRuntime, tauriApi } from "../lib/tauriApi";
+import {
+  EVENT_CLOSE_CONFIRM_REQUESTED,
+  extractErrorMessage,
+  isTauriRuntime,
+  tauriApi,
+} from "../lib/tauriApi";
 import { useAppStore } from "../store/useAppStore";
 import type { UnsavedItem } from "../types/ipc";
 
 export type UnsavedCloseScope = "all" | "output" | "syntax";
+
+interface CloseConfirmPayload {
+  scope: UnsavedCloseScope;
+  items: UnsavedItem[];
+  full_exit: boolean;
+}
 
 interface UnsavedChangesModalProps {
   open: boolean;
@@ -100,8 +111,9 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
 };
 
 /**
- * Installs a Tauri `onCloseRequested` guard on the current window and exposes
- * modal state + `requestExitApp()` for `File > Exit`.
+ * Coordinates with the native Rust `WindowEvent::CloseRequested` handler so
+ * clicking the OS `X` button always closes immediately when there are no unsaved
+ * changes, and only displays the modal when Rust emits `statnova://close-confirm-requested`.
  */
 export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
   const saveActiveFlow = useAppStore((s) => s.saveActiveFlow);
@@ -114,7 +126,6 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
   const [exitAppOnConfirm, setExitAppOnConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isClosingRef = useRef(false);
 
   const fetchDirtyForScope = useCallback(async (checkScope: UnsavedCloseScope): Promise<UnsavedItem[]> => {
     if (!isTauriRuntime()) return [];
@@ -125,26 +136,25 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
   }, []);
 
   const performClose = useCallback(async (fullExit: boolean) => {
-    isClosingRef.current = true;
     setModalOpen(false);
     if (!isTauriRuntime()) return;
-    if (fullExit) {
-      await tauriApi.exitApp();
-    } else {
-      await getCurrentWindow().destroy();
-    }
+    await tauriApi.confirmCloseWindow(fullExit);
   }, []);
 
   const requestExitApp = useCallback(async () => {
-    const items = await fetchDirtyForScope("all");
-    if (items.length === 0) {
+    try {
+      const items = await fetchDirtyForScope("all");
+      if (items.length === 0) {
+        await performClose(true);
+        return;
+      }
+      setPendingItems(items);
+      setExitAppOnConfirm(true);
+      setError(null);
+      setModalOpen(true);
+    } catch {
       await performClose(true);
-      return;
     }
-    setPendingItems(items);
-    setExitAppOnConfirm(true);
-    setError(null);
-    setModalOpen(true);
   }, [fetchDirtyForScope, performClose]);
 
   useEffect(() => {
@@ -153,37 +163,33 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
     let active = true;
 
     void getCurrentWindow()
-      .onCloseRequested(async (event) => {
-        if (isClosingRef.current) return;
-        try {
-          const items = await fetchDirtyForScope(scope);
-          if (items.length > 0) {
-            event.preventDefault();
-            setPendingItems(items);
-            setExitAppOnConfirm(scope === "all");
-            setError(null);
-            setModalOpen(true);
-          } else if (scope === "all") {
-            event.preventDefault();
-            await performClose(true);
-          }
-        } catch {
-          // If IPC fails, allow window to close cleanly
+      .listen<CloseConfirmPayload>(EVENT_CLOSE_CONFIRM_REQUESTED, (event) => {
+        const payload = event.payload;
+        if (!payload || payload.items.length === 0) {
+          void performClose(payload?.full_exit ?? scope === "all");
+          return;
         }
+        setPendingItems(payload.items);
+        setExitAppOnConfirm(Boolean(payload.full_exit));
+        setError(null);
+        setModalOpen(true);
       })
       .then((fn) => {
         if (active) {
           unlisten = fn;
+          void tauriApi.registerCloseGuard();
         } else {
           fn();
         }
-      });
+      })
+      .catch(() => {});
 
     return () => {
       active = false;
       if (unlisten) unlisten();
+      void tauriApi.unregisterCloseGuard();
     };
-  }, [fetchDirtyForScope, performClose, scope]);
+  }, [performClose, scope]);
 
   const handleSaveAndClose = useCallback(async () => {
     setBusy(true);

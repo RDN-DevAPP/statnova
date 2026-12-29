@@ -86,3 +86,19 @@ body,
 ::-webkit-scrollbar-thumb:hover {
   background: var(--snv-text-subtle);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+

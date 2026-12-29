@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
   ArrowRightLeft,
@@ -20,7 +20,15 @@ import {
   Tags,
   Undo2,
 } from "lucide-react";
-import { useAppStore } from "../store/useAppStore";
+import { useAppStore, type ActiveDialogId } from "../store/useAppStore";
+
+function formatDialogLabel(id: ActiveDialogId): string {
+  return id
+    .replace(/^(analyze|graphs|utilities|help|extensions|edit|transform)_/, "")
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 interface ToolbarButtonProps {
   title: string;
@@ -65,7 +73,6 @@ export const Toolbar: React.FC = () => {
   const toggleValueLabels = useAppStore((s) => s.toggleValueLabels);
   const openWindow = useAppStore((s) => s.openWindow);
   const setActiveTab = useAppStore((s) => s.setActiveTab);
-  const pushToast = useAppStore((s) => s.pushToast);
 
   const canUndo = useAppStore((s) => s.canUndo);
   const canRedo = useAppStore((s) => s.canRedo);
@@ -78,6 +85,22 @@ export const Toolbar: React.FC = () => {
   const insertCaseAtFocused = useAppStore((s) => s.insertCaseAtFocused);
   const insertVariableAtFocused = useAppStore((s) => s.insertVariableAtFocused);
   const openDialog = useAppStore((s) => s.openDialog);
+  const recentDialogs = useAppStore((s) => s.recentDialogs);
+  const clearRecentDialogs = useAppStore((s) => s.clearRecentDialogs);
+
+  const [recallOpen, setRecallOpen] = useState(false);
+  const recallRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!recallOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (recallRef.current && !recallRef.current.contains(e.target as Node)) {
+        setRecallOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [recallOpen]);
 
   if (!uiPrefs.show_toolbar) {
     return null;
@@ -87,19 +110,15 @@ export const Toolbar: React.FC = () => {
   const filterActive = Boolean(activeDataset?.filter_variable);
   const weightActive = Boolean(activeDataset?.weight_variable);
 
-  const stub = (label: string, stage: string) => {
-    pushToast(`Toolbar '${label}' dijadwalkan pada ${stage}`, "info");
-  };
-
   return (
     <div
-      className="flex h-8 shrink-0 items-center justify-between border-b px-1.5"
+      className="no-print relative z-30 flex h-8 shrink-0 items-center justify-between border-b px-1.5"
       style={{
         backgroundColor: "var(--snv-chrome-bg)",
         borderColor: "var(--snv-border)",
       }}
     >
-      <div className="flex items-center overflow-x-auto">
+      <div className="flex items-center">
         {/* Group 1: File */}
         <ToolbarButton title="Open Data Document (Ctrl+O)" onClick={() => void openFileFlow()}>
           <FolderOpen className="h-3.5 w-3.5 text-[#D97706]" />
@@ -107,19 +126,74 @@ export const Toolbar: React.FC = () => {
         <ToolbarButton title="Save This Document (Ctrl+S)" onClick={() => void saveActiveFlow(false)}>
           <Save className="h-3.5 w-3.5 text-[#1D4ED8]" />
         </ToolbarButton>
-        <ToolbarButton title="Print" onClick={() => stub("Print", "Tahap 7")}>
+        <ToolbarButton title="Print (Ctrl+P)" onClick={() => window.print()}>
           <Printer className="h-3.5 w-3.5" />
         </ToolbarButton>
 
         <Separator />
 
         {/* Group 2: Recall / Undo / Redo */}
-        <ToolbarButton
-          title="Recall Recently Used Dialogs"
-          onClick={() => stub("Recall Recently Used Dialogs", "Tahap 8")}
-        >
-          <History className="h-3.5 w-3.5" />
-        </ToolbarButton>
+        <div ref={recallRef} className="relative">
+          <ToolbarButton
+            title="Recall Recently Used Dialogs"
+            active={recallOpen}
+            onClick={() => setRecallOpen((v) => !v)}
+          >
+            <History className="h-3.5 w-3.5" />
+          </ToolbarButton>
+          {recallOpen && (
+            <div
+              className="absolute left-0 top-full z-50 mt-0.5 min-w-[220px] rounded-sm border py-1"
+              style={{
+                backgroundColor: "var(--snv-surface)",
+                borderColor: "var(--snv-border)",
+                boxShadow: "var(--snv-menu-shadow)",
+              }}
+            >
+              <div
+                className="flex items-center justify-between border-b px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wide"
+                style={{
+                  borderColor: "var(--snv-border-subtle)",
+                  color: "var(--snv-text-subtle)",
+                }}
+              >
+                <span>Recently Used Dialogs</span>
+                {recentDialogs.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearRecentDialogs();
+                      setRecallOpen(false);
+                    }}
+                    className="font-normal normal-case text-[var(--snv-accent)] hover:underline"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {recentDialogs.length === 0 ? (
+                <div className="px-2.5 py-2 text-[11px] text-[var(--snv-text-subtle)]">
+                  Belum ada dialog yang pernah dibuka.
+                </div>
+              ) : (
+                recentDialogs.map((dlg) => (
+                  <button
+                    key={dlg}
+                    type="button"
+                    onClick={() => {
+                      setRecallOpen(false);
+                      openDialog(dlg);
+                    }}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[11.5px] hover:bg-[var(--snv-chrome-active)]"
+                    style={{ color: "var(--snv-text)" }}
+                  >
+                    <span className="truncate">{formatDialogLabel(dlg)}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
         <ToolbarButton
           title={undoLabel ? `Undo: ${undoLabel} (Ctrl+Z)` : "Undo (Ctrl+Z)"}
           disabled={!canUndo}

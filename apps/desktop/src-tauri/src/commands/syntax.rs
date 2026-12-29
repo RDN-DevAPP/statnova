@@ -8,7 +8,7 @@ use stat_syntax::{
     ProductionJobReport, ProductionJobSpec, RuntimeStatusReport, ScriptBridgeConfig, SourceSpan,
     SyntaxDiagnostic,
 };
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::events::{
     emit_data_mutated, emit_dataset_changed, emit_output_appended, emit_output_changed,
@@ -178,12 +178,23 @@ pub fn generate_and_paste_syntax(
 
 /// Executes an SPSS syntax script against the active desktop session (with Undo/Redo support).
 #[tauri::command]
-pub fn run_syntax(
+pub async fn run_syntax(
     app: AppHandle,
-    state: State<'_, AppState>,
     source: String,
 ) -> Result<ExecutionResult, SerializedStatError> {
-    let (result, mutated) = state.run_syntax_script(&source)?;
+    let app_clone = app.clone();
+    let (result, mutated) = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.run_syntax_script(&source)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+
+    let state = app.state::<AppState>();
     emit_dataset_changed(&app, &state)?;
     if let Some((ds_id, version)) = mutated {
         emit_data_mutated(&app, ds_id, version)?;
@@ -224,15 +235,21 @@ pub fn clear_output_log(
 
 /// Probes host availability and versions of Python3 and Rscript.
 #[tauri::command]
-pub fn detect_script_runtimes_cmd(
-    state: State<'_, AppState>,
+pub async fn detect_script_runtimes_cmd(
+    app: AppHandle,
     override_config: Option<ScriptBridgeConfig>,
 ) -> Result<RuntimeStatusReport, SerializedStatError> {
     let cfg = match override_config {
         Some(c) => c,
-        None => state.get_script_bridge_config()?,
+        None => app.state::<AppState>().get_script_bridge_config()?,
     };
-    Ok(detect_script_runtimes(&cfg))
+    tauri::async_runtime::spawn_blocking(move || detect_script_runtimes(&cfg))
+        .await
+        .map_err(|e| {
+            SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+                "Worker task failed: {e}"
+            )))
+        })
 }
 
 /// Returns the current Python3 / R bridge configuration.
@@ -276,12 +293,23 @@ pub fn save_production_job_file(
 
 /// Executes a Production Facility job directly from the desktop UI.
 #[tauri::command]
-pub fn run_production_job_ui(
+pub async fn run_production_job_ui(
     app: AppHandle,
-    state: State<'_, AppState>,
     spec: ProductionJobSpec,
 ) -> Result<ProductionJobReport, SerializedStatError> {
-    let report = state.run_production_job_spec(&spec)?;
+    let app_clone = app.clone();
+    let report = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.run_production_job_spec(&spec)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+
+    let state = app.state::<AppState>();
     if !report.outputs.is_empty() {
         emit_output_appended(&app, &report.outputs)?;
         emit_output_changed(&app, &state)?;

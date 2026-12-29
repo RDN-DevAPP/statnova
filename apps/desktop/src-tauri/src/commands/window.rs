@@ -1,19 +1,119 @@
 //! Multi-window management, unsaved-changes summary, and startup file argument handling.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use serde::Serialize;
 use stat_core::prelude::SerializedStatError;
 use stat_io::ReadOptions;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
 
 use crate::events::{
     emit_dataset_changed, emit_output_changed, emit_status_message, emit_syntax_changed,
     StatusLevel,
 };
-use crate::state::{AppState, UnsavedSummary, WindowInfo, WindowKind};
+use crate::state::{AppState, UnsavedItem, UnsavedSummary, WindowInfo, WindowKind};
 use crate::windows::{focus_window_by_label, list_open_windows, open_or_focus_window};
+
+/// Coordinates native Rust `WindowEvent::CloseRequested` handling with the frontend
+/// unsaved-changes confirmation modal so clicking the native X button always works
+/// reliably without hanging on WebView2 JS listeners.
+#[derive(Default)]
+pub struct CloseGuardState {
+    is_exiting: AtomicBool,
+    frontend_ready: Mutex<HashSet<String>>,
+    force_closing: Mutex<HashSet<String>>,
+}
+
+impl CloseGuardState {
+    /// Returns `true` once full application shutdown has begun.
+    pub fn is_exiting(&self) -> bool {
+        self.is_exiting.load(Ordering::SeqCst)
+    }
+
+    /// Marks whether full application shutdown is in progress.
+    pub fn set_exiting(&self, exiting: bool) {
+        self.is_exiting.store(exiting, Ordering::SeqCst);
+    }
+
+    /// Marks a window's frontend unsaved-changes modal listener as ready.
+    pub fn mark_frontend_ready(&self, label: &str) {
+        if let Ok(mut set) = self.frontend_ready.lock() {
+            set.insert(label.to_string());
+        }
+    }
+
+    /// Unmarks a window's frontend unsaved-changes modal listener.
+    pub fn unmark_frontend_ready(&self, label: &str) {
+        if let Ok(mut set) = self.frontend_ready.lock() {
+            set.remove(label);
+        }
+    }
+
+    /// Returns `true` if the window's frontend modal listener is mounted.
+    pub fn is_frontend_ready(&self, label: &str) -> bool {
+        self.frontend_ready
+            .lock()
+            .map(|set| set.contains(label))
+            .unwrap_or(false)
+    }
+
+    /// Marks a specific window to bypass the unsaved prompt on its next close event.
+    pub fn mark_force_closing(&self, label: &str) {
+        if let Ok(mut set) = self.force_closing.lock() {
+            set.insert(label.to_string());
+        }
+    }
+
+    /// Consumes a pending force-close flag for `label`.
+    pub fn take_force_closing(&self, label: &str) -> bool {
+        self.force_closing
+            .lock()
+            .map(|mut set| set.remove(label))
+            .unwrap_or(false)
+    }
+
+    /// Cleans up per-window tracking after a window is destroyed.
+    pub fn clear_window(&self, label: &str) {
+        if let Ok(mut set) = self.frontend_ready.lock() {
+            set.remove(label);
+        }
+        if let Ok(mut set) = self.force_closing.lock() {
+            set.remove(label);
+        }
+    }
+}
+
+/// Computes the unsaved-changes scope, pending items, and whether closing this window exits the app.
+pub fn unsaved_items_for_window(state: &AppState, label: &str) -> (String, Vec<UnsavedItem>, bool) {
+    let summary = state.unsaved_summary().unwrap_or_default();
+    if label.starts_with("output-viewer") {
+        ("output".to_string(), summary.outputs, false)
+    } else if label.starts_with("syntax-editor") {
+        ("syntax".to_string(), summary.syntax, false)
+    } else {
+        let mut all =
+            Vec::with_capacity(summary.datasets.len() + summary.outputs.len() + summary.syntax.len());
+        all.extend(summary.datasets);
+        all.extend(summary.outputs);
+        all.extend(summary.syntax);
+        ("all".to_string(), all, true)
+    }
+}
+
+/// Shuts down all windows and exits the process cleanly off the IPC callback thread.
+pub fn trigger_clean_app_exit(app: AppHandle) {
+    let guard = app.state::<CloseGuardState>();
+    guard.set_exiting(true);
+    tauri::async_runtime::spawn(async move {
+        for (_, win) in app.webview_windows() {
+            let _ = win.destroy();
+        }
+        app.exit(0);
+    });
+}
 
 /// Managed queue of startup CLI file arguments (from Windows file associations / double-click).
 pub struct StartupArgsState {
@@ -125,28 +225,31 @@ pub fn open_startup_path(
 
 /// Drains and opens any startup CLI file arguments once the frontend webview is ready.
 #[tauri::command]
-pub fn consume_startup_files(
-    app: AppHandle,
-    state: State<'_, AppState>,
-    startup: State<'_, StartupArgsState>,
-) -> StartupConsumeReport {
-    let paths: Vec<PathBuf> = startup
-        .pending
-        .lock()
-        .map(|mut q| std::mem::take(&mut *q))
-        .unwrap_or_default();
-    let mut report = StartupConsumeReport::default();
-    for p in paths {
-        open_startup_path(&app, &state, &p, &mut report);
-    }
-    if !report.errors.is_empty() {
-        let _ = emit_status_message(
-            &app,
-            format!("Startup file warning: {}", report.errors.join("; ")),
-            StatusLevel::Warning,
-        );
-    }
-    report
+pub async fn consume_startup_files(app: AppHandle) -> StartupConsumeReport {
+    let app_clone = app.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let startup = app_clone.state::<StartupArgsState>();
+        let paths: Vec<PathBuf> = startup
+            .pending
+            .lock()
+            .map(|mut q| std::mem::take(&mut *q))
+            .unwrap_or_default();
+        let mut report = StartupConsumeReport::default();
+        for p in paths {
+            open_startup_path(&app_clone, &state, &p, &mut report);
+        }
+        if !report.errors.is_empty() {
+            let _ = emit_status_message(
+                &app_clone,
+                format!("Startup file warning: {}", report.errors.join("; ")),
+                StatusLevel::Warning,
+            );
+        }
+        report
+    })
+    .await
+    .unwrap_or_default()
 }
 
 /// Returns all open datasets, output documents, and syntax documents with unsaved changes.
@@ -155,6 +258,38 @@ pub fn get_unsaved_summary(
     state: State<'_, AppState>,
 ) -> Result<UnsavedSummary, SerializedStatError> {
     state.unsaved_summary()
+}
+
+/// Marks the calling window's frontend unsaved-changes confirmation handler as mounted.
+#[tauri::command]
+pub fn register_close_guard(window: WebviewWindow, guard: State<'_, CloseGuardState>) {
+    guard.mark_frontend_ready(window.label());
+}
+
+/// Unmarks the calling window's frontend unsaved-changes confirmation handler on unmount.
+#[tauri::command]
+pub fn unregister_close_guard(window: WebviewWindow, guard: State<'_, CloseGuardState>) {
+    guard.unmark_frontend_ready(window.label());
+}
+
+/// Confirms closing the calling window (or exiting the entire app when `full_exit` is `true`).
+#[tauri::command]
+pub fn confirm_close_window(
+    app: AppHandle,
+    window: WebviewWindow,
+    guard: State<'_, CloseGuardState>,
+    full_exit: bool,
+) {
+    if full_exit {
+        tracing::info!("StatNova Desktop exiting cleanly after confirmation");
+        trigger_clean_app_exit(app);
+    } else {
+        let label = window.label().to_string();
+        guard.mark_force_closing(&label);
+        tauri::async_runtime::spawn(async move {
+            let _ = window.destroy();
+        });
+    }
 }
 
 /// Opens a window of `kind` or brings it into focus if already open.
@@ -175,9 +310,54 @@ pub fn list_windows(app: AppHandle) -> Vec<WindowInfo> {
     list_open_windows(&app)
 }
 
-/// Exits the desktop application cleanly.
+/// Exits the desktop application cleanly without deadlocking WebView2 IPC callbacks.
 #[tauri::command]
 pub fn exit_app(app: AppHandle) {
     tracing::info!("StatNova Desktop exiting cleanly");
-    app.exit(0);
+    trigger_clean_app_exit(app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn close_guard_state_tracks_ready_force_and_exit() {
+        let guard = CloseGuardState::default();
+        assert!(!guard.is_exiting());
+        assert!(!guard.is_frontend_ready("data-editor"));
+        assert!(!guard.take_force_closing("data-editor"));
+
+        guard.mark_frontend_ready("data-editor");
+        assert!(guard.is_frontend_ready("data-editor"));
+
+        guard.mark_force_closing("data-editor");
+        assert!(guard.take_force_closing("data-editor"));
+        assert!(!guard.take_force_closing("data-editor"));
+
+        guard.clear_window("data-editor");
+        assert!(!guard.is_frontend_ready("data-editor"));
+
+        guard.set_exiting(true);
+        assert!(guard.is_exiting());
+    }
+
+    #[test]
+    fn unsaved_items_for_window_clean_fresh_session_allows_immediate_close() {
+        let state = AppState::new();
+        let (scope, items, full_exit) = unsaved_items_for_window(&state, "data-editor");
+        assert_eq!(scope, "all");
+        assert!(items.is_empty());
+        assert!(full_exit);
+
+        let (out_scope, out_items, out_exit) = unsaved_items_for_window(&state, "output-viewer");
+        assert_eq!(out_scope, "output");
+        assert!(out_items.is_empty());
+        assert!(!out_exit);
+
+        let (syn_scope, syn_items, syn_exit) = unsaved_items_for_window(&state, "syntax-editor");
+        assert_eq!(syn_scope, "syntax");
+        assert!(syn_items.is_empty());
+        assert!(!syn_exit);
+    }
 }

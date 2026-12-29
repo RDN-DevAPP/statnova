@@ -1,5 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CellStyleModule,
+  ClientSideRowModelModule,
+  ColumnApiModule,
+  ModuleRegistry,
+  NumberEditorModule,
+  RowApiModule,
+  RowDragModule,
+  ScrollApiModule,
+  SelectEditorModule,
+  TextEditorModule,
   colorSchemeDark,
   colorSchemeLight,
   themeQuartz,
@@ -24,6 +34,18 @@ import type {
   VariableType,
 } from "../../types/ipc";
 import { MeasureIcon } from "./MeasureIcon";
+
+ModuleRegistry.registerModules([
+  ClientSideRowModelModule,
+  TextEditorModule,
+  NumberEditorModule,
+  SelectEditorModule,
+  CellStyleModule,
+  RowDragModule,
+  ColumnApiModule,
+  RowApiModule,
+  ScrollApiModule,
+]);
 
 interface VariableGridRow {
   __isPhantom: boolean;

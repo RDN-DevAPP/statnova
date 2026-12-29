@@ -2,10 +2,10 @@
 
 use serde::Serialize;
 use stat_core::prelude::{ProcedureOutput, SerializedStatError, StatError};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use uuid::Uuid;
 
-use crate::state::{AppState, SyntaxDocument, UiPreferences};
+use crate::state::{AppState, SyntaxDocument, UiPreferences, UnsavedItem};
 use crate::windows::{list_open_windows, sync_data_editor_title};
 
 /// Emitted whenever datasets, active dataset selection, or recent files change.
@@ -26,6 +26,8 @@ pub const EVENT_SYNTAX_PASTED: &str = "statnova://syntax-pasted";
 pub const EVENT_OUTPUT_APPENDED: &str = "statnova://output-appended";
 /// Emitted whenever the active OutputDocument changes (append, pivot edit, workbook edit, undo/redo).
 pub const EVENT_OUTPUT_CHANGED: &str = "statnova://output-changed";
+/// Emitted by Rust `WindowEvent::CloseRequested` only when unsaved changes require user confirmation.
+pub const EVENT_CLOSE_CONFIRM_REQUESTED: &str = "statnova://close-confirm-requested";
 
 /// Severity level for status bar / toast notifications.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -68,8 +70,29 @@ pub struct SyntaxPastedPayload {
     pub inserted_to_line: usize,
 }
 
+/// Payload emitted on [`EVENT_CLOSE_CONFIRM_REQUESTED`] to prompt for unsaved changes.
+#[derive(Debug, Clone, Serialize)]
+pub struct CloseConfirmPayload {
+    /// Target unsaved scope (`"all" | "output" | "syntax"`).
+    pub scope: String,
+    /// List of modified documents requiring save/discard confirmation.
+    pub items: Vec<UnsavedItem>,
+    /// `true` when confirming should exit the entire desktop application.
+    pub full_exit: bool,
+}
+
 fn map_emit_err(err: tauri::Error) -> SerializedStatError {
     SerializedStatError::from(StatError::ComputationError(err.to_string()))
+}
+
+/// Emits [`EVENT_CLOSE_CONFIRM_REQUESTED`] directly to the window that requested close.
+pub fn emit_close_confirm_requested(
+    window: &WebviewWindow,
+    payload: CloseConfirmPayload,
+) -> Result<(), SerializedStatError> {
+    window
+        .emit(EVENT_CLOSE_CONFIRM_REQUESTED, payload)
+        .map_err(map_emit_err)
 }
 
 /// Updates the Data Editor window title and broadcasts [`EVENT_DATASET_CHANGED`] to all windows.
@@ -123,40 +146,55 @@ pub fn emit_data_mutated(
     app.emit(EVENT_DATA_MUTATED, payload).map_err(map_emit_err)
 }
 
-/// Broadcasts [`EVENT_SYNTAX_CHANGED`] to all windows.
+/// Sends [`EVENT_SYNTAX_CHANGED`] to the Syntax Editor window if open.
 pub fn emit_syntax_changed(
     app: &AppHandle,
     doc: &SyntaxDocument,
 ) -> Result<(), SerializedStatError> {
-    app.emit(EVENT_SYNTAX_CHANGED, doc).map_err(map_emit_err)
+    if let Some(win) = app.get_webview_window("syntax-editor") {
+        win.emit(EVENT_SYNTAX_CHANGED, doc).map_err(map_emit_err)?;
+    }
+    Ok(())
 }
 
-/// Broadcasts [`EVENT_SYNTAX_PASTED`] to all windows so Syntax Editor scrolls & highlights the pasted block.
+/// Sends [`EVENT_SYNTAX_PASTED`] to the Syntax Editor window so it scrolls & highlights the pasted block.
 pub fn emit_syntax_pasted(
     app: &AppHandle,
     document: SyntaxDocument,
     inserted_from_line: usize,
     inserted_to_line: usize,
 ) -> Result<(), SerializedStatError> {
-    let payload = SyntaxPastedPayload {
-        document,
-        inserted_from_line,
-        inserted_to_line,
-    };
-    app.emit(EVENT_SYNTAX_PASTED, payload).map_err(map_emit_err)
+    if let Some(win) = app.get_webview_window("syntax-editor") {
+        let payload = SyntaxPastedPayload {
+            document,
+            inserted_from_line,
+            inserted_to_line,
+        };
+        win.emit(EVENT_SYNTAX_PASTED, payload)
+            .map_err(map_emit_err)?;
+    }
+    Ok(())
 }
 
-/// Broadcasts [`EVENT_OUTPUT_APPENDED`] to all windows so Output Viewer renders new outputs.
+/// Sends [`EVENT_OUTPUT_APPENDED`] to the Output Viewer window if open.
 pub fn emit_output_appended(
     app: &AppHandle,
     outputs: &[ProcedureOutput],
 ) -> Result<(), SerializedStatError> {
-    app.emit(EVENT_OUTPUT_APPENDED, outputs)
-        .map_err(map_emit_err)
+    if let Some(win) = app.get_webview_window("output-viewer") {
+        win.emit(EVENT_OUTPUT_APPENDED, outputs)
+            .map_err(map_emit_err)?;
+    }
+    Ok(())
 }
 
-/// Broadcasts [`EVENT_OUTPUT_CHANGED`] with the full active [`crate::state::OutputDocumentSnapshot`].
+/// Sends [`EVENT_OUTPUT_CHANGED`] with the active [`crate::state::OutputDocumentSnapshot`]
+/// only to the Output Viewer window when open, avoiding heavy JSON IPC broadcasts to Data/Syntax editors.
 pub fn emit_output_changed(app: &AppHandle, state: &AppState) -> Result<(), SerializedStatError> {
-    let snap = state.output_snapshot()?;
-    app.emit(EVENT_OUTPUT_CHANGED, &snap).map_err(map_emit_err)
+    if let Some(win) = app.get_webview_window("output-viewer") {
+        let snap = state.output_snapshot()?;
+        win.emit(EVENT_OUTPUT_CHANGED, &snap)
+            .map_err(map_emit_err)?;
+    }
+    Ok(())
 }

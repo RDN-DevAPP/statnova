@@ -11,7 +11,12 @@ pub mod windows;
 
 use tauri::Manager;
 
-use crate::events::{emit_dataset_changed, emit_windows_changed};
+use crate::commands::window::{
+    trigger_clean_app_exit, unsaved_items_for_window, CloseGuardState,
+};
+use crate::events::{
+    emit_close_confirm_requested, emit_dataset_changed, emit_windows_changed, CloseConfirmPayload,
+};
 use crate::state::AppState;
 
 /// Configures and launches the Tauri v2 desktop application.
@@ -28,6 +33,7 @@ pub fn run() {
     let app = builder
         .manage(AppState::new())
         .manage(commands::window::StartupArgsState::from_env())
+        .manage(CloseGuardState::default())
         .setup(|app| {
             let log_state = logging::init_logging(app);
             app.manage(log_state);
@@ -38,11 +44,67 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if matches!(
-                event,
-                tauri::WindowEvent::Destroyed | tauri::WindowEvent::Focused(_)
-            ) {
-                let _ = emit_windows_changed(window.app_handle());
+            let app_handle = window.app_handle();
+            let guard = app_handle.state::<CloseGuardState>();
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    let label = window.label();
+                    if guard.is_exiting() || guard.take_force_closing(label) {
+                        return;
+                    }
+                    let state = app_handle.state::<AppState>();
+                    let (scope, items, full_exit) = unsaved_items_for_window(&state, label);
+                    if items.is_empty() || !guard.is_frontend_ready(label) {
+                        if full_exit {
+                            guard.set_exiting(true);
+                            let app_for_cleanup = app_handle.clone();
+                            let current_label = label.to_string();
+                            tauri::async_runtime::spawn(async move {
+                                for (other_label, other_win) in app_for_cleanup.webview_windows() {
+                                    if other_label != current_label {
+                                        let _ = other_win.destroy();
+                                    }
+                                }
+                            });
+                        }
+                        // Allow native OS close immediately without preventing close!
+                        return;
+                    }
+
+                    // There are unsaved changes and the frontend confirmation modal is mounted.
+                    api.prevent_close();
+                    let payload = CloseConfirmPayload {
+                        scope,
+                        items,
+                        full_exit,
+                    };
+                    let emitted = app_handle
+                        .get_webview_window(label)
+                        .is_some_and(|w| emit_close_confirm_requested(&w, payload).is_ok());
+                    if !emitted {
+                        if full_exit {
+                            trigger_clean_app_exit(app_handle.clone());
+                        } else if let Some(w) = app_handle.get_webview_window(label) {
+                            guard.mark_force_closing(label);
+                            tauri::async_runtime::spawn(async move {
+                                let _ = w.destroy();
+                            });
+                        }
+                    }
+                }
+                tauri::WindowEvent::Destroyed => {
+                    guard.clear_window(window.label());
+                    if !guard.is_exiting() {
+                        let _ = emit_windows_changed(app_handle);
+                    }
+                }
+                tauri::WindowEvent::Focused(_) => {
+                    // Only broadcast window-focus changes when multiple windows are open.
+                    if !guard.is_exiting() && app_handle.webview_windows().len() > 1 {
+                        let _ = emit_windows_changed(app_handle);
+                    }
+                }
+                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -102,11 +164,16 @@ pub fn run() {
             commands::io::list_excel_sheets,
             commands::io::open_dataset_file,
             commands::io::save_dataset_file,
+            commands::io::list_sqlite_tables,
+            commands::io::import_sqlite_query,
             commands::window::open_window,
             commands::window::focus_window,
             commands::window::list_windows,
             commands::window::exit_app,
             commands::window::get_unsaved_summary,
+            commands::window::register_close_guard,
+            commands::window::unregister_close_guard,
+            commands::window::confirm_close_window,
             commands::window::consume_startup_files,
             logging::get_log_info,
             logging::open_log_directory,

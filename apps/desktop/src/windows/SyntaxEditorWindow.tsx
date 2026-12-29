@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { EditorState, Compartment } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, redo, selectAll, undo } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { linter, lintGutter, type Diagnostic } from "@codemirror/lint";
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileOutput,
   FilePlus2,
   FolderOpen,
@@ -15,23 +17,45 @@ import {
   MessageSquare,
   Play,
   PlaySquare,
+  Redo2,
+  Replace,
   Save,
   SaveAll,
+  Search,
   StepForward,
   Table2,
   Trash2,
+  Undo2,
   Wand2,
+  X,
 } from "lucide-react";
-import { AboutModal } from "../components/AboutModal";
 import { MenuBar } from "../components/MenuBar";
-import { OpenFileModal } from "../components/OpenFileModal";
-import { ProductionFacilityModal } from "../components/dialogs/ProductionFacilityModal";
-import { ScriptBridgeSettingsModal } from "../components/dialogs/ScriptBridgeSettingsModal";
 import { AnalyzeDialogsHost } from "../components/dialogs/analyze/AnalyzeDialogsHost";
-import { OmsControlPanelModal } from "../components/output/OmsControlPanelModal";
 import { StatusBar } from "../components/StatusBar";
 import { ToastHost } from "../components/ToastHost";
 import { UnsavedChangesModal, useUnsavedCloseGuard } from "../components/UnsavedChangesModal";
+
+const AboutModal = lazy(() =>
+  import("../components/AboutModal").then((m) => ({ default: m.AboutModal })),
+);
+const OpenFileModal = lazy(() =>
+  import("../components/OpenFileModal").then((m) => ({ default: m.OpenFileModal })),
+);
+const ProductionFacilityModal = lazy(() =>
+  import("../components/dialogs/ProductionFacilityModal").then((m) => ({
+    default: m.ProductionFacilityModal,
+  })),
+);
+const ScriptBridgeSettingsModal = lazy(() =>
+  import("../components/dialogs/ScriptBridgeSettingsModal").then((m) => ({
+    default: m.ScriptBridgeSettingsModal,
+  })),
+);
+const OmsControlPanelModal = lazy(() =>
+  import("../components/output/OmsControlPanelModal").then((m) => ({
+    default: m.OmsControlPanelModal,
+  })),
+);
 import {
   createSpssCompletionSource,
   spssDarkHighlight,
@@ -77,6 +101,26 @@ function buildEditorTheme(isDark: boolean) {
   ];
 }
 
+interface TextMatch {
+  from: number;
+  to: number;
+}
+
+function findAllMatches(text: string, query: string, matchCase: boolean): TextMatch[] {
+  if (!query) return [];
+  const haystack = matchCase ? text : text.toLowerCase();
+  const needle = matchCase ? query : query.toLowerCase();
+  const matches: TextMatch[] = [];
+  let idx = 0;
+  while (idx <= haystack.length) {
+    const found = haystack.indexOf(needle, idx);
+    if (found === -1) break;
+    matches.push({ from: found, to: found + needle.length });
+    idx = found + Math.max(1, needle.length);
+  }
+  return matches;
+}
+
 export const SyntaxEditorWindow: React.FC = () => {
   const uiPrefs = useAppStore((s) => s.uiPrefs);
   const activeDataset = useAppStore((s) => s.activeDataset);
@@ -99,14 +143,33 @@ export const SyntaxEditorWindow: React.FC = () => {
   const varsRef = useRef<string[]>([]);
   const suppressSyncRef = useRef(false);
   const syncTimerRef = useRef<number | null>(null);
+  const sentContentsRef = useRef<string[]>([]);
+  const lastDocIdRef = useRef<string | null>(syntaxDoc?.id ?? null);
+  const findInputRef = useRef<HTMLInputElement | null>(null);
+  const goToInputRef = useRef<HTMLInputElement | null>(null);
 
   const [outline, setOutline] = useState<CommandOutlineEntry[]>([]);
   const [diagnostics, setDiagnostics] = useState<SyntaxDiagnostic[]>([]);
   const [logs, setLogs] = useState<SyntaxLogEntry[]>([]);
   const [running, setRunning] = useState(false);
-  const [cursorLine, setCursorLine] = useState(1);
+  const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
   const [showOutline, setShowOutline] = useState(true);
   const [lastRunMeta, setLastRunMeta] = useState<string | null>(null);
+
+  // Inline Find & Replace state
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReplaceMode, setSearchReplaceMode] = useState(false);
+  const [findQuery, setFindQuery] = useState("");
+  const [replaceQuery, setReplaceQuery] = useState("");
+  const [matchCase, setMatchCase] = useState(false);
+  const [matchSummary, setMatchSummary] = useState<{ index: number; total: number }>({
+    index: 0,
+    total: 0,
+  });
+
+  // Inline Go to Line state
+  const [goToOpen, setGoToOpen] = useState(false);
+  const [goToValue, setGoToValue] = useState("");
 
   varsRef.current = variableList.map((v) => v.name);
   const isDark = uiPrefs.theme === "modern_dark";
@@ -114,6 +177,18 @@ export const SyntaxEditorWindow: React.FC = () => {
   const getCode = useCallback(() => {
     return viewRef.current?.state.doc.toString() ?? syntaxDoc?.content ?? "";
   }, [syntaxDoc?.content]);
+
+  const flushPendingSync = useCallback(async () => {
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+    const view = viewRef.current;
+    if (!view) return;
+    const text = view.state.doc.toString();
+    sentContentsRef.current = [...sentContentsRef.current.slice(-9), text];
+    await tauriApi.updateSyntaxContent(text);
+  }, []);
 
   const refreshDiagnosticsAndOutline = useCallback(async (source: string) => {
     try {
@@ -135,6 +210,7 @@ export const SyntaxEditorWindow: React.FC = () => {
       }
       setRunning(true);
       try {
+        await flushPendingSync();
         const res = await tauriApi.runSyntax(trimmed);
         setLogs((prev) => [...prev, ...res.logs]);
         setLastRunMeta(
@@ -150,7 +226,7 @@ export const SyntaxEditorWindow: React.FC = () => {
           ...prev,
           {
             command_name: modeLabel.toUpperCase(),
-            line: cursorLine,
+            line: cursorPos.line,
             status: "error",
             message: msg,
             duration_ms: 0,
@@ -164,7 +240,7 @@ export const SyntaxEditorWindow: React.FC = () => {
         setRunning(false);
       }
     },
-    [cursorLine, pushToast],
+    [cursorPos.line, flushPendingSync, pushToast],
   );
 
   const handleRunSelectionOrCurrent = useCallback(async () => {
@@ -202,14 +278,26 @@ export const SyntaxEditorWindow: React.FC = () => {
     const view = viewRef.current;
     if (!view) return;
     const sel = view.state.selection.main;
-    const line = view.state.doc.lineAt(sel.head);
-    const text = line.text;
-    const replacement = text.trimStart().startsWith("*")
-      ? text.replace(/^\s*\*\s?/, "")
-      : `* ${text}`;
-    view.dispatch({
-      changes: { from: line.from, to: line.to, insert: replacement },
-    });
+    const doc = view.state.doc;
+    const fromLine = doc.lineAt(sel.from).number;
+    let toLine = doc.lineAt(sel.to).number;
+    if (sel.to > sel.from && doc.line(toLine).from === sel.to && toLine > fromLine) {
+      toLine -= 1;
+    }
+    const lines = [];
+    for (let ln = fromLine; ln <= toLine; ln++) {
+      lines.push(doc.line(ln));
+    }
+    const nonEmpty = lines.filter((l) => l.text.trim().length > 0);
+    const allCommented =
+      nonEmpty.length > 0 && nonEmpty.every((l) => l.text.trimStart().startsWith("*"));
+
+    const changes = lines.map((line) => ({
+      from: line.from,
+      to: line.to,
+      insert: allCommented ? line.text.replace(/^(\s*)\*\s?/, "$1") : `* ${line.text}`,
+    }));
+    view.dispatch({ changes });
     view.focus();
   }, []);
 
@@ -225,13 +313,154 @@ export const SyntaxEditorWindow: React.FC = () => {
     view.focus();
   }, []);
 
+  const openSearchBar = useCallback((replaceMode: boolean) => {
+    const view = viewRef.current;
+    if (view) {
+      const sel = view.state.selection.main;
+      if (!sel.empty && sel.to - sel.from < 200) {
+        const selected = view.state.sliceDoc(sel.from, sel.to);
+        if (!selected.includes("\n")) {
+          setFindQuery(selected);
+        }
+      }
+    }
+    setGoToOpen(false);
+    setSearchOpen(true);
+    setSearchReplaceMode(replaceMode);
+    window.setTimeout(() => {
+      findInputRef.current?.focus();
+      findInputRef.current?.select();
+    }, 0);
+  }, []);
+
+  const openGoToBar = useCallback(() => {
+    setSearchOpen(false);
+    setGoToOpen(true);
+    setGoToValue(String(cursorPos.line));
+    window.setTimeout(() => {
+      goToInputRef.current?.focus();
+      goToInputRef.current?.select();
+    }, 0);
+  }, [cursorPos.line]);
+
+  const navigateMatch = useCallback(
+    (backwards: boolean) => {
+      const view = viewRef.current;
+      if (!view || !findQuery) {
+        setMatchSummary({ index: 0, total: 0 });
+        return;
+      }
+      const matches = findAllMatches(view.state.doc.toString(), findQuery, matchCase);
+      if (matches.length === 0) {
+        setMatchSummary({ index: 0, total: 0 });
+        pushToast(`Teks "${findQuery}" tidak ditemukan.`, "info");
+        return;
+      }
+      const sel = view.state.selection.main;
+      let targetIdx = 0;
+      if (backwards) {
+        targetIdx = matches.length - 1;
+        for (let i = matches.length - 1; i >= 0; i--) {
+          if (matches[i].from < sel.from) {
+            targetIdx = i;
+            break;
+          }
+        }
+      } else {
+        targetIdx = 0;
+        for (let i = 0; i < matches.length; i++) {
+          if (matches[i].from >= sel.to) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+      const target = matches[targetIdx];
+      setMatchSummary({ index: targetIdx + 1, total: matches.length });
+      view.dispatch({
+        selection: { anchor: target.from, head: target.to },
+        effects: EditorView.scrollIntoView(target.from, { y: "center" }),
+      });
+    },
+    [findQuery, matchCase, pushToast],
+  );
+
+  const handleReplaceCurrent = useCallback(() => {
+    const view = viewRef.current;
+    if (!view || !findQuery) return;
+    const sel = view.state.selection.main;
+    const selected = view.state.sliceDoc(sel.from, sel.to);
+    const isMatch = matchCase
+      ? selected === findQuery
+      : selected.toLowerCase() === findQuery.toLowerCase();
+    if (isMatch) {
+      view.dispatch({
+        changes: { from: sel.from, to: sel.to, insert: replaceQuery },
+        selection: { anchor: sel.from + replaceQuery.length },
+      });
+    }
+    navigateMatch(false);
+  }, [findQuery, matchCase, navigateMatch, replaceQuery]);
+
+  const handleReplaceAll = useCallback(() => {
+    const view = viewRef.current;
+    if (!view || !findQuery) return;
+    const matches = findAllMatches(view.state.doc.toString(), findQuery, matchCase);
+    if (matches.length === 0) {
+      pushToast(`Tidak ada kecocokan untuk "${findQuery}".`, "info");
+      return;
+    }
+    view.dispatch({
+      changes: matches.map((m) => ({ from: m.from, to: m.to, insert: replaceQuery })),
+    });
+    setMatchSummary({ index: 0, total: 0 });
+    pushToast(`Mengganti ${matches.length} kemunculan.`, "info");
+  }, [findQuery, matchCase, pushToast, replaceQuery]);
+
+  // Update match count live while typing in find box
+  useEffect(() => {
+    if (!searchOpen) return;
+    const view = viewRef.current;
+    if (!view || !findQuery) {
+      setMatchSummary({ index: 0, total: 0 });
+      return;
+    }
+    const matches = findAllMatches(view.state.doc.toString(), findQuery, matchCase);
+    const sel = view.state.selection.main;
+    const currentIdx = matches.findIndex((m) => m.from === sel.from && m.to === sel.to);
+    setMatchSummary({ index: currentIdx >= 0 ? currentIdx + 1 : 0, total: matches.length });
+  }, [findQuery, matchCase, searchOpen]);
+
+  const handleSave = useCallback(
+    async (saveAs: boolean) => {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      const code = getCode();
+      sentContentsRef.current = [...sentContentsRef.current.slice(-9), code];
+      await saveSyntaxFileFlow(saveAs, code);
+    },
+    [getCode, saveSyntaxFileFlow],
+  );
+
   // Keep latest handlers in refs for CodeMirror keymaps
   const runSelRef = useRef(handleRunSelectionOrCurrent);
   const runAllRef = useRef(handleRunAll);
-  const saveRef = useRef(() => void saveSyntaxFileFlow(false, getCode()));
+  const saveRef = useRef(() => void handleSave(false));
+  const saveAsRef = useRef(() => void handleSave(true));
+  const commentRef = useRef(handleToggleComment);
+  const findRef = useRef(() => openSearchBar(false));
+  const replaceRef = useRef(() => openSearchBar(true));
+  const goToRef = useRef(openGoToBar);
   runSelRef.current = handleRunSelectionOrCurrent;
   runAllRef.current = handleRunAll;
-  saveRef.current = () => void saveSyntaxFileFlow(false, getCode());
+  saveRef.current = () => void handleSave(false);
+  saveAsRef.current = () => void handleSave(true);
+  commentRef.current = handleToggleComment;
+  findRef.current = () => openSearchBar(false);
+  replaceRef.current = () => openSearchBar(true);
+  goToRef.current = openGoToBar;
 
   // Initialize CodeMirror 6 once
   useEffect(() => {
@@ -301,19 +530,65 @@ export const SyntaxEditorWindow: React.FC = () => {
               return true;
             },
           },
+          {
+            key: "Mod-Shift-s",
+            run: () => {
+              saveAsRef.current();
+              return true;
+            },
+          },
+          {
+            key: "Mod-/",
+            run: () => {
+              commentRef.current();
+              return true;
+            },
+          },
+          {
+            key: "Mod-f",
+            run: () => {
+              findRef.current();
+              return true;
+            },
+          },
+          {
+            key: "Mod-h",
+            run: () => {
+              replaceRef.current();
+              return true;
+            },
+          },
+          {
+            key: "Mod-g",
+            run: () => {
+              goToRef.current();
+              return true;
+            },
+          },
           ...completionKeymap,
           ...defaultKeymap,
           ...historyKeymap,
         ]),
         EditorView.updateListener.of((update) => {
-          const headLine = update.state.doc.lineAt(update.state.selection.main.head).number;
-          setCursorLine(headLine);
+          if (update.selectionSet || update.docChanged) {
+            const head = update.state.selection.main.head;
+            const lineInfo = update.state.doc.lineAt(head);
+            const headLine = lineInfo.number;
+            const headCol = head - lineInfo.from + 1;
+            setCursorPos((prev) =>
+              prev.line === headLine && prev.col === headCol
+                ? prev
+                : { line: headLine, col: headCol },
+            );
+          }
           if (update.docChanged && !suppressSyncRef.current) {
             const text = update.state.doc.toString();
             if (syncTimerRef.current !== null) {
               window.clearTimeout(syncTimerRef.current);
             }
             syncTimerRef.current = window.setTimeout(() => {
+              syncTimerRef.current = null;
+              sentContentsRef.current = [...sentContentsRef.current.slice(-9), text];
               void tauriApi.updateSyntaxContent(text);
             }, 350);
           }
@@ -328,6 +603,7 @@ export const SyntaxEditorWindow: React.FC = () => {
     return () => {
       if (syncTimerRef.current !== null) {
         window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
       }
       view.destroy();
       viewRef.current = null;
@@ -344,12 +620,30 @@ export const SyntaxEditorWindow: React.FC = () => {
     });
   }, [isDark]);
 
-  // Sync incoming external syntax document updates (open file, new doc, Paste)
+  // Sync incoming external syntax document updates (open file, new doc, Paste),
+  // ignoring self-echoes from debounced typing so cursor and keystrokes are never overwritten.
   useEffect(() => {
     const view = viewRef.current;
     if (!view || !syntaxDoc) return;
+
+    const sameDoc = syntaxDoc.id === lastDocIdRef.current;
+    if (sameDoc) {
+      const echoIdx = sentContentsRef.current.indexOf(syntaxDoc.content);
+      if (echoIdx !== -1) {
+        sentContentsRef.current.splice(echoIdx, 1);
+        return;
+      }
+    } else {
+      lastDocIdRef.current = syntaxDoc.id;
+      sentContentsRef.current = [];
+    }
+
     const current = view.state.doc.toString();
     if (current !== syntaxDoc.content) {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       suppressSyncRef.current = true;
       view.dispatch({
         changes: { from: 0, to: current.length, insert: syntaxDoc.content },
@@ -375,28 +669,123 @@ export const SyntaxEditorWindow: React.FC = () => {
     view.focus();
   }, [lastSyntaxPaste]);
 
-  const handleMenuAction = (action: string) => {
-    switch (action) {
-      case "new":
-        void newSyntaxDocument();
-        break;
-      case "open":
-        void openSyntaxFileFlow();
-        break;
-      case "save":
-        void saveSyntaxFileFlow(false, getCode());
-        break;
-      case "save_as":
-        void saveSyntaxFileFlow(true, getCode());
-        break;
-      case "run_selection":
-        void handleRunSelectionOrCurrent();
-        break;
-      case "run_all":
-        void handleRunAll();
-        break;
-    }
-  };
+  const handleMenuAction = useCallback(
+    (action: string) => {
+      const view = viewRef.current;
+      switch (action) {
+        case "new":
+          void newSyntaxDocument();
+          break;
+        case "open":
+          void openSyntaxFileFlow();
+          break;
+        case "save":
+          void handleSave(false);
+          break;
+        case "save_as":
+          void handleSave(true);
+          break;
+        case "print":
+          window.print();
+          break;
+        case "undo":
+          if (view) {
+            undo(view);
+            view.focus();
+          }
+          break;
+        case "redo":
+          if (view) {
+            redo(view);
+            view.focus();
+          }
+          break;
+        case "cut":
+          if (view) {
+            const sel = view.state.selection.main;
+            if (!sel.empty) {
+              const txt = view.state.sliceDoc(sel.from, sel.to);
+              void navigator.clipboard?.writeText(txt).catch(() => {});
+              view.dispatch({ changes: { from: sel.from, to: sel.to, insert: "" } });
+            }
+            view.focus();
+          }
+          break;
+        case "copy":
+          if (view) {
+            const sel = view.state.selection.main;
+            if (!sel.empty) {
+              const txt = view.state.sliceDoc(sel.from, sel.to);
+              void navigator.clipboard?.writeText(txt).catch(() => {});
+            }
+            view.focus();
+          }
+          break;
+        case "paste":
+          if (view) {
+            void navigator.clipboard
+              ?.readText()
+              .then((text) => {
+                if (!text || !viewRef.current) return;
+                const sel = viewRef.current.state.selection.main;
+                viewRef.current.dispatch({
+                  changes: { from: sel.from, to: sel.to, insert: text },
+                  selection: { anchor: sel.from + text.length },
+                });
+                viewRef.current.focus();
+              })
+              .catch(() => {
+                pushToast("Gunakan Ctrl+V untuk menempel dari clipboard.", "info");
+              });
+          }
+          break;
+        case "clear":
+          if (view) {
+            const sel = view.state.selection.main;
+            if (!sel.empty) {
+              view.dispatch({ changes: { from: sel.from, to: sel.to, insert: "" } });
+            }
+            view.focus();
+          }
+          break;
+        case "select_all":
+          if (view) {
+            selectAll(view);
+            view.focus();
+          }
+          break;
+        case "find":
+          openSearchBar(false);
+          break;
+        case "replace":
+          openSearchBar(true);
+          break;
+        case "goto_line":
+          openGoToBar();
+          break;
+        case "comment":
+          handleToggleComment();
+          break;
+        case "run_selection":
+          void handleRunSelectionOrCurrent();
+          break;
+        case "run_all":
+          void handleRunAll();
+          break;
+      }
+    },
+    [
+      handleRunAll,
+      handleRunSelectionOrCurrent,
+      handleSave,
+      handleToggleComment,
+      newSyntaxDocument,
+      openGoToBar,
+      openSearchBar,
+      openSyntaxFileFlow,
+      pushToast,
+    ],
+  );
 
   const errorCount = diagnostics.filter((d) => d.severity === "error").length;
 
@@ -410,7 +799,7 @@ export const SyntaxEditorWindow: React.FC = () => {
       {/* Syntax Toolbar */}
       {uiPrefs.show_toolbar && (
         <div
-          className="flex h-8 shrink-0 items-center justify-between border-b px-2 text-[12px]"
+          className="no-print flex h-8 shrink-0 items-center justify-between border-b px-2 text-[12px]"
           style={{
             backgroundColor: "var(--snv-chrome-bg)",
             borderColor: "var(--snv-border)",
@@ -419,7 +808,7 @@ export const SyntaxEditorWindow: React.FC = () => {
           <div className="flex items-center gap-1">
             <button
               type="button"
-              title="New Syntax"
+              title="New Syntax (Ctrl+N)"
               onClick={() => handleMenuAction("new")}
               className="flex h-6 items-center gap-1 rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
             >
@@ -427,7 +816,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             </button>
             <button
               type="button"
-              title="Open Syntax (.sps)"
+              title="Open Syntax (.sps) (Ctrl+O)"
               onClick={() => handleMenuAction("open")}
               className="flex h-6 items-center gap-1 rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
             >
@@ -443,11 +832,46 @@ export const SyntaxEditorWindow: React.FC = () => {
             </button>
             <button
               type="button"
-              title="Save Syntax As..."
+              title="Save Syntax As... (Ctrl+Shift+S)"
               onClick={() => handleMenuAction("save_as")}
               className="flex h-6 items-center gap-1 rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
             >
               <SaveAll className="h-3.5 w-3.5" />
+            </button>
+
+            <div className="mx-1 h-4 w-px" style={{ backgroundColor: "var(--snv-border)" }} />
+
+            <button
+              type="button"
+              title="Undo (Ctrl+Z)"
+              onClick={() => handleMenuAction("undo")}
+              className="flex h-6 items-center rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              title="Redo (Ctrl+Y)"
+              onClick={() => handleMenuAction("redo")}
+              className="flex h-6 items-center rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
+            >
+              <Redo2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              title="Find (Ctrl+F)"
+              onClick={() => handleMenuAction("find")}
+              className="flex h-6 items-center rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              title="Find and Replace (Ctrl+H)"
+              onClick={() => handleMenuAction("replace")}
+              className="flex h-6 items-center rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)]"
+            >
+              <Replace className="h-3.5 w-3.5" />
             </button>
 
             <div className="mx-1 h-4 w-px" style={{ backgroundColor: "var(--snv-border)" }} />
@@ -509,7 +933,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             </button>
             <button
               type="button"
-              title="Toggle Line Comment (*)"
+              title="Toggle Line Comment (*) (Ctrl+/)"
               onClick={handleToggleComment}
               className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
             >
@@ -586,7 +1010,15 @@ export const SyntaxEditorWindow: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 text-[11px]">
-          <span style={{ color: "var(--snv-text-subtle)" }}>Ln {cursorLine}</span>
+          <button
+            type="button"
+            onClick={openGoToBar}
+            title="Go to Line (Ctrl+G)"
+            className="hover:underline"
+            style={{ color: "var(--snv-text-subtle)" }}
+          >
+            Ln {cursorPos.line}, Col {cursorPos.col}
+          </button>
           {errorCount === 0 ? (
             <span className="flex items-center gap-1 text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -611,7 +1043,7 @@ export const SyntaxEditorWindow: React.FC = () => {
       <div className="flex flex-1 overflow-hidden">
         {showOutline && (
           <div
-            className="flex w-56 shrink-0 flex-col overflow-hidden border-r"
+            className="no-print flex w-56 shrink-0 flex-col overflow-hidden border-r"
             style={{
               backgroundColor: "var(--snv-surface-muted)",
               borderColor: "var(--snv-border)",
@@ -662,8 +1094,202 @@ export const SyntaxEditorWindow: React.FC = () => {
           </div>
         )}
 
-        {/* Right column: CodeMirror + Execution Log */}
+        {/* Right column: Inline Find/GoTo Bars + CodeMirror + Execution Log */}
         <div className="flex flex-1 flex-col overflow-hidden">
+          {searchOpen && (
+            <div
+              className="no-print flex flex-wrap items-center gap-1.5 border-b px-2.5 py-1.5 text-[11.5px]"
+              style={{
+                backgroundColor: "var(--snv-chrome-bg)",
+                borderColor: "var(--snv-border)",
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setSearchOpen(false);
+                  viewRef.current?.focus();
+                }
+              }}
+            >
+              <div className="flex items-center gap-1">
+                <Search className="h-3.5 w-3.5 text-[var(--snv-text-subtle)]" />
+                <input
+                  ref={findInputRef}
+                  type="text"
+                  value={findQuery}
+                  onChange={(e) => setFindQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      navigateMatch(e.shiftKey);
+                    }
+                  }}
+                  placeholder="Find in syntax..."
+                  className="w-44 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                  style={{
+                    backgroundColor: "var(--snv-surface)",
+                    borderColor: "var(--snv-border)",
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => navigateMatch(true)}
+                  title="Previous Match (Shift+Enter)"
+                  className="rounded-sm border p-0.5 hover:bg-[var(--snv-chrome-hover)]"
+                  style={{ borderColor: "var(--snv-border)" }}
+                >
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateMatch(false)}
+                  title="Next Match (Enter)"
+                  className="rounded-sm border p-0.5 hover:bg-[var(--snv-chrome-hover)]"
+                  style={{ borderColor: "var(--snv-border)" }}
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </button>
+                <label className="ml-1 flex cursor-pointer items-center gap-1 text-[11px]">
+                  <input
+                    type="checkbox"
+                    checked={matchCase}
+                    onChange={(e) => setMatchCase(e.target.checked)}
+                  />
+                  <span>Aa</span>
+                </label>
+                <span className="min-w-12 text-center font-mono text-[10.5px] text-[var(--snv-text-subtle)]">
+                  {findQuery
+                    ? matchSummary.total > 0
+                      ? `${matchSummary.index || 1}/${matchSummary.total}`
+                      : "0/0"
+                    : ""}
+                </span>
+              </div>
+
+              {searchReplaceMode && (
+                <div className="flex items-center gap-1">
+                  <input
+                    type="text"
+                    value={replaceQuery}
+                    onChange={(e) => setReplaceQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleReplaceCurrent();
+                      }
+                    }}
+                    placeholder="Replace with..."
+                    className="w-40 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                    style={{
+                      backgroundColor: "var(--snv-surface)",
+                      borderColor: "var(--snv-border)",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleReplaceCurrent}
+                    className="rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                    style={{ borderColor: "var(--snv-border)" }}
+                  >
+                    Replace
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleReplaceAll}
+                    className="rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                    style={{ borderColor: "var(--snv-border)" }}
+                  >
+                    All
+                  </button>
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setSearchReplaceMode((v) => !v)}
+                className="rounded-sm border px-1.5 py-0.5 text-[10.5px] hover:bg-[var(--snv-chrome-hover)]"
+                style={{ borderColor: "var(--snv-border)" }}
+              >
+                {searchReplaceMode ? "Hide Replace" : "Replace"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  viewRef.current?.focus();
+                }}
+                title="Close (Esc)"
+                className="ml-auto rounded-sm p-0.5 hover:bg-[var(--snv-chrome-hover)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {goToOpen && (
+            <div
+              className="no-print flex items-center gap-2 border-b px-2.5 py-1.5 text-[11.5px]"
+              style={{
+                backgroundColor: "var(--snv-chrome-bg)",
+                borderColor: "var(--snv-border)",
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setGoToOpen(false);
+                  viewRef.current?.focus();
+                }
+              }}
+            >
+              <span>Go to Line (1–{viewRef.current?.state.doc.lines ?? 1}):</span>
+              <input
+                ref={goToInputRef}
+                type="number"
+                min={1}
+                max={viewRef.current?.state.doc.lines ?? 1}
+                value={goToValue}
+                onChange={(e) => setGoToValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const parsed = Number.parseInt(goToValue, 10);
+                    if (Number.isFinite(parsed) && parsed >= 1) {
+                      jumpToLine(parsed);
+                      setGoToOpen(false);
+                    }
+                  }
+                }}
+                className="w-24 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                style={{
+                  backgroundColor: "var(--snv-surface)",
+                  borderColor: "var(--snv-border)",
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const parsed = Number.parseInt(goToValue, 10);
+                  if (Number.isFinite(parsed) && parsed >= 1) {
+                    jumpToLine(parsed);
+                    setGoToOpen(false);
+                  }
+                }}
+                className="rounded-sm px-2.5 py-0.5 text-[11px] font-medium text-white"
+                style={{ backgroundColor: "var(--snv-accent)" }}
+              >
+                Go
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setGoToOpen(false);
+                  viewRef.current?.focus();
+                }}
+                className="ml-auto rounded-sm p-0.5 hover:bg-[var(--snv-chrome-hover)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
           <div ref={editorHostRef} className="min-h-0 flex-1 overflow-hidden" />
 
           {/* Bottom Execution Log Pane */}
@@ -766,14 +1392,30 @@ export const SyntaxEditorWindow: React.FC = () => {
       </div>
 
       <StatusBar />
-      <OpenFileModal />
-      <AboutModal />
-      <ProductionFacilityModal />
-      <ScriptBridgeSettingsModal />
-      <OmsControlPanelModal />
+      <Suspense fallback={null}>
+        <SyntaxEditorModals />
+      </Suspense>
       <AnalyzeDialogsHost />
       <UnsavedChangesModal {...unsavedModalProps} />
       <ToastHost />
     </div>
+  );
+};
+
+const SyntaxEditorModals: React.FC = () => {
+  const pendingImport = useAppStore((s) => s.pendingImport);
+  const aboutOpen = useAppStore((s) => s.aboutOpen);
+  const productionModalOpen = useAppStore((s) => s.productionModalOpen);
+  const scriptBridgeModalOpen = useAppStore((s) => s.scriptBridgeModalOpen);
+  const omsModalOpen = useAppStore((s) => s.omsModalOpen);
+
+  return (
+    <>
+      {pendingImport && <OpenFileModal />}
+      {aboutOpen && <AboutModal />}
+      {productionModalOpen && <ProductionFacilityModal />}
+      {scriptBridgeModalOpen && <ScriptBridgeSettingsModal />}
+      {omsModalOpen && <OmsControlPanelModal />}
+    </>
   );
 };

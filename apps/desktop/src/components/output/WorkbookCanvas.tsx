@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { EditorState } from "@codemirror/state";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { autocompletion } from "@codemirror/autocomplete";
@@ -27,6 +27,25 @@ import { useAppStore } from "../../store/useAppStore";
 import type { OutputNode } from "../../types/ipc";
 import { OutputItemCard } from "./OutputItemCard";
 
+function buildWorkbookCellTheme(isDark: boolean) {
+  return [
+    isDark ? spssDarkHighlight : spssLightHighlight,
+    EditorView.theme(
+      {
+        "&": {
+          fontSize: "12px",
+          fontFamily: "'JetBrains Mono', Consolas, monospace",
+          backgroundColor: isDark ? "#0F172A" : "#F8FAFC",
+          color: isDark ? "#E2E8F0" : "#0F172A",
+        },
+        ".cm-content": { padding: "6px 8px" },
+        ".cm-cursor": { borderLeftColor: isDark ? "#60A5FA" : "#0F4C81" },
+      },
+      { dark: isDark },
+    ),
+  ];
+}
+
 interface WorkbookSyntaxCellProps {
   node: OutputNode;
   code: string;
@@ -49,44 +68,51 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
   const variableList = useAppStore((s) => s.variableList);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const themeCompRef = useRef(new Compartment());
   const varsRef = useRef<string[]>([]);
   const timerRef = useRef<number | null>(null);
+  const sentContentsRef = useRef<string[]>([]);
+  const suppressSyncRef = useRef(false);
   const onRunRef = useRef(onRun);
 
   varsRef.current = variableList.map((v) => v.name);
   onRunRef.current = onRun;
 
+  const persistCode = useCallback(
+    async (text: string) => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      sentContentsRef.current = [...sentContentsRef.current.slice(-9), text];
+      await tauriApi.updateWorkbookCell(node.id, text);
+    },
+    [node.id],
+  );
+
+  const persistRef = useRef(persistCode);
+  persistRef.current = persistCode;
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    const themeComp = themeCompRef.current;
 
     const state = EditorState.create({
       doc: code,
       extensions: [
         history(),
         spssLanguage,
-        isDark ? spssDarkHighlight : spssLightHighlight,
+        themeComp.of(buildWorkbookCellTheme(isDark)),
         autocompletion({
           override: [createSpssCompletionSource(() => varsRef.current)],
         }),
-        EditorView.theme(
-          {
-            "&": {
-              fontSize: "12px",
-              fontFamily: "'JetBrains Mono', Consolas, monospace",
-              backgroundColor: isDark ? "#0F172A" : "#F8FAFC",
-              color: isDark ? "#E2E8F0" : "#0F172A",
-            },
-            ".cm-content": { padding: "6px 8px" },
-          },
-          { dark: isDark },
-        ),
         keymap.of([
           {
             key: "Shift-Enter",
             run: () => {
               const txt = viewRef.current?.state.doc.toString() ?? "";
-              void tauriApi.updateWorkbookCell(node.id, txt).then(() => onRunRef.current(node.id));
+              void persistRef.current(txt).then(() => onRunRef.current(node.id));
               return true;
             },
           },
@@ -94,10 +120,12 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
           ...historyKeymap,
         ]),
         EditorView.updateListener.of((u) => {
-          if (u.docChanged) {
+          if (u.docChanged && !suppressSyncRef.current) {
             const next = u.state.doc.toString();
             if (timerRef.current !== null) window.clearTimeout(timerRef.current);
             timerRef.current = window.setTimeout(() => {
+              timerRef.current = null;
+              sentContentsRef.current = [...sentContentsRef.current.slice(-9), next];
               void tauriApi.updateWorkbookCell(node.id, next);
             }, 350);
           }
@@ -108,17 +136,48 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
     const view = new EditorView({ state, parent: host });
     viewRef.current = view;
     return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+        const pending = view.state.doc.toString();
+        void tauriApi.updateWorkbookCell(node.id, pending);
+      }
       view.destroy();
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [node.id, isDark]);
+  }, [node.id]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    view.dispatch({
+      effects: themeCompRef.current.reconfigure(buildWorkbookCellTheme(isDark)),
+    });
+  }, [isDark]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const idx = sentContentsRef.current.indexOf(code);
+    if (idx !== -1) {
+      sentContentsRef.current.splice(idx, 1);
+      return;
+    }
+    const current = view.state.doc.toString();
+    if (current !== code) {
+      suppressSyncRef.current = true;
+      view.dispatch({
+        changes: { from: 0, to: current.length, insert: code },
+      });
+      suppressSyncRef.current = false;
+    }
+  }, [code]);
 
   const handleRunClick = async () => {
     const current = viewRef.current?.state.doc.toString() ?? code;
-    if (current !== code) {
-      await tauriApi.updateWorkbookCell(node.id, current);
+    if (timerRef.current !== null || current !== code) {
+      await persistCode(current);
     }
     await onRun(node.id);
   };
@@ -194,6 +253,11 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
     }
   };
 
+  const cancelEdit = () => {
+    setDraft(markdown);
+    setEditing(false);
+  };
+
   return (
     <div
       id={`out-node-${node.id}`}
@@ -213,11 +277,17 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
         <div className="flex items-center gap-1.5 font-semibold text-amber-700">
           <StickyNote className="h-3.5 w-3.5" />
           <span>Research Note (Markdown)</span>
+          {editing && (
+            <span className="font-normal text-[10px] text-[var(--snv-text-subtle)]">
+              (Ctrl+Enter simpan · Esc batal)
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1">
           {editing ? (
             <button
               type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => void saveEdit()}
               className="flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-medium text-white"
               style={{ backgroundColor: "var(--snv-accent)" }}
@@ -254,6 +324,16 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => void saveEdit()}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                e.preventDefault();
+                void saveEdit();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                cancelEdit();
+              }
+            }}
             className="w-full rounded-sm border p-2 font-mono text-[12px]"
             style={{
               backgroundColor: "var(--snv-surface)",

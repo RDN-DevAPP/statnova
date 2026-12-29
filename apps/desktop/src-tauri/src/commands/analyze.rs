@@ -7,7 +7,7 @@ use stat_core::prelude::{
     SerializedStatError,
 };
 use stat_syntax::generate_procedure_syntax;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::commands::syntax::PasteSyntaxResponse;
 use crate::events::{
@@ -36,46 +36,59 @@ pub fn list_registered_procedures(
     state.list_registered_procedures()
 }
 
-/// Executes a registered statistical procedure against the active dataset, routes its
-/// output through OMS & Output Viewer, records Undo if the dataset mutated, and focuses
+/// Executes a registered statistical procedure against the active dataset on a worker thread,
+/// routes its output through OMS & Output Viewer, records Undo if the dataset mutated, and focuses
 /// the Output Viewer window.
 #[tauri::command]
-pub fn run_statistical_procedure(
+pub async fn run_statistical_procedure(
     app: AppHandle,
-    state: State<'_, AppState>,
     procedure_id: String,
     params: ProcedureParams,
     missing_handling: Option<MissingValueHandling>,
     confidence_level: Option<f64>,
 ) -> Result<ProcedureExecutionResponse, SerializedStatError> {
-    let t0 = std::time::Instant::now();
-    let outcome = match state.run_statistical_procedure(
-        &procedure_id,
-        params,
-        missing_handling,
-        confidence_level,
-    ) {
-        Ok(o) => o,
-        Err(e) => {
-            tracing::error!(procedure_id = %procedure_id, error = %e.message, "Procedure execution failed");
-            return Err(e);
+    let app_clone = app.clone();
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let t0 = std::time::Instant::now();
+        let res = state.run_statistical_procedure(
+            &procedure_id,
+            params,
+            missing_handling,
+            confidence_level,
+        );
+        match res {
+            Ok(o) => {
+                tracing::info!(
+                    procedure_id = %procedure_id,
+                    duration_ms = t0.elapsed().as_millis(),
+                    dataset_mutated = o.mutated_dataset.is_some(),
+                    "Executed statistical procedure"
+                );
+                Ok(o)
+            }
+            Err(e) => {
+                tracing::error!(procedure_id = %procedure_id, error = %e.message, "Procedure execution failed");
+                Err(e)
+            }
         }
-    };
-    tracing::info!(
-        procedure_id = %procedure_id,
-        duration_ms = t0.elapsed().as_millis(),
-        dataset_mutated = outcome.mutated_dataset.is_some(),
-        "Executed statistical procedure"
-    );
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
 
+    let state = app.state::<AppState>();
     if let Some((ds_id, ver)) = outcome.mutated_dataset {
         emit_data_mutated(&app, ds_id, ver)?;
         emit_dataset_changed(&app, &state)?;
     }
 
+    let _ = open_or_focus_window(&app, WindowKind::OutputViewer);
     emit_output_appended(&app, std::slice::from_ref(&outcome.output))?;
     emit_output_changed(&app, &state)?;
-    let _ = open_or_focus_window(&app, WindowKind::OutputViewer);
     emit_status_message(
         &app,
         format!(

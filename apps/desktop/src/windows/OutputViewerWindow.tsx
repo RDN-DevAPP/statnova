@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { Suspense, lazy, useRef, useState } from "react";
 import {
   BookOpen,
   Code2,
@@ -15,25 +15,52 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import { AboutModal } from "../components/AboutModal";
 import { MenuBar } from "../components/MenuBar";
-import { OpenFileModal } from "../components/OpenFileModal";
-import { ProductionFacilityModal } from "../components/dialogs/ProductionFacilityModal";
-import { ScriptBridgeSettingsModal } from "../components/dialogs/ScriptBridgeSettingsModal";
 import { AnalyzeDialogsHost } from "../components/dialogs/analyze/AnalyzeDialogsHost";
-import { ExportOutputModal } from "../components/output/ExportOutputModal";
-import { OmsControlPanelModal } from "../components/output/OmsControlPanelModal";
 import { OutputItemCard } from "../components/output/OutputItemCard";
 import { OutputOutlineTree } from "../components/output/OutputOutlineTree";
-import { PivotTableEditorModal } from "../components/output/PivotTableEditorModal";
 import { copyRichTableToClipboard } from "../components/output/PivotTableRenderer";
-import { WorkbookCanvas } from "../components/output/WorkbookCanvas";
 import { StatusBar } from "../components/StatusBar";
 import { ToastHost } from "../components/ToastHost";
 import { UnsavedChangesModal, useUnsavedCloseGuard } from "../components/UnsavedChangesModal";
 import { extractErrorMessage, tauriApi } from "../lib/tauriApi";
 import { useAppStore } from "../store/useAppStore";
 import type { MoveDirection, OutputNode } from "../types/ipc";
+
+const AboutModal = lazy(() =>
+  import("../components/AboutModal").then((m) => ({ default: m.AboutModal })),
+);
+const OpenFileModal = lazy(() =>
+  import("../components/OpenFileModal").then((m) => ({ default: m.OpenFileModal })),
+);
+const ProductionFacilityModal = lazy(() =>
+  import("../components/dialogs/ProductionFacilityModal").then((m) => ({
+    default: m.ProductionFacilityModal,
+  })),
+);
+const ScriptBridgeSettingsModal = lazy(() =>
+  import("../components/dialogs/ScriptBridgeSettingsModal").then((m) => ({
+    default: m.ScriptBridgeSettingsModal,
+  })),
+);
+const ExportOutputModal = lazy(() =>
+  import("../components/output/ExportOutputModal").then((m) => ({
+    default: m.ExportOutputModal,
+  })),
+);
+const OmsControlPanelModal = lazy(() =>
+  import("../components/output/OmsControlPanelModal").then((m) => ({
+    default: m.OmsControlPanelModal,
+  })),
+);
+const PivotTableEditorModal = lazy(() =>
+  import("../components/output/PivotTableEditorModal").then((m) => ({
+    default: m.PivotTableEditorModal,
+  })),
+);
+const WorkbookCanvas = lazy(() =>
+  import("../components/output/WorkbookCanvas").then((m) => ({ default: m.WorkbookCanvas })),
+);
 
 function findFirstPivotId(nodes: OutputNode[], preferredIds: string[]): string | null {
   for (const pid of preferredIds) {
@@ -175,6 +202,12 @@ export const OutputViewerWindow: React.FC = () => {
 
   const handleOutputMenuAction = (action: string) => {
     switch (action) {
+      case "new":
+        void newOutputDocument();
+        break;
+      case "open":
+        void openOutputFileFlow();
+        break;
       case "save":
         void saveOutputFileFlow(false);
         break;
@@ -183,6 +216,25 @@ export const OutputViewerWindow: React.FC = () => {
         break;
       case "export":
         setExportOutputModalOpen(true);
+        break;
+      case "print":
+        window.print();
+        break;
+      case "undo":
+        void undoOutputEdit();
+        break;
+      case "redo":
+        void redoOutputEdit();
+        break;
+      case "copy":
+        void handleCopySelectedTable();
+        break;
+      case "clear":
+        if (selectedIds.length > 0) {
+          void handleDeleteNodes(selectedIds);
+        } else {
+          pushToast("Pilih item pada Outline terlebih dahulu untuk dihapus.", "info");
+        }
         break;
     }
   };
@@ -508,28 +560,57 @@ export const OutputViewerWindow: React.FC = () => {
           </div>
         </div>
       ) : (
-        <WorkbookCanvas
-          nodes={nodes}
-          isDark={isDark}
-          onOpenPivotEditor={(nid, layers) => setPivotEditor({ nodeId: nid, activeLayers: layers })}
-        />
+        <Suspense fallback={<div className="flex-1" />}>
+          <WorkbookCanvas
+            nodes={nodes}
+            isDark={isDark}
+            onOpenPivotEditor={(nid, layers) => setPivotEditor({ nodeId: nid, activeLayers: layers })}
+          />
+        </Suspense>
       )}
 
       <StatusBar />
-      <OpenFileModal />
-      <AboutModal />
-      <ProductionFacilityModal />
-      <ScriptBridgeSettingsModal />
-      <ExportOutputModal selectedIds={selectedIds} />
-      <OmsControlPanelModal />
+      <Suspense fallback={null}>
+        <OutputViewerModals
+          selectedIds={selectedIds}
+          pivotEditor={pivotEditor}
+          onClosePivotEditor={() => setPivotEditor(null)}
+        />
+      </Suspense>
       <AnalyzeDialogsHost />
       <UnsavedChangesModal {...unsavedModalProps} />
-      <PivotTableEditorModal
-        nodeId={pivotEditor?.nodeId ?? null}
-        initialLayers={pivotEditor?.activeLayers ?? []}
-        onClose={() => setPivotEditor(null)}
-      />
       <ToastHost />
     </div>
+  );
+};
+
+const OutputViewerModals: React.FC<{
+  selectedIds: string[];
+  pivotEditor: { nodeId: string; activeLayers: number[] } | null;
+  onClosePivotEditor: () => void;
+}> = ({ selectedIds, pivotEditor, onClosePivotEditor }) => {
+  const pendingImport = useAppStore((s) => s.pendingImport);
+  const aboutOpen = useAppStore((s) => s.aboutOpen);
+  const productionModalOpen = useAppStore((s) => s.productionModalOpen);
+  const scriptBridgeModalOpen = useAppStore((s) => s.scriptBridgeModalOpen);
+  const exportOutputModalOpen = useAppStore((s) => s.exportOutputModalOpen);
+  const omsModalOpen = useAppStore((s) => s.omsModalOpen);
+
+  return (
+    <>
+      {pendingImport && <OpenFileModal />}
+      {aboutOpen && <AboutModal />}
+      {productionModalOpen && <ProductionFacilityModal />}
+      {scriptBridgeModalOpen && <ScriptBridgeSettingsModal />}
+      {exportOutputModalOpen && <ExportOutputModal selectedIds={selectedIds} />}
+      {omsModalOpen && <OmsControlPanelModal />}
+      {pivotEditor && (
+        <PivotTableEditorModal
+          nodeId={pivotEditor.nodeId}
+          initialLayers={pivotEditor.activeLayers}
+          onClose={onClosePivotEditor}
+        />
+      )}
+    </>
   );
 };
