@@ -64,7 +64,6 @@ jobs:
 
   release-matrix:
     needs: prepare-release
-    fail-fast: false
     strategy:
       fail-fast: false
       matrix:
