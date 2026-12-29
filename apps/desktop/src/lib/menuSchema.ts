@@ -507,6 +507,8 @@ export const SPSS_MENU_SCHEMA: TopMenuDef[] = [
       { id: "help.docs", label: "Documentation" },
       { id: "help.shortcuts", label: "Keyboard Shortcuts" },
       { id: "help.engine_health", label: "Check Engine Health" },
+      { id: "help.check_updates", label: "Check for Updates..." },
+      { id: "help.licenses", label: "Open-Source Licenses" },
       sep("help.sep1"),
       { id: "help.about", label: "About StatNova..." },
     ],

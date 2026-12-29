@@ -204,7 +204,9 @@ export type ActiveDialogId =
   | "utilities_scoring"
   | "help_docs"
   | "help_shortcuts"
-  | "help_engine_health";
+  | "help_engine_health"
+  | "help_check_updates"
+  | "help_licenses";
 
 interface AppStoreState {
   initialized: boolean;

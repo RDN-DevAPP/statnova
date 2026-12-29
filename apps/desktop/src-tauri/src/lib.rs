@@ -16,8 +16,16 @@ use crate::state::AppState;
 
 /// Configures and launches the Tauri v2 desktop application.
 pub fn run() {
-    let app = tauri::Builder::default()
+    let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init());
+
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
+    }
+
+    let app = builder
         .manage(AppState::new())
         .manage(commands::window::StartupArgsState::from_env())
         .setup(|app| {
@@ -167,7 +175,25 @@ pub fn run() {
         .build(tauri::generate_context!());
 
     match app {
-        Ok(application) => application.run(|_, _| {}),
+        Ok(application) => application.run(|_app_handle, _event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                let state = _app_handle.state::<AppState>();
+                let mut report = commands::window::StartupConsumeReport::default();
+                for url in urls {
+                    if let Ok(path) = url.to_file_path() {
+                        if path.is_file() {
+                            commands::window::open_startup_path(
+                                _app_handle,
+                                &state,
+                                &path,
+                                &mut report,
+                            );
+                        }
+                    }
+                }
+            }
+        }),
         Err(err) => {
             tracing::error!(error = %err, "failed to start StatNova Desktop");
         }

@@ -653,6 +653,12 @@ export const MenuBar: React.FC<MenuBarProps> = ({
       case "help.engine_health":
         openDialog("help_engine_health");
         return;
+      case "help.check_updates":
+        openDialog("help_check_updates");
+        return;
+      case "help.licenses":
+        openDialog("help_licenses");
+        return;
 
       case "utilities.oms":
         setOmsModalOpen(true);

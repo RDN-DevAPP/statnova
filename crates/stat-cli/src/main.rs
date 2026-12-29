@@ -200,7 +200,8 @@ fn run_cli() -> Result<i32, String> {
                     ..ScriptBridgeConfig::default()
                 };
             }
-            if let Some(parent) = script.parent() {
+            let abs_script = fs::canonicalize(&script).unwrap_or_else(|_| script.clone());
+            if let Some(parent) = abs_script.parent() {
                 if !parent.as_os_str().is_empty() {
                     session.base_dir = Some(parent.to_path_buf());
                 }
@@ -211,16 +212,26 @@ fn run_cli() -> Result<i32, String> {
                 session.upsert_dataset(ds, true);
             }
 
+            let abs_output = output.as_ref().map(|p| {
+                if p.is_absolute() {
+                    p.to_string_lossy().into_owned()
+                } else {
+                    std::env::current_dir()
+                        .map(|cwd| cwd.join(p).to_string_lossy().into_owned())
+                        .unwrap_or_else(|_| p.to_string_lossy().into_owned())
+                }
+            });
+
             let spec = ProductionJobSpec {
-                name: script
+                name: abs_script
                     .file_name()
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_else(|| "CLI Run".into()),
                 description: None,
-                script_paths: vec![script.to_string_lossy().into_owned()],
+                script_paths: vec![abs_script.to_string_lossy().into_owned()],
                 inline_script: None,
                 parameters: param_map,
-                output_path: output.as_ref().map(|p| p.to_string_lossy().into_owned()),
+                output_path: abs_output,
                 output_format: format.into(),
                 stop_on_error: true,
                 working_dir: None,

@@ -2,13 +2,40 @@
 
 **Suite analisis statistik desktop & CLI lintas platform, *offline-first*, berbasis 100% Pure Rust.**
 
-[![Version](https://img.shields.io/badge/version-0.1.0-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova)
+[![Version](https://img.shields.io/badge/version-1.0.0-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova)
 [![Rust](https://img.shields.io/badge/Rust-2021%20Pure%20Rust-DEA584.svg?logo=rust)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB.svg?logo=tauri)](https://v2.tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-475569.svg)](https://github.com/RDN-DevAPP/statnova/releases)
-[![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-0F766E.svg)](https://github.com/RDN-DevAPP/statnova)
+[![License](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
+
+---
+
+## Unduh & Pasang Sekali Klik (1-Click Install)
+
+Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (*tanpa perlu compile*):
+
+<p align="left">
+  <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64-Setup.exe">
+    <img src="https://img.shields.io/badge/Download-Windows%20(Setup%20.exe)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download StatNova Windows Setup" />
+  </a>
+  <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-macOS-AppleSilicon.dmg">
+    <img src="https://img.shields.io/badge/Download-macOS%20(Apple%20Silicon)-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download StatNova macOS Apple Silicon" />
+  </a>
+  <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Linux-x64.AppImage">
+    <img src="https://img.shields.io/badge/Download-Linux%20(.AppImage)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download StatNova Linux AppImage" />
+  </a>
+</p>
+
+| Platform | Installer 1-Klik | Alternatif / CLI |
+|---|---|---|
+| **Windows (x64)** | [**`StatNova-Windows-x64-Setup.exe`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64-Setup.exe) *(NSIS)* | [`StatNova-Windows-x64.msi`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64.msi) · [`CLI (.zip)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-windows-x64.zip) |
+| **macOS (Apple Silicon)** | [**`StatNova-macOS-AppleSilicon.dmg`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-macOS-AppleSilicon.dmg) | [`CLI (.tar.gz)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-macos-arm64.tar.gz) |
+| **macOS (Intel)** | [**`StatNova-macOS-Intel.dmg`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-macOS-Intel.dmg) | [`CLI (.tar.gz)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-macos-x64.tar.gz) |
+| **Linux (x64)** | [**`StatNova-Linux-x64.AppImage`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Linux-x64.AppImage) | [`StatNova-Linux-x64.deb`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Linux-x64.deb) · [`CLI (.tar.gz)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-linux-x64.tar.gz) |
+
+> Lihat semua versi & checksum SHA-256 di halaman [**GitHub Releases**](https://github.com/RDN-DevAPP/statnova/releases/latest).
 
 ---
 
@@ -108,7 +135,7 @@ Detail alur data, kontrak crate, dan lokasi direktori log/ekstensi lintas OS ter
 
 Unduh installer sesuai sistem operasi dari halaman [GitHub Releases](https://github.com/RDN-DevAPP/statnova/releases):
 
-- **Windows (x64):** Jalankan `StatNova_0.1.0_x64-setup.exe` (NSIS) atau `StatNova_0.1.0_x64_en-US.msi` (WiX). *Catatan:* Jika rilis belum ditandatangani dengan sertifikat *code-signing* EV/OV, Windows Defender SmartScreen dapat menampilkan peringatan *"Windows protected your PC"* — klik **More info → Run anyway**.
+- **Windows (x64):** Jalankan `StatNova_1.0.0_x64-setup.exe` (NSIS) atau `StatNova_1.0.0_x64_en-US.msi` (WiX). *Catatan:* Jika rilis belum ditandatangani dengan sertifikat *code-signing* EV/OV, Windows Defender SmartScreen dapat menampilkan peringatan *"Windows protected your PC"* — klik **More info → Run anyway**.
 - **macOS (Apple Silicon / Intel):** Buka `.dmg` dan seret `StatNova.app` ke folder `Applications`. Jika Gatekeeper memblokir aplikasi belum *notarized*, buka melalui klik kanan → **Open** (atau *System Settings → Privacy & Security*).
 - **Linux (x64):** Gunakan paket `.deb` (`sudo apt install ./StatNova_*.deb`) atau jalankan `.AppImage` (`chmod +x StatNova_*.AppImage && ./StatNova_*.AppImage`).
 - **CLI (`statnova`):** Salin binary `statnova` (atau `statnova.exe` di Windows) ke direktori yang terdaftar di `PATH` sistem Anda.
@@ -195,12 +222,16 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 ## Dokumentasi Terkait
 
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Panduan instalasi Windows/macOS/Linux, PATH CLI, alur 3 jendela, dan lokasi log.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur sistem, pemetaan crate, dan lokasi log/ekstensi lintas OS.
+- [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) — Daftar periksa signing, Secrets CI, dan publikasi rilis multi-OS.
+- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis `v1.0.0`.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Atribusi lisensi seluruh dependensi Rust & NPM.
 - [.github/workflows/release.yml](.github/workflows/release.yml) — Konfigurasi CI/CD rilis otomatis multi-OS (Desktop & CLI).
 
 ---
 
 ## Lisensi & Kontributor
 
-Didistribusikan di bawah lisensi ganda **`MIT OR Apache-2.0`** (sesuai `Cargo.toml` workspace).  
+Didistribusikan di bawah lisensi **MIT** — lihat [LICENSE](LICENSE) (`Copyright (c) 2026 M. Riduan (RDN-devApp)`).  
 Repositori resmi: [https://github.com/RDN-DevAPP/statnova](https://github.com/RDN-DevAPP/statnova).

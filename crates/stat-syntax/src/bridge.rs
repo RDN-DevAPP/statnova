@@ -85,11 +85,43 @@ pub struct BridgeExecutionOutput {
 pub fn detect_script_runtimes(cfg: &ScriptBridgeConfig) -> RuntimeStatusReport {
     let python_candidates: Vec<String> = match &cfg.python_path {
         Some(p) if !p.trim().is_empty() => vec![p.trim().to_string()],
-        _ => vec!["python3".into(), "python".into()],
+        _ => {
+            #[cfg(target_os = "macos")]
+            {
+                vec![
+                    "python3".into(),
+                    "/opt/homebrew/bin/python3".into(),
+                    "/usr/local/bin/python3".into(),
+                    "python".into(),
+                ]
+            }
+            #[cfg(target_os = "windows")]
+            {
+                vec!["python".into(), "python3".into()]
+            }
+            #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+            {
+                vec!["python3".into(), "python".into()]
+            }
+        }
     };
     let r_candidates: Vec<String> = match &cfg.rscript_path {
         Some(p) if !p.trim().is_empty() => vec![p.trim().to_string()],
-        _ => vec!["Rscript".into()],
+        _ => {
+            #[cfg(target_os = "macos")]
+            {
+                vec![
+                    "Rscript".into(),
+                    "/opt/homebrew/bin/Rscript".into(),
+                    "/usr/local/bin/Rscript".into(),
+                    "/Library/Frameworks/R.framework/Resources/bin/Rscript".into(),
+                ]
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                vec!["Rscript".into()]
+            }
+        }
     };
 
     RuntimeStatusReport {

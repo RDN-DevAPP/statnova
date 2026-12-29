@@ -3273,7 +3273,13 @@ fn parse_generic_procedure(
         if cur.is_eof() {
             break;
         }
-        let sub = cur.expect_ident("subcommand name")?.to_ascii_lowercase();
+        let mut sub = cur.expect_ident("subcommand name")?.to_ascii_lowercase();
+        while cur.eat_kind(&TokenKind::Minus) {
+            if let Ok(part) = cur.expect_ident("subcommand suffix") {
+                sub.push('-');
+                sub.push_str(&part.to_ascii_lowercase());
+            }
+        }
         let _ = cur.eat_kind(&TokenKind::Eq);
         let vals = collect_subcommand_values(cur);
         if vals.is_empty() {
@@ -3852,7 +3858,13 @@ fn normalize_procedure_params(
             ensure_string_list(params, "independent_vars");
         }
         "LOGISTIC REGRESSION" => {
-            let raw = param_to_vec(params.get("variables"));
+            let mut raw = param_to_vec(params.get("variables"));
+            if raw
+                .first()
+                .is_some_and(|t| t.eq_ignore_ascii_case("VARIABLES"))
+            {
+                raw.remove(0);
+            }
             if !raw.is_empty() && params.get("dependent_var").is_none() {
                 let (deps, covs) = split_by_keyword(&raw, "WITH");
                 if let Some(d) = deps.first() {
@@ -3860,6 +3872,20 @@ fn normalize_procedure_params(
                 }
                 if !covs.is_empty() {
                     params.insert("covariates", ParamValue::StringList(covs));
+                }
+            }
+            if params.get("covariates").is_none() {
+                let method_toks = param_to_vec(params.get("method"));
+                if method_toks.len() >= 2
+                    && matches!(
+                        method_toks[0].to_ascii_lowercase().as_str(),
+                        "enter" | "fstep" | "bstep" | "forward" | "backward"
+                    )
+                {
+                    params.insert(
+                        "covariates",
+                        ParamValue::StringList(method_toks[1..].to_vec()),
+                    );
                 }
             }
             ensure_string_list(params, "covariates");
@@ -4640,5 +4666,57 @@ fn token_to_param_string(tok: &Token) -> String {
         TokenKind::Plus => "+".into(),
         TokenKind::Star => "*".into(),
         other => format!("{other:?}"),
+    }
+}
+
+#[cfg(test)]
+mod stage14_regression_tests {
+    use super::*;
+
+    #[test]
+    fn logistic_variables_method_and_npar_hyphenated_subcommands() {
+        let src = "LOGISTIC REGRESSION VARIABLES lulus /METHOD=ENTER x1 x2.\nNPAR TESTS /M-W=y BY g(1 2).\nNPAR TESTS /K-W=y BY g(1 3).";
+        let parsed = parse_script(src).expect("should parse cleanly");
+        assert_eq!(parsed.statements.len(), 3);
+
+        if let CommandNode::Procedure {
+            procedure_id,
+            params,
+            ..
+        } = &parsed.statements[0].node
+        {
+            assert_eq!(procedure_id, "glm.binary_logistic");
+            assert_eq!(params.get_string("dependent_var"), Some("lulus"));
+            assert_eq!(
+                params.get_string_list("covariates"),
+                Some(&["x1".to_string(), "x2".to_string()][..])
+            );
+        } else {
+            panic!("expected logistic procedure");
+        }
+
+        if let CommandNode::Procedure {
+            procedure_id,
+            params,
+            ..
+        } = &parsed.statements[1].node
+        {
+            assert_eq!(procedure_id, "base.npar_independent");
+            assert_eq!(params.get_string("test"), Some("mann_whitney"));
+        } else {
+            panic!("expected mann_whitney procedure");
+        }
+
+        if let CommandNode::Procedure {
+            procedure_id,
+            params,
+            ..
+        } = &parsed.statements[2].node
+        {
+            assert_eq!(procedure_id, "base.npar_independent");
+            assert_eq!(params.get_string("test"), Some("kruskal_wallis"));
+        } else {
+            panic!("expected kruskal_wallis procedure");
+        }
     }
 }

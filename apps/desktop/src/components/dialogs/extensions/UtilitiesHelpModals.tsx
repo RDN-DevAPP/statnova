@@ -1,6 +1,23 @@
 import React, { useEffect, useState } from "react";
-import { Activity, BookOpen, FolderOpen, Keyboard, Layers, Sparkles, TableProperties, X } from "lucide-react";
+import {
+  Activity,
+  BookOpen,
+  DownloadCloud,
+  FolderOpen,
+  Keyboard,
+  Layers,
+  Scale,
+  Sparkles,
+  TableProperties,
+  X,
+} from "lucide-react";
 import { extractErrorMessage, tauriApi } from "../../../lib/tauriApi";
+import {
+  checkForStatNovaUpdate,
+  getCheckUpdatesOnStartup,
+  setCheckUpdatesOnStartup,
+  type UpdateCheckResult,
+} from "../../../lib/updater";
 import { useAppStore } from "../../../store/useAppStore";
 import type { EngineHealthReport, LogInfo } from "../../../types/ipc";
 
@@ -21,9 +38,12 @@ export const UtilitiesHelpModals: React.FC = () => {
   const [selectedSetVars, setSelectedSetVars] = useState<string[]>([]);
   const [savedSets, setSavedSets] = useState<Record<string, string[]>>({});
 
-  // Engine Health & Log Info
+  // Engine Health, Log Info & Updater
   const [health, setHealth] = useState<EngineHealthReport | null>(null);
   const [logInfo, setLogInfo] = useState<LogInfo | null>(null);
+  const [updateRes, setUpdateRes] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [autoCheckStartup, setAutoCheckStartup] = useState(getCheckUpdatesOnStartup);
 
   useEffect(() => {
     if (activeDialog === "help_engine_health") {
@@ -37,6 +57,13 @@ export const UtilitiesHelpModals: React.FC = () => {
         .getLogInfo()
         .then(setLogInfo)
         .catch(() => {});
+    }
+    if (activeDialog === "help_check_updates") {
+      setUpdateRes(null);
+      setCheckingUpdate(true);
+      void checkForStatNovaUpdate()
+        .then(setUpdateRes)
+        .finally(() => setCheckingUpdate(false));
     }
     if (activeDialog === "utilities_var_sets") {
       try {
@@ -54,7 +81,9 @@ export const UtilitiesHelpModals: React.FC = () => {
     activeDialog === "utilities_scoring" ||
     activeDialog === "help_docs" ||
     activeDialog === "help_shortcuts" ||
-    activeDialog === "help_engine_health";
+    activeDialog === "help_engine_health" ||
+    activeDialog === "help_check_updates" ||
+    activeDialog === "help_licenses";
 
   if (!isKnown) return null;
 
@@ -279,7 +308,115 @@ export const UtilitiesHelpModals: React.FC = () => {
             <b>Syntax &amp; CLI:</b> Klik <code>Paste</code> pada dialog mana pun untuk menghasilkan sintaks SPSS
             (<code>.sps</code>), atau jalankan batch lewat <code>statnova run script.sps</code>.
           </li>
+          <li>
+            <b>Lokasi Log Lintas OS:</b> Windows <code>%LOCALAPPDATA%\com.statnova.desktop\logs\</code>,
+            macOS <code>~/Library/Logs/com.statnova.desktop/</code>, Linux <code>~/.local/share/com.statnova.desktop/logs/</code>.
+            Panduan lengkap tersedia di <code>docs/USER_GUIDE.md</code>.
+          </li>
         </ul>
+      </div>,
+    );
+  }
+
+  if (activeDialog === "help_check_updates") {
+    return shell(
+      "Check for Updates",
+      <DownloadCloud className="h-4 w-4 text-[#0F4C81]" />,
+      <div className="space-y-3">
+        <div className="rounded border border-slate-200 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-800/50">
+          {checkingUpdate ? (
+            <div className="text-slate-500">Memeriksa pembaruan di GitHub Releases...</div>
+          ) : updateRes ? (
+            <div className="space-y-2">
+              <div className="font-semibold">{updateRes.message}</div>
+              {updateRes.body && (
+                <pre className="whitespace-pre-wrap text-[11px] bg-white dark:bg-slate-900 border rounded p-2 max-h-40 overflow-y-auto">
+                  {updateRes.body}
+                </pre>
+              )}
+              {updateRes.status === "available" && updateRes.installAndRelaunch && (
+                <button
+                  type="button"
+                  onClick={() => void updateRes.installAndRelaunch?.()}
+                  className="rounded bg-[#0F766E] px-3 py-1 text-white font-medium hover:bg-[#0B5E57]"
+                >
+                  Download, Install &amp; Relaunch
+                </button>
+              )}
+            </div>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-between">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={autoCheckStartup}
+              onChange={(e) => {
+                setAutoCheckStartup(e.target.checked);
+                setCheckUpdatesOnStartup(e.target.checked);
+              }}
+            />
+            <span>Periksa pembaruan otomatis saat startup (opsional)</span>
+          </label>
+          <button
+            type="button"
+            disabled={checkingUpdate}
+            onClick={() => {
+              setCheckingUpdate(true);
+              void checkForStatNovaUpdate()
+                .then(setUpdateRes)
+                .finally(() => setCheckingUpdate(false));
+            }}
+            className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            Check Again
+          </button>
+        </div>
+      </div>,
+    );
+  }
+
+  if (activeDialog === "help_licenses") {
+    const coreComponents = [
+      ["StatNova", "1.0.0", "MIT (© 2026 M. Riduan / RDN-devApp)"],
+      ["Polars", "0.55", "MIT"],
+      ["nalgebra", "0.33", "Apache-2.0"],
+      ["statrs", "0.18", "MIT"],
+      ["rayon", "1.10", "MIT OR Apache-2.0"],
+      ["Tauri v2", "2.x", "MIT OR Apache-2.0"],
+      ["React / TypeScript", "19 / 5.8", "MIT / Apache-2.0"],
+      ["AG Grid Community", "37.x", "MIT"],
+      ["CodeMirror 6", "6.x", "MIT"],
+      ["Apache ECharts", "5/6.x", "Apache-2.0"],
+      ["Lucide Icons / Tailwind CSS", "0.511 / 4.x", "ISC / MIT"],
+    ];
+    return shell(
+      "Open-Source Licenses & Third-Party Notices",
+      <Scale className="h-4 w-4 text-[#0F766E]" />,
+      <div className="space-y-2.5">
+        <p className="text-slate-600 dark:text-slate-400">
+          StatNova berlisensi <b>MIT</b> dan dibangun di atas pustaka open-source permisif. Daftar lengkap
+          seluruh dependensi Rust &amp; NPM tersedia pada file <code>THIRD_PARTY_NOTICES.md</code> di paket
+          distribusi.
+        </p>
+        <table className="w-full border-collapse text-[11.5px]">
+          <thead>
+            <tr className="bg-slate-100 dark:bg-slate-800 text-left">
+              <th className="border px-2 py-1">Component</th>
+              <th className="border px-2 py-1">Version</th>
+              <th className="border px-2 py-1">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coreComponents.map(([name, ver, lic]) => (
+              <tr key={name}>
+                <td className="border px-2 py-1 font-medium">{name}</td>
+                <td className="border px-2 py-1 font-mono">{ver}</td>
+                <td className="border px-2 py-1">{lic}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>,
     );
   }
