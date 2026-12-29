@@ -1,0 +1,23 @@
+[package]
+name = "stat-transform"
+description = "StatNova stat-transform: Data transformation: Compute, Recode, Merge, Restructure, Automatic Data Preparation, Validation."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+polars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,25 @@
+[package]
+name = "stat-glm"
+description = "StatNova stat-glm: Advanced regression, General Linear Model, Generalized Linear Models, GEE, and Mixed Models."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+stat-base = { path = "../stat-base" }
+stat-transform = { path = "../stat-transform" }
+polars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+statrs = { workspace = true }
+nalgebra = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="classic_light"] {
+  --snv-chrome-bg: #f3f5f8;
+  --snv-chrome-hover: #e2e8f0;
+  --snv-chrome-active: #dbeafe;
+  --snv-border: #cbd5e1;
+  --snv-border-subtle: #e2e8f0;
+  --snv-surface: #ffffff;
+  --snv-surface-muted: #f8fafc;
+  --snv-header-bg: #f1f5f9;
+  --snv-status-bg: #e9eef5;
+  --snv-accent: #0f4c81;
+  --snv-accent-bright: #1d4ed8;
+  --snv-accent-fg: #ffffff;
+  --snv-text: #0f172a;
+  --snv-text-muted: #475569;
+  --snv-text-subtle: #64748b;
+  --snv-missing-bg: #fef3c7;
+  --snv-missing-fg: #92400e;
+  --snv-sysmis-fg: #94a3b8;
+  --snv-menu-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.16), 0 2px 6px -1px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="modern_dark"] {
+  --snv-chrome-bg: #1e293b;
+  --snv-chrome-hover: #334155;
+  --snv-chrome-active: #1e3a5f;
+  --snv-border: #334155;
+  --snv-border-subtle: #283548;
+  --snv-surface: #0f172a;
+  --snv-surface-muted: #162032;
+  --snv-header-bg: #1e293b;
+  --snv-status-bg: #172133;
+  --snv-accent: #2563eb;
+  --snv-accent-bright: #3b82f6;
+  --snv-accent-fg: #ffffff;
+  --snv-text: #f1f5f9;
+  --snv-text-muted: #cbd5e1;
+  --snv-text-subtle: #94a3b8;
+  --snv-missing-bg: #451a03;
+  --snv-missing-fg: #fcd34d;
+  --snv-sysmis-fg: #64748b;
+  --snv-menu-shadow: 0 10px 26px -4px rgba(0, 0, 0, 0.55), 0 2px 8px -1px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  background-color: var(--snv-surface);
+  color: var(--snv-text);
+}
+
+.font-mono-code {
+  font-family: "Cascadia Mono", "Consolas", "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Compact desktop scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--snv-surface-muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--snv-border);
+  border: 2px solid var(--snv-surface-muted);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--snv-text-subtle);
+}

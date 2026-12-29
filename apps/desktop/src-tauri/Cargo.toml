@@ -1,0 +1,47 @@
+[package]
+name = "statnova-desktop"
+description = "StatNova Desktop — Tauri v2 multi-window application shell."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "statnova_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "statnova-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+stat-core = { path = "../../../crates/stat-core" }
+stat-io = { path = "../../../crates/stat-io" }
+stat-transform = { path = "../../../crates/stat-transform" }
+stat-output = { path = "../../../crates/stat-output" }
+stat-syntax = { path = "../../../crates/stat-syntax" }
+stat-base = { path = "../../../crates/stat-base" }
+stat-glm = { path = "../../../crates/stat-glm" }
+stat-ml = { path = "../../../crates/stat-ml" }
+stat-addons = { path = "../../../crates/stat-addons" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+tracing-appender = { workspace = true }
+polars = { workspace = true }
+ordered-float = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

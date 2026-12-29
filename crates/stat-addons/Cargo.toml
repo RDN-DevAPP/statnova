@@ -1,0 +1,31 @@
+[package]
+name = "stat-addons"
+description = "StatNova stat-addons: Survival, Time Series/Forecasting, Bayesian Statistics, Resampling, MVA/MI, Complex Samples, Custom Tables, Meta-Analysis, Loglinear, Simulation, Direct Marketing/Conjoint, Power Analysis, Geospatial."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+stat-base = { path = "../stat-base" }
+stat-transform = { path = "../stat-transform" }
+polars = { workspace = true }
+nalgebra = { workspace = true }
+rayon = { workspace = true }
+statrs = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+stat-syntax = { path = "../stat-syntax" }
+
+[lints]
+workspace = true

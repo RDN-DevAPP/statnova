@@ -1,0 +1,51 @@
+# Rust build output
+target/
+/target
+apps/desktop/src-tauri/target/
+**/*.rs.bk
+*.pdb
+
+# NOTE: Cargo.lock is intentionally committed (workspace contains the `stat-cli` & desktop binaries).
+
+# Desktop Frontend / Node / Vite / Tauri generated
+node_modules/
+apps/desktop/node_modules/
+dist/
+apps/desktop/dist/
+apps/desktop/src-tauri/gen/
+
+# Packaged installers, binaries & signatures
+*.msi
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.sig
+
+# Signing keys, secrets & environment files
+*.key
+tauri.key
+.tauri/
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# UAT local real datasets & generated artifacts
+uat/local/
+uat/out/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,22 @@
+[package]
+name = "stat-validation"
+description = "Offline NIST StRD numerical accuracy validation, global edge-case sweep, and 100k-row performance suite for StatNova."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+stat-base = { path = "../stat-base" }
+stat-glm = { path = "../stat-glm" }
+stat-ml = { path = "../stat-ml" }
+stat-addons = { path = "../stat-addons" }
+stat-transform = { path = "../stat-transform" }
+polars = { workspace = true }
+indexmap = { workspace = true }
+rand = { workspace = true }
+rand_distr = { workspace = true }
+
+[lints]
+workspace = true

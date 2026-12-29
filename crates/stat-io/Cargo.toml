@@ -1,0 +1,37 @@
+[package]
+name = "stat-io"
+description = "StatNova stat-io: File I/O (.sav, .zsav, .por, .xlsx, .csv, .dta, .sas7bdat, .snv, Parquet/JSON) and database connectivity (SQLite/ODBC)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+default = []
+odbc = ["dep:odbc-api"]
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+polars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+calamine = { workspace = true }
+rust_xlsxwriter = { workspace = true }
+flate2 = { workspace = true }
+zip = { workspace = true }
+byteorder = { workspace = true }
+encoding_rs = { workspace = true }
+rusqlite = { workspace = true }
+odbc-api = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

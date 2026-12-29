@@ -1,0 +1,26 @@
+[package]
+name = "stat-output"
+description = "StatNova stat-output: Output Viewer document model (.snvo), 3D Pivot Table Engine, OMS, and Pure-Rust exporters (HTML, DOCX, XLSX, PDF, LaTeX, Markdown, JSON)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+zip = { workspace = true }
+rust_xlsxwriter = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+calamine = { workspace = true }
+
+[lints]
+workspace = true

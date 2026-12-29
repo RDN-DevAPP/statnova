@@ -1,0 +1,30 @@
+[package]
+name = "stat-cli"
+description = "StatNova Production Facility: headless batch command-line runner for .sps scripts and .spj jobs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "statnova"
+path = "src/main.rs"
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+stat-io = { path = "../stat-io" }
+stat-syntax = { path = "../stat-syntax" }
+stat-base = { path = "../stat-base" }
+stat-glm = { path = "../stat-glm" }
+stat-ml = { path = "../stat-ml" }
+stat-addons = { path = "../stat-addons" }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

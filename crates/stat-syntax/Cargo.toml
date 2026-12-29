@@ -1,0 +1,26 @@
+[package]
+name = "stat-syntax"
+description = "StatNova stat-syntax: SPSS command syntax (.sps) parser, executor, generator, production runner, and Python/R bridge."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+stat-io = { path = "../stat-io" }
+stat-transform = { path = "../stat-transform" }
+stat-output = { path = "../stat-output" }
+polars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

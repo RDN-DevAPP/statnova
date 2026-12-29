@@ -1,0 +1,22 @@
+[package]
+name = "stat-base"
+description = "StatNova stat-base: Base statistics: Descriptives, Compare Means, Correlate, Scale, Nonparametric Tests, Multiple Response, Quality Control."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+stat-core = { path = "../stat-core" }
+polars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+indexmap = { workspace = true }
+ordered-float = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+statrs = { workspace = true }
+nalgebra = { workspace = true }
+
+[lints]
+workspace = true
