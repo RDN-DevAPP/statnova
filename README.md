@@ -2,7 +2,7 @@
 
 **Suite analisis statistik desktop & CLI lintas platform, *offline-first*, berbasis 100% Pure Rust.**
 
-[![Version](https://img.shields.io/badge/version-1.0.0-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova)
+[![Version](https://img.shields.io/badge/version-1.0.1-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-2021%20Pure%20Rust-DEA584.svg?logo=rust)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB.svg?logo=tauri)](https://v2.tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev/)
@@ -14,7 +14,7 @@
 
 ## Unduh & Pasang Sekali Klik (1-Click Install)
 
-Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (*tanpa perlu compile*):
+Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (**`v1.0.1`** — *tanpa perlu compile*):
 
 <p align="left">
   <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64-Setup.exe">
@@ -35,7 +35,13 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 | **macOS (Intel)** | [**`StatNova-macOS-Intel.dmg`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-macOS-Intel.dmg) | [`CLI (.tar.gz)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-macos-x64.tar.gz) |
 | **Linux (x64)** | [**`StatNova-Linux-x64.AppImage`**](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Linux-x64.AppImage) | [`StatNova-Linux-x64.deb`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Linux-x64.deb) · [`CLI (.tar.gz)`](https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-CLI-linux-x64.tar.gz) |
 
-> Lihat semua versi & checksum SHA-256 di halaman [**GitHub Releases**](https://github.com/RDN-DevAPP/statnova/releases/latest).
+> Lihat semua versi, catatan rilis, & checksum SHA-256 di halaman [**GitHub Releases**](https://github.com/RDN-DevAPP/statnova/releases/latest).
+
+### Apa yang Baru di `v1.0.1`
+- **Penutupan Jendela Native (`X`) yang Andal:** Guard perubahan belum tersimpan dijalankan langsung di backend Rust (`CloseGuardState`) sehingga klik `X` langsung menutup aplikasi saat tidak ada perubahan dan keluar bersih tanpa terblokir WebView2.
+- **Performa Lebih Ringan & Responsif:** Seluruh operasi berat Rust (prosedur statistik, buka/simpan dataset, eksekusi sintaks, ekspor, paging data) berjalan *non-blocking* (`spawn_blocking`), 55+ dialog & jendela dimuat secara *lazy*, chunk vendor dipisah (AG Grid, ECharts, CodeMirror), dan sel grid memakai formatter JS murni.
+- **Text Editor Lebih Lengkap (Syntax Editor & Workbook):** Memperbaiki bug ketikan tertimpa / kursor melompat, menambahkan **Find & Replace** inline (`Ctrl+F` / `Ctrl+H`), **Go to Line** (`Ctrl+G`), *multi-line toggle comment* (`Ctrl+/`), shortcut per-jendela, serta pergantian tema & *auto-save* mulus pada sel Workbook.
+- **Fitur Menu & Toolbar Baru:** **Database Import Wizard (SQLite)** (`File > Import Data > Database > New Query (SQLite)...`), **Options Preferences** (`Edit > Options...`), **Random Number Generators** (`Transform > Random Number Generators...`), **Print** (`Ctrl+P`), **Recall Recently Used Dialogs**, dan deteksi otomatis *Measurement Level for Unknown*.
 
 ---
 
@@ -44,7 +50,7 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 **StatNova** adalah aplikasi analisis statistik *desktop* dan *command-line* (*CLI*) yang dirancang sebagai alternatif modern, ringan, dan **100% offline** untuk alur kerja riset ala **IBM SPSS Statistics**.
 
 - **100% Pure Rust Core:** Seluruh **95 prosedur statistik** dibangun murni di Rust (`polars`, `nalgebra`, `statrs`, `rayon`) tanpa ketergantungan wajib ke C/C++, Fortran, OpenBLAS, atau CUDA.
-- **Kompatibel Format Riset:** Membaca dan menulis file SPSS (`.sav`, `.zsav`, `.por`), Excel, CSV, Stata, SAS, Parquet, JSON, serta arsip proyek lossless `.snv` / `.snvo`.
+- **Kompatibel Format Riset:** Membaca dan menulis file SPSS (`.sav`, `.zsav`, `.por`), Excel, CSV, Stata, SAS, Parquet, JSON, SQLite, serta arsip proyek lossless `.snv` / `.snvo`.
 - **Publikasi APA 7th & SPSS Classic:** Tabel Pivot 3D interaktif mendukung *1-click Copy APA Table* (tempel rapi langsung ke MS Word / Google Docs) dan ekspor Pure Rust ke HTML, DOCX, XLSX, PDF, LaTeX, Markdown, TXT, dan JSON.
 - **Desktop + Headless CLI:** Alur kerja GUI 3 jendela (*Data Editor*, *Output Viewer*, *Syntax Editor*) berbagi mesin eksekusi yang sama persis dengan binary CLI `statnova` untuk otomasi batch `.sps` & `.spj`.
 
@@ -53,22 +59,22 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 ## Fitur Utama
 
 ### 1. Data Editor & Variable View
-- **Data View** berbasis virtual scroll **AG Grid**, edit sel langsung, *bulk paste* TSV/Excel, *Find & Replace*, *Go to Case/Variable*, *toggle* tampilan **Value Labels**, dan Undo/Redo penuh (`Ctrl+Z`/`Ctrl+Y`).
-- **Variable View** dengan 11 kolom metadata lengkap (`Name`, `Type`, `Width`, `Decimals`, `Label`, `Values`, `Missing`, `Columns`, `Align`, `Measure`, `Role`).
-- Dukungan multi-dataset terbuka sekaligus dalam satu sesi.
+- **Data View** berbasis virtual scroll **AG Grid** ringan (formatter JS murni), edit sel langsung, *bulk paste* TSV/Excel, *Find & Replace*, *Go to Case/Variable*, *toggle* tampilan **Value Labels**, **Print** (`Ctrl+P`), **Recall Recently Used Dialogs**, **Options Preferences** (`Edit > Options...`), dan Undo/Redo penuh (`Ctrl+Z`/`Ctrl+Y`).
+- **Variable View** dengan 11 kolom metadata lengkap (`Name`, `Type`, `Width`, `Decimals`, `Label`, `Values`, `Missing`, `Columns`, `Align`, `Measure`, `Role`) serta deteksi otomatis *Measurement Level for Unknown*.
+- **Database Import Wizard (SQLite)** bawaan untuk menelusuri tabel/view dan mengimpor hasil query SQL langsung menjadi dataset aktif, dengan dukungan multi-dataset dalam satu sesi.
 
 ### 2. Transformasi & Manajemen Data (`stat-transform`)
-- `Compute Variable` (parser ekspresi matematika/statistik + kondisi `IF`), `Count Values`, `Shift Values`, `Replace Missing Values`.
+- `Compute Variable` (parser ekspresi matematika/statistik + kondisi `IF`), `Count Values`, `Shift Values`, `Replace Missing Values`, dan **Random Number Generators** (Mersenne Twister seed + `RV.NORMAL`/`RV.UNIFORM`/`RV.BERNOULLI`/`RV.POISSON`).
 - `Recode` (Same / Different Variables), `Automatic Recode`, `Create Dummy Variables`, `Visual Binning`, `Optimal Binning`, `Rank Cases`.
 - `Sort Cases` / `Sort Variables`, `Transpose`, `Merge Files` (`Add Cases` / `Add Variables`), `Restructure` (Wide ↔ Long), `Aggregate`, `Split File`, `Select Cases`, `Weight Cases`, `Identify Duplicate / Unusual Cases`, `Validate Data`, dan `Automated Data Preparation (ADP)`.
 
 ### 3. Syntax Engine & Scripting (`stat-syntax`)
-- Editor sintaks **CodeMirror 6** dengan *syntax highlighting* SPSS, *autocomplete* perintah & nama variabel, diagnostik *lint* langsung, dan *Command Outline*.
+- Editor sintaks **CodeMirror 6** dengan *syntax highlighting* SPSS, *autocomplete* perintah & nama variabel, diagnostik *lint* langsung, *Command Outline*, **Find & Replace** inline (`Ctrl+F`/`Ctrl+H`), **Go to Line** (`Ctrl+G`), *multi-line toggle comment* (`Ctrl+/`), dan Undo/Redo/Clipboard/Select All native.
 - Tombol **`Paste`** di seluruh dialog `Transform`, `Data`, `Analyze`, dan `Graphs` menghasilkan sintaks `.sps` siap pakai.
 - **Production Facility** (`.spj`) dengan substitusi parameter `@KEY=VALUE` dan *subprocess bridge* opsional untuk blok `BEGIN PROGRAM PYTHON3.` / `BEGIN PROGRAM R.`.
 
 ### 4. Output Viewer & Eksportir (`stat-output`)
-- Dua mode tampilan: **Classic Split-Pane Viewer** (Outline Tree + konten) dan **Workbook Mode** (sel catatan Markdown + sel sintaks interaktif dengan `Shift+Enter`).
+- Dua mode tampilan: **Classic Split-Pane Viewer** (Outline Tree + konten) dan **Workbook Mode** (sel catatan Markdown dengan `Ctrl+Enter`/`Esc`/auto-save + sel sintaks interaktif dengan `Shift+Enter`).
 - **Interactive Pivot Table Editor** (drag-and-drop dimensi Row/Column/Layer 3D, preset gaya `APA Style`, `SPSS Classic`, `Compact`, `Academic`, Undo/Redo).
 - **OMS (Output Management System)** & eksportir Pure Rust ke `.html`, `.docx`, `.xlsx`, `.pdf`, `.tex` (LaTeX `booktabs`/`threeparttable`), `.md`, `.txt`, `.json`, dan `.snvo`.
 
@@ -86,8 +92,8 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 - **Custom Dialog Builder** & **Offline Extension Hub** (`.sncd.json`): bangun dialog kustom berbasis template SPSS/Python/R, impor/ekspor, aktifkan/nonaktifkan, dan jalankan sepenuhnya offline.
 
 ### 7. Kesiapan Rilis & Keamanan
-- **Unsaved Changes Guard** pada seluruh jendela (`DataEditor`, `OutputViewer`, `SyntaxEditor`) dan `File > Exit` (`Save` / `Don't Save` / `Cancel`).
-- **Persistent File Logging** (`tracing` rotasi harian + pembersihan otomatis >30 hari + *panic hook*) di direktori log OS, dilengkapi tombol **Open Log Folder** di `Help > Check Engine Health`.
+- **Native Rust Unsaved Changes Guard** pada seluruh jendela (`DataEditor`, `OutputViewer`, `SyntaxEditor`) dan `File > Exit` (`Save` / `Don't Save` / `Cancel`), menutup instan saat bersih.
+- **Persistent File Logging** (`tracing` rotasi harian + pembersihan otomatis >30 hari + *panic hook*) di direktori log OS, dilengkapi tombol **Open Log Folder** di `Edit > Options...` dan `Help > Check Engine Health`.
 - **File Associations** OS (`.sav`, `.zsav`, `.por`, `.snv`, `.snvo`, `.sps`, `.spj`) dengan *startup CLI argument handler*.
 
 ---
@@ -96,7 +102,7 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 
 | Kategori | Format / Ekstensi |
 |---|---|
-| **Dataset & Import** | `.sav`, `.zsav`, `.por` (SPSS), `.snv` (StatNova Project), `.csv`, `.tsv`, `.txt`, `.xlsx`, `.xls`, `.ods`, `.dta` (Stata), `.sas7bdat` (SAS), `.parquet`, `.json`/`.ndjson`, SQLite & ODBC |
+| **Dataset & Import** | `.sav`, `.zsav`, `.por` (SPSS), `.snv` (StatNova Project), `.csv`, `.tsv`, `.txt`, `.xlsx`, `.xls`, `.ods`, `.dta` (Stata), `.sas7bdat` (SAS), `.parquet`, `.json`/`.ndjson`, SQLite (`.db`/`.sqlite`/`.sqlite3`) & ODBC |
 | **Syntax, Job & Output** | `.sps` (SPSS Syntax), `.spj` (Production Facility Job), `.snvo` (Output Document / Workbook), `.sncd.json` (Custom Dialog Extension) |
 | **Export Laporan & Grafik** | `.html`, `.docx`, `.xlsx`, `.pdf`, `.tex` (LaTeX), `.md`, `.txt`, `.json`, `.png` (300 DPI), `.svg` |
 
@@ -133,11 +139,11 @@ Detail alur data, kontrak crate, dan lokasi direktori log/ekstensi lintas OS ter
 
 ## Instalasi Pengguna Akhir
 
-Unduh installer sesuai sistem operasi dari halaman [GitHub Releases](https://github.com/RDN-DevAPP/statnova/releases):
+Unduh installer sesuai sistem operasi dari halaman [GitHub Releases](https://github.com/RDN-DevAPP/statnova/releases/latest):
 
-- **Windows (x64):** Jalankan `StatNova_1.0.0_x64-setup.exe` (NSIS) atau `StatNova_1.0.0_x64_en-US.msi` (WiX). *Catatan:* Jika rilis belum ditandatangani dengan sertifikat *code-signing* EV/OV, Windows Defender SmartScreen dapat menampilkan peringatan *"Windows protected your PC"* — klik **More info → Run anyway**.
+- **Windows (x64):** Jalankan `StatNova-Windows-x64-Setup.exe` (NSIS) atau `StatNova-Windows-x64.msi` (WiX). *Catatan:* Jika rilis belum ditandatangani dengan sertifikat *code-signing* EV/OV, Windows Defender SmartScreen dapat menampilkan peringatan *"Windows protected your PC"* — klik **More info → Run anyway**.
 - **macOS (Apple Silicon / Intel):** Buka `.dmg` dan seret `StatNova.app` ke folder `Applications`. Jika Gatekeeper memblokir aplikasi belum *notarized*, buka melalui klik kanan → **Open** (atau *System Settings → Privacy & Security*).
-- **Linux (x64):** Gunakan paket `.deb` (`sudo apt install ./StatNova_*.deb`) atau jalankan `.AppImage` (`chmod +x StatNova_*.AppImage && ./StatNova_*.AppImage`).
+- **Linux (x64):** Gunakan paket `.deb` (`sudo apt install ./StatNova-Linux-x64.deb`) atau jalankan `.AppImage` (`chmod +x StatNova-Linux-x64.AppImage && ./StatNova-Linux-x64.AppImage`).
 - **CLI (`statnova`):** Salin binary `statnova` (atau `statnova.exe` di Windows) ke direktori yang terdaftar di `PATH` sistem Anda.
 
 ---
@@ -214,7 +220,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 ### Ringkasan Suite Validasi Terverifikasi
-- **140 / 140 test workspace lulus** lintas 12 crate (`stat-core`, `stat-io`, `stat-transform`, `stat-output`, `stat-syntax`, `stat-base`, `stat-glm`, `stat-ml`, `stat-addons`, `stat-validation`, `stat-cli`, `statnova-desktop`).
+- **142+ test workspace lulus** lintas 12 crate (`stat-core`, `stat-io`, `stat-transform`, `stat-output`, `stat-syntax`, `stat-base`, `stat-glm`, `stat-ml`, `stat-addons`, `stat-validation`, `stat-cli`, `statnova-desktop`).
 - **NIST StRD Numerical Suite (`crates/stat-validation/tests/nist_strd.rs`):** Memverifikasi akurasi `NumAcc1`–`NumAcc4`, `Michelso`, `Norris`, `Pontius`, `Longley` (dengan *column-equilibrated SVD*), `SmLs01`–`SmLs03` (offset hingga $10^7$), dan regresi nonlinear `Misra1a`.
 - **Global Edge-Case Sweep:** Menguji seluruh **95 prosedur** pada dataset kosong (`0` baris), `1` baris, variabel konstan, dan semua `null` — lulus tanpa *panic* dan tanpa kebocoran nilai `NaN`/`Inf`.
 
@@ -225,7 +231,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Panduan instalasi Windows/macOS/Linux, PATH CLI, alur 3 jendela, dan lokasi log.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur sistem, pemetaan crate, dan lokasi log/ekstensi lintas OS.
 - [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) — Daftar periksa signing, Secrets CI, dan publikasi rilis multi-OS.
-- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis `v1.0.0`.
+- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis (`v1.0.0` – `v1.0.1`).
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Atribusi lisensi seluruh dependensi Rust & NPM.
 - [.github/workflows/release.yml](.github/workflows/release.yml) — Konfigurasi CI/CD rilis otomatis multi-OS (Desktop & CLI).
 

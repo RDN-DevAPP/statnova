@@ -5,7 +5,7 @@
 Unduh installer dari halaman [GitHub Releases](https://github.com/RDN-DevAPP/statnova/releases).
 
 ### Windows (x64)
-- Jalankan `StatNova_1.0.0_x64-setup.exe` (NSIS, mode *currentUser* tanpa wajib Admin) atau `StatNova_1.0.0_x64_en-US.msi` (WiX).
+- Jalankan `StatNova-Windows-x64-Setup.exe` (NSIS, mode *currentUser* tanpa wajib Admin) atau `StatNova-Windows-x64.msi` (WiX).
 - **Catatan SmartScreen (rilis tanpa code signing):** Jika Windows Defender SmartScreen menampilkan *"Windows protected your PC"*, klik **More info → Run anyway**.
 
 ### macOS (Apple Silicon `arm64` & Intel `x64`)
