@@ -57,17 +57,7 @@ pub fn run() {
                         || guard.take_awaiting_confirm(label)
                     {
                         if is_main && !guard.is_exiting() {
-                            guard.set_exiting(true);
-                            let app_for_exit = app_handle.clone();
-                            let current_label = label.to_string();
-                            tauri::async_runtime::spawn(async move {
-                                for (other_label, other_win) in app_for_exit.webview_windows() {
-                                    if other_label != current_label {
-                                        let _ = other_win.destroy();
-                                    }
-                                }
-                                app_for_exit.exit(0);
-                            });
+                            trigger_clean_app_exit(app_handle.clone());
                         }
                         return;
                     }
@@ -76,17 +66,7 @@ pub fn run() {
                     let (scope, items, full_exit) = unsaved_items_for_window(&state, label);
                     if items.is_empty() || !guard.is_frontend_ready(label) {
                         if full_exit {
-                            guard.set_exiting(true);
-                            let app_for_cleanup = app_handle.clone();
-                            let current_label = label.to_string();
-                            tauri::async_runtime::spawn(async move {
-                                for (other_label, other_win) in app_for_cleanup.webview_windows() {
-                                    if other_label != current_label {
-                                        let _ = other_win.destroy();
-                                    }
-                                }
-                                app_for_cleanup.exit(0);
-                            });
+                            trigger_clean_app_exit(app_handle.clone());
                         }
                         // Allow native OS close immediately without preventing close!
                         return;

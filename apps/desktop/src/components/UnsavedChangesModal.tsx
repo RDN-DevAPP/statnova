@@ -23,6 +23,7 @@ interface UnsavedChangesModalProps {
   open: boolean;
   items: UnsavedItem[];
   busy: boolean;
+  busyAction: "save" | "discard" | null;
   error: string | null;
   onSaveAndClose: () => void;
   onDontSave: () => void;
@@ -33,6 +34,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
   open,
   items,
   busy,
+  busyAction,
   error,
   onSaveAndClose,
   onDontSave,
@@ -52,7 +54,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700"
+            className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -84,7 +86,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 hover:bg-slate-100 dark:hover:bg-slate-700"
+            className="rounded border border-slate-300 dark:border-slate-600 px-3 py-1 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -92,9 +94,9 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             type="button"
             disabled={busy}
             onClick={onDontSave}
-            className="rounded border border-red-300 dark:border-red-800 px-3 py-1 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/60"
+            className="rounded border border-red-300 dark:border-red-800 px-3 py-1 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/60 disabled:opacity-50"
           >
-            Don&apos;t Save
+            {busyAction === "discard" ? "Closing..." : "Don't Save"}
           </button>
           <button
             type="button"
@@ -103,7 +105,7 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
             className="flex items-center gap-1 rounded bg-[#0F4C81] px-4 py-1 font-medium text-white hover:bg-[#0D3D68] disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            <span>{busy ? "Saving..." : "Save"}</span>
+            <span>{busyAction === "save" ? "Saving..." : "Save"}</span>
           </button>
         </div>
       </div>
@@ -111,22 +113,31 @@ export const UnsavedChangesModal: React.FC<UnsavedChangesModalProps> = ({
   );
 };
 
+interface UseUnsavedCloseGuardOptions {
+  onBeforeSave?: () => Promise<void>;
+}
+
 /**
  * Coordinates with the native Rust `WindowEvent::CloseRequested` handler so
  * clicking the OS `X` button always closes immediately when there are no unsaved
  * changes, and only displays the modal when Rust emits `statnova://close-confirm-requested`.
  */
-export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
+export function useUnsavedCloseGuard(
+  scope: UnsavedCloseScope,
+  options?: UseUnsavedCloseGuardOptions,
+) {
   const saveActiveFlow = useAppStore((s) => s.saveActiveFlow);
   const setActiveDataset = useAppStore((s) => s.setActiveDataset);
   const saveOutputFileFlow = useAppStore((s) => s.saveOutputFileFlow);
   const saveSyntaxFileFlow = useAppStore((s) => s.saveSyntaxFileFlow);
+  const onBeforeSave = options?.onBeforeSave;
 
   const [pendingItems, setPendingItems] = useState<UnsavedItem[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [exitAppOnConfirm, setExitAppOnConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<"save" | "discard" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const busy = busyAction !== null;
 
   const fetchDirtyForScope = useCallback(async (checkScope: UnsavedCloseScope): Promise<UnsavedItem[]> => {
     if (!isTauriRuntime()) return [];
@@ -136,17 +147,35 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
     return [...summary.datasets, ...summary.outputs, ...summary.syntax];
   }, []);
 
-  const performClose = useCallback(async (fullExit: boolean) => {
-    setModalOpen(false);
-    if (!isTauriRuntime()) return;
-    await tauriApi.confirmCloseWindow(fullExit);
+  const performClose = useCallback(async (fullExit: boolean, discardUnsaved: boolean) => {
+    if (!isTauriRuntime()) {
+      setModalOpen(false);
+      return;
+    }
+    try {
+      await tauriApi.confirmCloseWindow(fullExit, discardUnsaved);
+      setModalOpen(false);
+    } catch (err) {
+      // Fallback: force-close directly via Tauri window/process APIs if custom IPC failed.
+      try {
+        const currentWin = getCurrentWindow();
+        if (fullExit) {
+          await tauriApi.forceProcessExit(0);
+        } else {
+          await currentWin.destroy();
+        }
+        setModalOpen(false);
+      } catch {
+        setError(extractErrorMessage(err));
+      }
+    }
   }, []);
 
   const requestExitApp = useCallback(async () => {
     try {
       const items = await fetchDirtyForScope("all");
       if (items.length === 0) {
-        await performClose(true);
+        await performClose(true, false);
         return;
       }
       setPendingItems(items);
@@ -154,7 +183,7 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
       setError(null);
       setModalOpen(true);
     } catch {
-      await performClose(true);
+      await performClose(true, true);
     }
   }, [fetchDirtyForScope, performClose]);
 
@@ -171,7 +200,7 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
           return;
         }
         if (!payload || payload.items.length === 0) {
-          void performClose(payload?.full_exit ?? scope === "all");
+          void performClose(payload?.full_exit ?? scope === "all", false);
           return;
         }
         setPendingItems(payload.items);
@@ -197,33 +226,43 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
   }, [performClose, scope]);
 
   const handleSaveAndClose = useCallback(async () => {
-    setBusy(true);
+    setBusyAction("save");
     setError(null);
     try {
+      if (onBeforeSave) {
+        await onBeforeSave();
+      }
       for (const item of pendingItems) {
+        let saved = false;
         if (item.kind === "dataset") {
           await setActiveDataset(item.id);
-          await saveActiveFlow(!item.file_path);
+          saved = await saveActiveFlow(!item.file_path, undefined, true);
         } else if (item.kind === "output") {
-          await saveOutputFileFlow(!item.file_path);
+          await tauriApi.setActiveOutputDocument(item.id);
+          saved = await saveOutputFileFlow(!item.file_path, true);
         } else if (item.kind === "syntax") {
-          await saveSyntaxFileFlow(!item.file_path);
+          saved = await saveSyntaxFileFlow(!item.file_path, undefined, true);
+        }
+        // User cancelled the native Save As dialog: stop cleanly without error.
+        if (!saved) {
+          const remaining = await fetchDirtyForScope(exitAppOnConfirm ? "all" : scope);
+          setPendingItems(remaining);
+          return;
         }
       }
-      // Verify whether any targeted item is still modified (e.g., user cancelled Save As dialog)
       const remaining = await fetchDirtyForScope(exitAppOnConfirm ? "all" : scope);
       if (remaining.length > 0) {
         setPendingItems(remaining);
-        setBusy(false);
         return;
       }
-      await performClose(exitAppOnConfirm);
+      await performClose(exitAppOnConfirm, false);
     } catch (err) {
       setError(extractErrorMessage(err));
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }, [
+    onBeforeSave,
     pendingItems,
     setActiveDataset,
     saveActiveFlow,
@@ -235,8 +274,14 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
     performClose,
   ]);
 
-  const handleDontSave = useCallback(() => {
-    void performClose(exitAppOnConfirm);
+  const handleDontSave = useCallback(async () => {
+    setBusyAction("discard");
+    setError(null);
+    try {
+      await performClose(exitAppOnConfirm, true);
+    } finally {
+      setBusyAction(null);
+    }
   }, [performClose, exitAppOnConfirm]);
 
   const handleCancel = useCallback(() => {
@@ -249,9 +294,10 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
     open: modalOpen,
     items: pendingItems,
     busy,
+    busyAction,
     error,
     onSaveAndClose: () => void handleSaveAndClose(),
-    onDontSave: handleDontSave,
+    onDontSave: () => void handleDontSave(),
     onCancel: handleCancel,
   };
 

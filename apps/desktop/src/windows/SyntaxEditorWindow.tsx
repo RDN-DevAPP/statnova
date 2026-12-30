@@ -134,7 +134,6 @@ export const SyntaxEditorWindow: React.FC = () => {
   const newSyntaxDocument = useAppStore((s) => s.newSyntaxDocument);
   const openSyntaxFileFlow = useAppStore((s) => s.openSyntaxFileFlow);
 
-  const { modalProps: unsavedModalProps, requestExitApp } = useUnsavedCloseGuard("syntax");
   const saveSyntaxFileFlow = useAppStore((s) => s.saveSyntaxFileFlow);
   const pushToast = useAppStore((s) => s.pushToast);
 
@@ -189,6 +188,10 @@ export const SyntaxEditorWindow: React.FC = () => {
     sentContentsRef.current = [...sentContentsRef.current.slice(-9), text];
     await tauriApi.updateSyntaxContent(text);
   }, []);
+
+  const { modalProps: unsavedModalProps, requestExitApp } = useUnsavedCloseGuard("syntax", {
+    onBeforeSave: flushPendingSync,
+  });
 
   const refreshDiagnosticsAndOutline = useCallback(async (source: string) => {
     try {

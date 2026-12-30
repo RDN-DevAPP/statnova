@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada **StatNova** dicatat dalam dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-30
+
+### Fixed
+- **Tombol `Don't Save` & Penutupan Paksa Anti-Macet:** Memperbaiki tombol **Don't Save** pada modal konfirmasi perubahan belum tersimpan (`UnsavedChangesModal`) agar langsung menyembunyikan & menghancurkan seluruh jendela, membersihkan status `is_modified` pada jendela sekunder yang dibuang (`clear_unsaved_for_window`), memanggil `app.exit(0)` disertai *300ms watchdog exit failsafe* agar proses Windows WebView2 tidak pernah menggantung, serta fallback `plugin:process|exit` / `window.destroy()` di sisi frontend.
+- **Tombol `Save` di Modal Konfirmasi & Simpan File:** Memperbaiki tombol **Save** agar tidak menelan error diam-diam (error penyimpanan kini tampil jelas di dalam modal), otomatis menambahkan ekstensi default (`.sav`, `.sps`, `.snvo`) jika dialog Save As tidak menyertakan ekstensi, menyinkronkan isi terbaru CodeMirror (`flushPendingSync`) sebelum menyimpan sintaks, dan mengganti dokumen Output aktif (`setActiveOutputDocument`) saat menyimpan banyak Output sekaligus.
+
 ## [1.0.2] - 2026-12-30
 
 ### Fixed

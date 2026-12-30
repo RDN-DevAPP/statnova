@@ -2835,6 +2835,32 @@ impl AppState {
         })
     }
 
+    /// Clears `is_modified` flags for the document scope owned by `window_label`
+    /// when the user explicitly chooses "Don't Save" before closing a window.
+    pub fn clear_unsaved_for_window(&self, window_label: &str) -> Result<(), SerializedStatError> {
+        let mut guard = self.inner.write().map_err(|_| lock_poisoned_error())?;
+        if window_label.starts_with("output-viewer") {
+            for doc in guard.output_documents.values_mut() {
+                doc.is_modified = false;
+            }
+        } else if window_label.starts_with("syntax-editor") {
+            for doc in guard.syntax_documents.values_mut() {
+                doc.is_modified = false;
+            }
+        } else {
+            for ds in guard.datasets.values_mut() {
+                ds.is_modified = false;
+            }
+            for doc in guard.output_documents.values_mut() {
+                doc.is_modified = false;
+            }
+            for doc in guard.syntax_documents.values_mut() {
+                doc.is_modified = false;
+            }
+        }
+        Ok(())
+    }
+
     /// Updates an existing chart node's [`stat_core::prelude::ChartSpec`] with Undo/Redo support.
     pub fn update_chart_spec(
         &self,

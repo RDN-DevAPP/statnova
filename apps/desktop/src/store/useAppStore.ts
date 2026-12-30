@@ -303,7 +303,11 @@ interface AppStoreState {
   refreshSyntaxState: () => Promise<void>;
   newSyntaxDocument: () => Promise<void>;
   openSyntaxFileFlow: () => Promise<void>;
-  saveSyntaxFileFlow: (forceSaveAs?: boolean, contentOverride?: string) => Promise<void>;
+  saveSyntaxFileFlow: (
+    forceSaveAs?: boolean,
+    contentOverride?: string,
+    rethrowOnError?: boolean,
+  ) => Promise<boolean>;
   pasteSyntaxToEditor: (snippet: string) => Promise<boolean>;
   refreshOutputLog: () => Promise<void>;
   clearOutputLog: () => Promise<void>;
@@ -314,7 +318,7 @@ interface AppStoreState {
   refreshOutputDocument: () => Promise<void>;
   newOutputDocument: () => Promise<void>;
   openOutputFileFlow: () => Promise<void>;
-  saveOutputFileFlow: (forceSaveAs?: boolean) => Promise<void>;
+  saveOutputFileFlow: (forceSaveAs?: boolean, rethrowOnError?: boolean) => Promise<boolean>;
   loadSampleOutputDocument: () => Promise<void>;
   undoOutputEdit: () => Promise<void>;
   redoOutputEdit: () => Promise<void>;
@@ -328,7 +332,11 @@ interface AppStoreState {
 
   openFileFlow: (presetPath?: string, forceMode?: "excel" | "csv" | "auto") => Promise<void>;
   confirmPendingImport: (options: OpenFileRequest) => Promise<void>;
-  saveActiveFlow: (forceSaveAs?: boolean, presetFormat?: FileFormat) => Promise<void>;
+  saveActiveFlow: (
+    forceSaveAs?: boolean,
+    presetFormat?: FileFormat,
+    rethrowOnError?: boolean,
+  ) => Promise<boolean>;
 
   updatePrefs: (patch: UiPreferencesPatch) => Promise<void>;
   toggleValueLabels: () => Promise<void>;
@@ -793,19 +801,23 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
-  saveActiveFlow: async (forceSaveAs = false, presetFormat) => {
+  saveActiveFlow: async (forceSaveAs = false, presetFormat, rethrowOnError = false) => {
     const ds = get().activeDataset;
-    if (!ds) return;
+    if (!ds) return false;
     try {
       let targetPath: string | null = ds.file_path;
+      const fallbackExt = presetFormat ? defaultExtensionForFormat(presetFormat) : "sav";
       if (forceSaveAs || !targetPath || presetFormat) {
-        const ext = presetFormat ? defaultExtensionForFormat(presetFormat) : "sav";
-        const defaultName = `${ds.name}.${ext}`;
+        const defaultName = `${ds.name}.${fallbackExt}`;
         targetPath = await tauriApi.pickSaveDataFile(
           defaultName,
           filtersForFormat(presetFormat),
         );
-        if (!targetPath) return;
+        if (!targetPath) return false;
+        const baseName = targetPath.split(/[\\/]/).pop() ?? targetPath;
+        if (!baseName.includes(".")) {
+          targetPath = `${targetPath}.${fallbackExt}`;
+        }
       }
 
       const opts: SaveFileRequest = {};
@@ -820,8 +832,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       await tauriApi.saveDatasetFile(targetPath, opts);
       const snap = await tauriApi.getSessionSnapshot();
       await get().applySnapshot(snap);
+      return true;
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
+      if (rethrowOnError) throw err;
+      return false;
     } finally {
       set({ loading: false });
     }
@@ -1211,7 +1226,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
-  saveSyntaxFileFlow: async (forceSaveAs = false, contentOverride) => {
+  saveSyntaxFileFlow: async (forceSaveAs = false, contentOverride, rethrowOnError = false) => {
     try {
       const current = get().syntaxDoc ?? (await tauriApi.getSyntaxState());
       let targetPath = !forceSaveAs ? current?.file_path ?? null : null;
@@ -1220,12 +1235,19 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           ? current.title
           : `${current?.title ?? "Syntax1"}.sps`;
         targetPath = await tauriApi.pickSaveSyntaxFile(defaultName);
-        if (!targetPath) return;
+        if (!targetPath) return false;
+        const baseName = targetPath.split(/[\\/]/).pop() ?? targetPath;
+        if (!baseName.includes(".")) {
+          targetPath = `${targetPath}.sps`;
+        }
       }
       const doc = await tauriApi.saveSyntaxFile(targetPath, contentOverride);
       set({ syntaxDoc: doc });
+      return true;
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
+      if (rethrowOnError) throw err;
+      return false;
     }
   },
 
@@ -1300,9 +1322,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
-  saveOutputFileFlow: async (forceSaveAs = false) => {
+  saveOutputFileFlow: async (forceSaveAs = false, rethrowOnError = false) => {
     try {
-      const snap = get().outputSnapshot ?? (await tauriApi.getOutputDocument());
+      const snap = await tauriApi.getOutputDocument();
       const current = snap?.active_document;
       let targetPath = !forceSaveAs ? current?.file_path ?? null : null;
       if (!targetPath) {
@@ -1310,12 +1332,19 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           ? current.title
           : `${current?.title ?? "Output1"}.snvo`;
         targetPath = await tauriApi.pickSaveOutputFile(defaultName);
-        if (!targetPath) return;
+        if (!targetPath) return false;
+        const baseName = targetPath.split(/[\\/]/).pop() ?? targetPath;
+        if (!baseName.includes(".")) {
+          targetPath = `${targetPath}.snvo`;
+        }
       }
       const outputSnapshot = await tauriApi.saveOutputFile(targetPath);
       set({ outputSnapshot });
+      return true;
     } catch (err) {
       get().pushToast(extractErrorMessage(err), "error");
+      if (rethrowOnError) throw err;
+      return false;
     }
   },
 

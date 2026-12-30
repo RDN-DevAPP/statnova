@@ -137,9 +137,18 @@ pub fn trigger_clean_app_exit(app: AppHandle) {
     guard.set_exiting(true);
     tauri::async_runtime::spawn(async move {
         for (_, win) in app.webview_windows() {
+            let _ = win.hide();
+        }
+        for (_, win) in app.webview_windows() {
             let _ = win.destroy();
         }
         app.exit(0);
+    });
+    // Hard failsafe: if WebView2 COM teardown stalls the Win32 message loop after app.exit(0),
+    // guarantee the process still exits cleanly rather than hanging open.
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        std::process::exit(0);
     });
 }
 
@@ -310,18 +319,31 @@ pub async fn cancel_close_window(window: WebviewWindow, app: AppHandle) {
 }
 
 /// Confirms closing the calling window (or exiting the entire app when `full_exit` is `true`).
+/// When `discard_unsaved` is `true` ("Don't Save"), clears dirty flags for the closed window's scope.
 #[tauri::command]
-pub async fn confirm_close_window(app: AppHandle, window: WebviewWindow, full_exit: bool) {
+pub async fn confirm_close_window(
+    app: AppHandle,
+    window: WebviewWindow,
+    full_exit: bool,
+    discard_unsaved: Option<bool>,
+) {
     let label = window.label().to_string();
     let guard = app.state::<CloseGuardState>();
     guard.clear_awaiting_confirm(&label);
+    if discard_unsaved.unwrap_or(false) {
+        let state = app.state::<AppState>();
+        let _ = state.clear_unsaved_for_window(&label);
+    }
     if full_exit {
         tracing::info!("StatNova Desktop exiting cleanly after confirmation");
         trigger_clean_app_exit(app);
     } else {
         guard.mark_force_closing(&label);
         tauri::async_runtime::spawn(async move {
-            let _ = window.destroy();
+            let _ = window.hide();
+            if window.destroy().is_err() {
+                let _ = window.close();
+            }
         });
     }
 }
@@ -423,5 +445,20 @@ mod tests {
         assert_eq!(syn_scope, "syntax");
         assert!(syn_items.is_empty());
         assert!(!syn_exit);
+    }
+
+    #[test]
+    fn clear_unsaved_for_window_clears_only_target_scope() {
+        let state = AppState::new();
+        let _ = state.update_syntax_content("DESCRIPTIVES VARIABLES=x.".to_string());
+        assert_eq!(state.unsaved_summary().unwrap().syntax.len(), 1);
+
+        // Clearing output-viewer scope must not clear syntax dirty flag.
+        state.clear_unsaved_for_window("output-viewer").unwrap();
+        assert_eq!(state.unsaved_summary().unwrap().syntax.len(), 1);
+
+        // Clearing syntax-editor scope clears syntax dirty flag.
+        state.clear_unsaved_for_window("syntax-editor").unwrap();
+        assert!(state.unsaved_summary().unwrap().syntax.is_empty());
     }
 }

@@ -1174,9 +1174,14 @@ export const tauriApi = {
     return callCommand<void>("cancel_close_window");
   },
 
-  async confirmCloseWindow(fullExit: boolean): Promise<void> {
+  async confirmCloseWindow(fullExit: boolean, discardUnsaved = false): Promise<void> {
     if (!isTauriRuntime()) return;
-    return callCommand<void>("confirm_close_window", { fullExit });
+    return callCommand<void>("confirm_close_window", { fullExit, discardUnsaved });
+  },
+
+  async forceProcessExit(code = 0): Promise<void> {
+    if (!isTauriRuntime()) return;
+    await invoke<void>("plugin:process|exit", { code });
   },
 
   async consumeStartupFiles(): Promise<StartupConsumeReport> {
