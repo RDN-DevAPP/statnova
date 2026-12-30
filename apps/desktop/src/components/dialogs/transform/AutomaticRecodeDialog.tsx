@@ -89,12 +89,12 @@ export const AutomaticRecodeDialog: React.FC = () => {
           <div className="grid grid-cols-2 gap-2">
             {selected.map((v) => (
               <div key={v} className="flex items-center gap-1.5">
-                <span className="w-24 truncate text-[11px] font-medium">{v} →</span>
+                <span className="w-24 truncate text-[12.5px] font-medium">{v} →</span>
                 <input
                   type="text"
                   value={targets[v] ?? `${v}_num`}
                   onChange={(e) => setTargets((p) => ({ ...p, [v]: e.target.value }))}
-                  className="h-6 flex-1 rounded-sm border px-1.5 text-[11.5px]"
+                  className="h-6 flex-1 rounded-sm border px-1.5 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
               </div>

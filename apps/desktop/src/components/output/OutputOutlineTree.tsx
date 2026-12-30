@@ -45,7 +45,7 @@ function NodeIcon({ node, expanded }: { node: OutputNode; expanded?: boolean }) 
     case "item":
       switch (node.kind.item.type) {
         case "pivot_table":
-          return <Table className="h-3.5 w-3.5 shrink-0 text-[#0F4C81]" />;
+          return <Table className="h-3.5 w-3.5 shrink-0 text-[var(--snv-accent-text)]" />;
         case "chart":
           return <BarChart3 className="h-3.5 w-3.5 shrink-0 text-[#0F766E]" />;
         case "warning":
@@ -96,7 +96,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
       <div key={node.id}>
         <div
           onClick={(e) => onSelect(node.id, e.ctrlKey || e.metaKey)}
-          className="group flex cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+          className="group flex cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
           style={{
             paddingLeft: `${depth * 14 + 4}px`,
             backgroundColor: isSelected ? "var(--snv-chrome-active)" : undefined,
@@ -136,7 +136,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
                 if (e.key === "Enter") commitRename();
                 if (e.key === "Escape") setEditingId(null);
               }}
-              className="h-5 flex-1 rounded-sm border px-1 text-[11px]"
+              className="h-5 flex-1 rounded-sm border px-1 text-[12.5px]"
               style={{
                 backgroundColor: "var(--snv-surface)",
                 borderColor: "var(--snv-accent)",
@@ -212,7 +212,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
                 e.stopPropagation();
                 onDelete([node.id]);
               }}
-              className="hidden rounded-sm p-0.5 text-red-600 hover:bg-red-50 group-hover:inline-flex"
+              className="hidden rounded-sm p-0.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 group-hover:inline-flex"
             >
               <Trash2 className="h-3 w-3" />
             </button>
@@ -229,7 +229,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <div
-        className="flex items-center justify-between border-b px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
+        className="flex items-center justify-between border-b px-2.5 py-1.5 text-[12.5px] font-semibold uppercase tracking-wider"
         style={{
           borderColor: "var(--snv-border)",
           color: "var(--snv-text-subtle)",
@@ -240,7 +240,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
           <button
             type="button"
             onClick={() => onDelete(selectedIds)}
-            className="flex items-center gap-0.5 rounded-sm px-1 text-[10.5px] font-normal normal-case text-red-600 hover:bg-red-50"
+            className="flex items-center gap-0.5 rounded-sm px-1 text-xs font-normal normal-case text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
             title="Delete selected items"
           >
             <Trash2 className="h-3 w-3" />
@@ -251,7 +251,7 @@ export const OutputOutlineTree: React.FC<OutputOutlineTreeProps> = ({
 
       <div className="flex-1 overflow-y-auto p-1">
         {nodes.length === 0 ? (
-          <div className="p-2 text-[11px] text-[var(--snv-text-subtle)]">
+          <div className="p-2 text-[12.5px] text-[var(--snv-text-subtle)]">
             Dokumen output kosong. Klik <strong>Load Sample Output</strong> atau jalankan sintaks
             dari Syntax Editor.
           </div>

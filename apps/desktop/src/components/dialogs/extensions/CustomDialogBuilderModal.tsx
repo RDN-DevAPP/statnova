@@ -67,10 +67,10 @@ export const CustomDialogBuilderModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex w-full max-w-5xl max-h-[90vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-xs">
+      <div className="flex w-full max-w-5xl max-h-[90vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden text-xs">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 bg-slate-100 dark:bg-slate-800">
           <div className="flex items-center gap-2 font-semibold text-sm">
-            <Wrench className="h-4 w-4 text-[#0F4C81]" />
+            <Wrench className="h-4 w-4 text-[var(--snv-accent-text)]" />
             <span>Custom Dialog Builder (.sncd.json)</span>
           </div>
           <button type="button" onClick={closeDialog} className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700">
@@ -177,7 +177,7 @@ export const CustomDialogBuilderModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setControls((prev) => prev.filter((_, i) => i !== idx))}
-                    className="col-span-1 text-slate-400 hover:text-red-500 flex justify-center"
+                    className="col-span-1 text-slate-500 dark:text-slate-300 hover:text-red-500 flex justify-center"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -191,24 +191,24 @@ export const CustomDialogBuilderModal: React.FC = () => {
                 rows={4}
                 value={template}
                 onChange={(e) => setTemplate(e.target.value)}
-                className="font-mono text-[11px] border rounded p-2 bg-white dark:bg-slate-800"
+                className="font-mono text-[12.5px] border rounded p-2 bg-white dark:bg-slate-800"
               />
             </label>
-            {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-700">{error}</div>}
+            {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">{error}</div>}
           </div>
 
           {/* Right: Live Preview */}
           <div className="col-span-5 border-l border-slate-200 dark:border-slate-700 pl-4 space-y-3">
-            <div className="font-semibold text-[11px] uppercase text-slate-500">Live Dialog Preview</div>
+            <div className="font-semibold text-[12.5px] uppercase text-slate-600 dark:text-slate-300">Live Dialog Preview</div>
             <div className="rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 space-y-2.5">
               <div className="font-semibold text-sm border-b border-slate-200 dark:border-slate-800 pb-1.5">
                 {title || "(Untitled Dialog)"}
               </div>
-              <div className="text-[11px] text-slate-500">{description}</div>
+              <div className="text-[12.5px] text-slate-600 dark:text-slate-300">{description}</div>
               {controls.map((c, idx) => (
                 <div key={idx} className="flex flex-col gap-1">
                   <span className="font-medium">
-                    {c.label} <span className="font-mono text-[10px] text-slate-400">{`{{${c.key}}}`}</span>
+                    {c.label} <span className="font-mono text-xs text-slate-500 dark:text-slate-300">{`{{${c.key}}}`}</span>
                   </span>
                   {c.kind === "checkbox" ? (
                     <label className="flex items-center gap-1.5">
@@ -216,7 +216,7 @@ export const CustomDialogBuilderModal: React.FC = () => {
                       <span>Enabled</span>
                     </label>
                   ) : c.kind === "var_single" || c.kind === "var_multi" ? (
-                    <select disabled className="border rounded px-1.5 py-1 bg-white dark:bg-slate-900 opacity-80">
+                    <select disabled className="border rounded px-1.5 py-1 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 opacity-80">
                       <option>
                         {variables.length > 0 ? variables[0].name : "(Dataset Variables)"}
                       </option>
@@ -226,7 +226,7 @@ export const CustomDialogBuilderModal: React.FC = () => {
                       type={c.kind === "numeric" ? "number" : "text"}
                       disabled
                       placeholder={c.default_value ?? c.label}
-                      className="border rounded px-2 py-1 bg-white dark:bg-slate-900 opacity-80"
+                      className="border rounded px-2 py-1 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 opacity-80"
                     />
                   )}
                 </div>

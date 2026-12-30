@@ -115,7 +115,7 @@ export const ExploreDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold">Statistics</span>
+            <span className="text-[12.5px] font-semibold">Statistics</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
@@ -132,7 +132,7 @@ export const ExploreDialog: React.FC = () => {
               />
               <span>Outliers / Extreme Values (Top 5 & Bottom 5)</span>
             </label>
-            <label className="flex items-center gap-2 text-[11px]">
+            <label className="flex items-center gap-2 text-[12.5px]">
               <span>Confidence Interval for Mean (%):</span>
               <input
                 type="number"
@@ -151,7 +151,7 @@ export const ExploreDialog: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold">Normality, Homogeneity & Plots</span>
+            <span className="text-[12.5px] font-semibold">Normality, Homogeneity & Plots</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"

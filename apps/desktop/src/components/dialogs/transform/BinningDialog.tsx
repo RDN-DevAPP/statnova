@@ -143,7 +143,7 @@ export const BinningDialog: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Input Numeric Variable:
             </span>
             <select
@@ -163,7 +163,7 @@ export const BinningDialog: React.FC = () => {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Binned Variable Name:
             </span>
             <input
@@ -179,7 +179,7 @@ export const BinningDialog: React.FC = () => {
         {isOptimal ? (
           <div className="space-y-2.5">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Optimize with Respect to (Categorical Guide Variable):
               </span>
               <select
@@ -197,7 +197,7 @@ export const BinningDialog: React.FC = () => {
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   Min Cases per Bin:
                 </span>
                 <input
@@ -210,7 +210,7 @@ export const BinningDialog: React.FC = () => {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   Maximum Bins:
                 </span>
                 <input
@@ -228,7 +228,7 @@ export const BinningDialog: React.FC = () => {
         ) : (
           <div className="space-y-2.5">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Cutpoint Strategy:
               </span>
               <select
@@ -254,7 +254,7 @@ export const BinningDialog: React.FC = () => {
 
             {(methodKind === "equal_width" || methodKind === "equal_percentiles") && (
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   Number of Bins:
                 </span>
                 <input
@@ -271,7 +271,7 @@ export const BinningDialog: React.FC = () => {
 
             {methodKind === "mean_and_std_dev" && (
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   SD Multiples (pisahkan koma):
                 </span>
                 <input
@@ -286,7 +286,7 @@ export const BinningDialog: React.FC = () => {
 
             {methodKind === "custom_cutpoints" && (
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   Cutpoints (pisahkan koma):
                 </span>
                 <input

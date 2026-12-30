@@ -35,7 +35,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
     case "title":
       return (
         <div id={`out-node-${nodeId}`} style={ringStyle} className="rounded-sm py-1">
-          <h2 className="text-[14.5px] font-bold" style={{ color: "var(--snv-accent)" }}>
+          <h2 className="text-base font-bold" style={{ color: "var(--snv-accent-text)" }}>
             {item.data}
           </h2>
         </div>
@@ -44,10 +44,10 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
     case "notes":
       return (
         <div id={`out-node-${nodeId}`} style={ringStyle} className="rounded-sm">
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
+          <div className="mb-1 text-[12.5px] font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
             Notes
           </div>
-          <table className="w-full max-w-2xl border-collapse text-[11.5px]">
+          <table className="w-full max-w-2xl border-collapse text-[13px]">
             <tbody>
               {item.data.map(([k, v], idx) => (
                 <tr key={idx}>
@@ -88,7 +88,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
       return (
         <div id={`out-node-${nodeId}`} style={ringStyle} className="rounded-sm">
           <pre
-            className="overflow-x-auto whitespace-pre-wrap rounded-sm border p-2.5 font-mono text-[11.5px]"
+            className="overflow-x-auto whitespace-pre-wrap rounded-sm border p-2.5 font-mono text-[13px]"
             style={{
               borderColor: "var(--snv-border-subtle)",
               backgroundColor: "var(--snv-surface-muted)",
@@ -104,7 +104,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
         <div
           id={`out-node-${nodeId}`}
           style={ringStyle}
-          className="flex items-start gap-2 rounded-sm border border-amber-400 bg-amber-50 p-2.5 text-[11.5px] text-amber-900"
+          className="flex items-start gap-2 rounded-sm border border-amber-400 bg-amber-50 p-2.5 text-[13px] text-amber-950 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-200"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{item.data}</span>
@@ -129,7 +129,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
                 <span>{item.data.title}</span>
               </div>
               {item.data.subtitle && (
-                <div className="text-[11px] text-[var(--snv-text-muted)]">
+                <div className="text-[12.5px] text-[var(--snv-text-muted)]">
                   {item.data.subtitle}
                 </div>
               )}
@@ -138,7 +138,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
               <button
                 type="button"
                 onClick={() => setChartEditorOpen(true)}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10.5px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800"
                 style={{ borderColor: "var(--snv-border)" }}
                 title="Open Interactive Chart Editor (or double-click chart)"
               >
@@ -146,7 +146,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
                 <span>Edit Chart</span>
               </button>
               <span
-                className="rounded-sm border px-2 py-0.5 font-mono text-[10px] uppercase"
+                className="rounded-sm border px-2 py-0.5 font-mono text-xs uppercase"
                 style={{ borderColor: "var(--snv-border)", color: "var(--snv-text-subtle)" }}
               >
                 {item.data.chart_type}
@@ -162,7 +162,7 @@ export const OutputItemCard: React.FC<OutputItemCardProps> = ({
           >
             <Suspense
               fallback={
-                <div className="flex h-[310px] items-center justify-center text-[11px] text-[var(--snv-text-muted)]">
+                <div className="flex h-[310px] items-center justify-center text-[12.5px] text-[var(--snv-text-muted)]">
                   Loading chart...
                 </div>
               }

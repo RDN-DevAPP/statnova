@@ -75,22 +75,23 @@ function buildEditorTheme(isDark: boolean) {
       {
         "&": {
           height: "100%",
-          fontSize: "12.5px",
+          fontSize: "14px",
+          lineHeight: "1.55",
           fontFamily: "'JetBrains Mono', 'Cascadia Code', Consolas, monospace",
           backgroundColor: isDark ? "#0F172A" : "#FFFFFF",
-          color: isDark ? "#E2E8F0" : "#0F172A",
+          color: isDark ? "#F1F5F9" : "#0F172A",
         },
         ".cm-scroller": { overflow: "auto" },
         ".cm-gutters": {
           backgroundColor: isDark ? "#1E293B" : "#F8FAFC",
-          color: isDark ? "#64748B" : "#94A3B8",
+          color: isDark ? "#94A3B8" : "#64748B",
           borderRight: `1px solid ${isDark ? "#334155" : "#E2E8F0"}`,
         },
         ".cm-activeLine": {
-          backgroundColor: isDark ? "rgba(59, 130, 246, 0.12)" : "rgba(29, 78, 216, 0.06)",
+          backgroundColor: isDark ? "rgba(59, 130, 246, 0.14)" : "rgba(29, 78, 216, 0.06)",
         },
         ".cm-activeLineGutter": {
-          backgroundColor: isDark ? "rgba(59, 130, 246, 0.2)" : "rgba(29, 78, 216, 0.1)",
+          backgroundColor: isDark ? "rgba(59, 130, 246, 0.24)" : "rgba(29, 78, 216, 0.1)",
         },
         ".cm-cursor": {
           borderLeftColor: isDark ? "#60A5FA" : "#0F4C81",
@@ -802,7 +803,7 @@ export const SyntaxEditorWindow: React.FC = () => {
       {/* Syntax Toolbar */}
       {uiPrefs.show_toolbar && (
         <div
-          className="no-print flex h-8 shrink-0 items-center justify-between border-b px-2 text-[12px]"
+          className="no-print flex h-9 shrink-0 items-center justify-between border-b px-2 text-[13px]"
           style={{
             backgroundColor: "var(--snv-chrome-bg)",
             borderColor: "var(--snv-border)",
@@ -884,7 +885,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               disabled={running}
               title="Run Selection or Current Command (Ctrl+R)"
               onClick={() => void handleRunSelectionOrCurrent()}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] font-medium hover:bg-[var(--snv-chrome-hover)] disabled:opacity-50"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] font-medium hover:bg-[var(--snv-chrome-hover)] disabled:opacity-50"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <Play className="h-3.5 w-3.5 text-emerald-600" />
@@ -895,7 +896,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               disabled={running}
               title="Run From Cursor to End"
               onClick={() => void handleRunToEnd()}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-50"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-50"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <StepForward className="h-3.5 w-3.5 text-[#0F766E]" />
@@ -906,7 +907,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               disabled={running}
               title="Run All Commands (Ctrl+Shift+R)"
               onClick={() => void handleRunAll()}
-              className="flex h-6 items-center gap-1 rounded-sm px-2 text-[11px] font-medium text-white disabled:opacity-50"
+              className="flex h-6 items-center gap-1 rounded-sm px-2 text-[12.5px] font-medium text-white disabled:opacity-50"
               style={{ backgroundColor: "var(--snv-accent)" }}
             >
               <PlaySquare className="h-3.5 w-3.5" />
@@ -929,7 +930,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                   );
                 })
               }
-              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
             >
               <Wand2 className="h-3.5 w-3.5 text-[#7C3AED]" />
               <span>Validate</span>
@@ -938,7 +939,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               type="button"
               title="Toggle Line Comment (*) (Ctrl+/)"
               onClick={handleToggleComment}
-              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
             >
               <MessageSquare className="h-3.5 w-3.5" />
             </button>
@@ -946,7 +947,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               type="button"
               title="Toggle Command Outline"
               onClick={() => setShowOutline((v) => !v)}
-              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{
                 backgroundColor: showOutline ? "var(--snv-chrome-active)" : undefined,
               }}
@@ -959,7 +960,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void openWindow("output_viewer")}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <FileOutput className="h-3.5 w-3.5 text-[#0F766E]" />
@@ -968,10 +969,10 @@ export const SyntaxEditorWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void openWindow("data_editor")}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <Table2 className="h-3.5 w-3.5 text-[#0F4C81]" />
+              <Table2 className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
               <span>Data Editor</span>
             </button>
           </div>
@@ -980,7 +981,7 @@ export const SyntaxEditorWindow: React.FC = () => {
 
       {/* Active Dataset & File Info Bar */}
       <div
-        className="flex h-7 shrink-0 items-center justify-between border-b px-3 text-[11px]"
+        className="flex h-7 shrink-0 items-center justify-between border-b px-3 text-[12.5px]"
         style={{
           backgroundColor: "var(--snv-surface-muted)",
           borderColor: "var(--snv-border)",
@@ -998,7 +999,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             onChange={(e) => {
               if (e.target.value) void setActiveDataset(e.target.value);
             }}
-            className="rounded-sm border px-1.5 py-0.5 text-[11px]"
+            className="rounded-sm border px-1.5 py-0.5 text-[12.5px]"
             style={{
               backgroundColor: "var(--snv-surface)",
               borderColor: "var(--snv-border)",
@@ -1012,7 +1013,7 @@ export const SyntaxEditorWindow: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px]">
+        <div className="flex items-center gap-3 text-[12.5px]">
           <button
             type="button"
             onClick={openGoToBar}
@@ -1023,7 +1024,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             Ln {cursorPos.line}, Col {cursorPos.col}
           </button>
           {errorCount === 0 ? (
-            <span className="flex items-center gap-1 text-emerald-700">
+            <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-3.5 w-3.5" />
               <span>0 syntax errors</span>
             </span>
@@ -1033,7 +1034,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               onClick={() => {
                 if (diagnostics[0]) jumpToLine(diagnostics[0].span.start_line);
               }}
-              className="flex items-center gap-1 font-medium text-red-600 hover:underline"
+              className="flex items-center gap-1 font-medium text-red-600 dark:text-red-400 hover:underline"
             >
               <AlertCircle className="h-3.5 w-3.5" />
               <span>{errorCount} syntax error(s)</span>
@@ -1053,7 +1054,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             }}
           >
             <div
-              className="flex items-center justify-between border-b px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
+              className="flex items-center justify-between border-b px-2.5 py-1.5 text-[12.5px] font-semibold uppercase tracking-wider"
               style={{
                 borderColor: "var(--snv-border)",
                 color: "var(--snv-text-subtle)",
@@ -1062,7 +1063,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               <span>Command Outline</span>
               <span>{outline.length}</span>
             </div>
-            <div className="flex-1 overflow-y-auto p-1 text-[11px]">
+            <div className="flex-1 overflow-y-auto p-1 text-[12.5px]">
               {outline.length === 0 ? (
                 <div className="p-2 text-[var(--snv-text-subtle)]">
                   Belum ada perintah SPSS. Ketik sintaks atau klik <strong>Paste</strong> dari
@@ -1083,11 +1084,11 @@ export const SyntaxEditorWindow: React.FC = () => {
                       >
                         {entry.command_name}
                       </span>
-                      <span className="shrink-0 font-mono text-[10px] text-[var(--snv-text-subtle)]">
+                      <span className="shrink-0 font-mono text-xs text-[var(--snv-text-subtle)]">
                         L{entry.line}
                       </span>
                     </div>
-                    <span className="truncate text-[10.5px] text-[var(--snv-text-muted)]">
+                    <span className="truncate text-xs text-[var(--snv-text-muted)]">
                       {entry.preview}
                     </span>
                   </button>
@@ -1101,7 +1102,7 @@ export const SyntaxEditorWindow: React.FC = () => {
         <div className="flex flex-1 flex-col overflow-hidden">
           {searchOpen && (
             <div
-              className="no-print flex flex-wrap items-center gap-1.5 border-b px-2.5 py-1.5 text-[11.5px]"
+              className="no-print flex flex-wrap items-center gap-1.5 border-b px-2.5 py-1.5 text-[13px]"
               style={{
                 backgroundColor: "var(--snv-chrome-bg)",
                 borderColor: "var(--snv-border)",
@@ -1127,7 +1128,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                     }
                   }}
                   placeholder="Find in syntax..."
-                  className="w-44 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                  className="w-44 rounded-sm border px-2 py-0.5 text-[13px]"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -1151,7 +1152,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                 >
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
-                <label className="ml-1 flex cursor-pointer items-center gap-1 text-[11px]">
+                <label className="ml-1 flex cursor-pointer items-center gap-1 text-[12.5px]">
                   <input
                     type="checkbox"
                     checked={matchCase}
@@ -1159,7 +1160,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                   />
                   <span>Aa</span>
                 </label>
-                <span className="min-w-12 text-center font-mono text-[10.5px] text-[var(--snv-text-subtle)]">
+                <span className="min-w-12 text-center font-mono text-xs text-[var(--snv-text-subtle)]">
                   {findQuery
                     ? matchSummary.total > 0
                       ? `${matchSummary.index || 1}/${matchSummary.total}`
@@ -1181,7 +1182,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                       }
                     }}
                     placeholder="Replace with..."
-                    className="w-40 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                    className="w-40 rounded-sm border px-2 py-0.5 text-[13px]"
                     style={{
                       backgroundColor: "var(--snv-surface)",
                       borderColor: "var(--snv-border)",
@@ -1190,7 +1191,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleReplaceCurrent}
-                    className="rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                    className="rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                     style={{ borderColor: "var(--snv-border)" }}
                   >
                     Replace
@@ -1198,7 +1199,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleReplaceAll}
-                    className="rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                    className="rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                     style={{ borderColor: "var(--snv-border)" }}
                   >
                     All
@@ -1209,7 +1210,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchReplaceMode((v) => !v)}
-                className="rounded-sm border px-1.5 py-0.5 text-[10.5px] hover:bg-[var(--snv-chrome-hover)]"
+                className="rounded-sm border px-1.5 py-0.5 text-xs hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 {searchReplaceMode ? "Hide Replace" : "Replace"}
@@ -1230,7 +1231,7 @@ export const SyntaxEditorWindow: React.FC = () => {
 
           {goToOpen && (
             <div
-              className="no-print flex items-center gap-2 border-b px-2.5 py-1.5 text-[11.5px]"
+              className="no-print flex items-center gap-2 border-b px-2.5 py-1.5 text-[13px]"
               style={{
                 backgroundColor: "var(--snv-chrome-bg)",
                 borderColor: "var(--snv-border)",
@@ -1260,7 +1261,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                     }
                   }
                 }}
-                className="w-24 rounded-sm border px-2 py-0.5 text-[11.5px]"
+                className="w-24 rounded-sm border px-2 py-0.5 text-[13px]"
                 style={{
                   backgroundColor: "var(--snv-surface)",
                   borderColor: "var(--snv-border)",
@@ -1275,7 +1276,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                     setGoToOpen(false);
                   }
                 }}
-                className="rounded-sm px-2.5 py-0.5 text-[11px] font-medium text-white"
+                className="rounded-sm px-2.5 py-0.5 text-[12.5px] font-medium text-white"
                 style={{ backgroundColor: "var(--snv-accent)" }}
               >
                 Go
@@ -1304,7 +1305,7 @@ export const SyntaxEditorWindow: React.FC = () => {
             }}
           >
             <div
-              className="flex h-7 shrink-0 items-center justify-between border-b px-2.5 text-[11px]"
+              className="flex h-7 shrink-0 items-center justify-between border-b px-2.5 text-[12.5px]"
               style={{
                 backgroundColor: "var(--snv-chrome-bg)",
                 borderColor: "var(--snv-border)",
@@ -1322,7 +1323,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                   setLogs([]);
                   setLastRunMeta(null);
                 }}
-                className="flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 title="Clear Execution Log"
               >
                 <Trash2 className="h-3 w-3" />
@@ -1330,7 +1331,7 @@ export const SyntaxEditorWindow: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-1.5 font-mono text-[11px]">
+            <div className="flex-1 overflow-y-auto p-1.5 font-mono text-[12.5px]">
               {logs.length === 0 ? (
                 <div className="px-2 py-1 text-[var(--snv-text-subtle)]">
                   Siap. Tekan <strong>Ctrl+R</strong> untuk menjalankan perintah aktif/terpilih,
@@ -1350,7 +1351,7 @@ export const SyntaxEditorWindow: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         {entry.status === "error" ? (
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-600" />
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" />
                         ) : entry.status === "success" ? (
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                         ) : (
@@ -1372,17 +1373,17 @@ export const SyntaxEditorWindow: React.FC = () => {
                           {entry.message}
                         </span>
                       </div>
-                      <span className="shrink-0 text-[10px] text-[var(--snv-text-subtle)]">
+                      <span className="shrink-0 text-xs text-[var(--snv-text-subtle)]">
                         {entry.duration_ms}ms
                       </span>
                     </div>
                     {entry.stdout && (
-                      <pre className="mt-1 whitespace-pre-wrap rounded-sm bg-slate-900 p-1.5 text-[10.5px] text-slate-100">
+                      <pre className="mt-1 whitespace-pre-wrap rounded-sm bg-slate-900 p-1.5 text-xs text-slate-100">
                         {entry.stdout}
                       </pre>
                     )}
                     {entry.stderr && (
-                      <pre className="mt-1 whitespace-pre-wrap rounded-sm bg-red-950 p-1.5 text-[10.5px] text-red-100">
+                      <pre className="mt-1 whitespace-pre-wrap rounded-sm bg-red-950 p-1.5 text-xs text-red-100">
                         {entry.stderr}
                       </pre>
                     )}

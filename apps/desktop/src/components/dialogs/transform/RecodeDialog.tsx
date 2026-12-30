@@ -264,11 +264,11 @@ export const RecodeDialog: React.FC = () => {
             style={{ backgroundColor: "var(--snv-surface-muted)", borderColor: "var(--snv-border)" }}
           >
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[11px] font-semibold">Output Variables:</span>
+              <span className="text-[12.5px] font-semibold">Output Variables:</span>
               <select
                 value={outputKind}
                 onChange={(e) => setOutputKind(e.target.value as "numeric" | "string")}
-                className="h-6 rounded-sm border px-1.5 text-[11px]"
+                className="h-6 rounded-sm border px-1.5 text-[12.5px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               >
                 <option value="numeric">Output: Numeric</option>
@@ -278,14 +278,14 @@ export const RecodeDialog: React.FC = () => {
             <div className="grid grid-cols-2 gap-1.5">
               {selectedVars.map((v) => (
                 <div key={v} className="flex items-center gap-1.5">
-                  <span className="w-24 truncate text-[11px] font-medium">{v} →</span>
+                  <span className="w-24 truncate text-[12.5px] font-medium">{v} →</span>
                   <input
                     type="text"
                     value={targetNames[v] ?? `${v}_rec`}
                     onChange={(e) =>
                       setTargetNames((prev) => ({ ...prev, [v]: e.target.value }))
                     }
-                    className="h-6 flex-1 rounded-sm border px-1.5 text-[11.5px]"
+                    className="h-6 flex-1 rounded-sm border px-1.5 text-[13px]"
                     style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                   />
                 </div>
@@ -300,11 +300,11 @@ export const RecodeDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="col-span-5 space-y-1.5">
-            <div className="text-[11px] font-semibold">Old Value</div>
+            <div className="text-[12.5px] font-semibold">Old Value</div>
             <select
               value={oldKind}
               onChange={(e) => setOldKind(e.target.value as OldKind)}
-              className="h-7 w-full rounded-sm border px-1.5 text-[11.5px]"
+              className="h-7 w-full rounded-sm border px-1.5 text-[13px]"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             >
               <option value="value">Value</option>
@@ -321,7 +321,7 @@ export const RecodeDialog: React.FC = () => {
                 value={oldVal}
                 onChange={(e) => setOldVal(e.target.value)}
                 placeholder="Nilai lama..."
-                className="h-7 w-full rounded-sm border px-2 text-[11.5px]"
+                className="h-7 w-full rounded-sm border px-2 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             )}
@@ -332,7 +332,7 @@ export const RecodeDialog: React.FC = () => {
                   value={oldLow}
                   onChange={(e) => setOldLow(e.target.value)}
                   placeholder="Low"
-                  className="h-7 rounded-sm border px-2 text-[11.5px]"
+                  className="h-7 rounded-sm border px-2 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
                 <input
@@ -340,7 +340,7 @@ export const RecodeDialog: React.FC = () => {
                   value={oldHigh}
                   onChange={(e) => setOldHigh(e.target.value)}
                   placeholder="High"
-                  className="h-7 rounded-sm border px-2 text-[11.5px]"
+                  className="h-7 rounded-sm border px-2 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
               </div>
@@ -351,7 +351,7 @@ export const RecodeDialog: React.FC = () => {
                 value={oldHigh}
                 onChange={(e) => setOldHigh(e.target.value)}
                 placeholder="Batas atas (LO THRU ...)"
-                className="h-7 w-full rounded-sm border px-2 text-[11.5px]"
+                className="h-7 w-full rounded-sm border px-2 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             )}
@@ -361,18 +361,18 @@ export const RecodeDialog: React.FC = () => {
                 value={oldLow}
                 onChange={(e) => setOldLow(e.target.value)}
                 placeholder="Batas bawah (... THRU HI)"
-                className="h-7 w-full rounded-sm border px-2 text-[11.5px]"
+                className="h-7 w-full rounded-sm border px-2 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             )}
           </div>
 
           <div className="col-span-3 space-y-1.5">
-            <div className="text-[11px] font-semibold">New Value</div>
+            <div className="text-[12.5px] font-semibold">New Value</div>
             <select
               value={newKind}
               onChange={(e) => setNewKind(e.target.value as NewKind)}
-              className="h-7 w-full rounded-sm border px-1.5 text-[11.5px]"
+              className="h-7 w-full rounded-sm border px-1.5 text-[13px]"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             >
               <option value="value">Value</option>
@@ -385,14 +385,14 @@ export const RecodeDialog: React.FC = () => {
                 value={newVal}
                 onChange={(e) => setNewVal(e.target.value)}
                 placeholder="Nilai baru..."
-                className="h-7 w-full rounded-sm border px-2 text-[11.5px]"
+                className="h-7 w-full rounded-sm border px-2 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             )}
             <button
               type="button"
               onClick={addRule}
-              className="flex w-full items-center justify-center gap-1 rounded-sm border py-1 text-[11.5px] font-medium hover:bg-[var(--snv-chrome-hover)]"
+              className="flex w-full items-center justify-center gap-1 rounded-sm border py-1 text-[13px] font-medium hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <Plus className="h-3.5 w-3.5" /> Add Rule
@@ -400,7 +400,7 @@ export const RecodeDialog: React.FC = () => {
           </div>
 
           <div className="col-span-4 flex flex-col gap-1">
-            <div className="text-[11px] font-semibold">Old --&gt; New ({rules.length}):</div>
+            <div className="text-[12.5px] font-semibold">Old --&gt; New ({rules.length}):</div>
             <div
               className="h-28 overflow-y-auto rounded-sm border p-1"
               style={{ backgroundColor: "var(--snv-surface-muted)", borderColor: "var(--snv-border)" }}
@@ -408,13 +408,13 @@ export const RecodeDialog: React.FC = () => {
               {rules.map((r, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between rounded-sm px-1.5 py-0.5 font-mono-code text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                  className="flex items-center justify-between rounded-sm px-1.5 py-0.5 font-mono-code text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 >
                   <span className="truncate">{formatRule(r)}</span>
                   <button
                     type="button"
                     onClick={() => setRules((prev) => prev.filter((_, i) => i !== idx))}
-                    className="ml-1 text-red-600"
+                    className="ml-1 text-red-600 dark:text-red-400"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -425,7 +425,7 @@ export const RecodeDialog: React.FC = () => {
         </div>
 
         <label className="flex items-center gap-2">
-          <span className="shrink-0 text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="shrink-0 text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
             Optional If condition:
           </span>
           <input
@@ -433,7 +433,7 @@ export const RecodeDialog: React.FC = () => {
             value={ifCondition}
             onChange={(e) => setIfCondition(e.target.value)}
             placeholder="mis. usia >= 18"
-            className="h-6 flex-1 rounded-sm border px-2 font-mono-code text-[11.5px]"
+            className="h-6 flex-1 rounded-sm border px-2 font-mono-code text-[13px]"
             style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
           />
         </label>

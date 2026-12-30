@@ -213,7 +213,7 @@ export const GeospatialDialog: React.FC = () => {
             value={geojson}
             onChange={(e) => setGeojson(e.target.value)}
             placeholder='{"type":"FeatureCollection","features":[...]}'
-            className="font-mono text-[11px] border rounded p-1.5 bg-white dark:bg-slate-800"
+            className="font-mono text-[12.5px] border rounded p-1.5 bg-white dark:bg-slate-800"
           />
         </label>
 

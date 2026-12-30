@@ -97,7 +97,7 @@ export const AutoDataPrepDialog: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-2.5 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Exclude if Missing &gt; (%):
             </span>
             <input
@@ -111,7 +111,7 @@ export const AutoDataPrepDialog: React.FC = () => {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Outlier |Z| Cutoff & Action:
             </span>
             <div className="flex gap-1">
@@ -136,7 +136,7 @@ export const AutoDataPrepDialog: React.FC = () => {
             </div>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Numeric Imputation:
             </span>
             <select
@@ -152,7 +152,7 @@ export const AutoDataPrepDialog: React.FC = () => {
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Rescale Continuous Fields:
             </span>
             <select
@@ -167,7 +167,7 @@ export const AutoDataPrepDialog: React.FC = () => {
             </select>
           </label>
 
-          <div className="col-span-2 flex flex-wrap items-end gap-4 pb-1 text-[11.5px]">
+          <div className="col-span-2 flex flex-wrap items-end gap-4 pb-1 text-[13px]">
             <label className="flex items-center gap-1.5">
               <input type="checkbox" checked={dropConst} onChange={(e) => setDropConst(e.target.checked)} />
               <span>Exclude constant fields</span>
@@ -186,9 +186,9 @@ export const AutoDataPrepDialog: React.FC = () => {
         {/* Inline ADP Action Report Table */}
         {report && (
           <div className="rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface-muted)" }}>
-            <div className="mb-1.5 text-[11.5px] font-semibold">{report.summary}</div>
+            <div className="mb-1.5 text-[13px] font-semibold">{report.summary}</div>
             <div className="max-h-40 overflow-y-auto rounded-sm border" style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}>
-              <table className="w-full border-collapse text-[11px]">
+              <table className="w-full border-collapse text-[12.5px]">
                 <thead style={{ backgroundColor: "var(--snv-header-bg)" }}>
                   <tr>
                     <th className="border-b px-2 py-1 text-left">Variable</th>

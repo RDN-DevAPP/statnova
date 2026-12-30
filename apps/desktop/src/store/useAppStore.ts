@@ -397,7 +397,10 @@ let scrollSeq = 1;
 
 function syncDocumentTheme(theme: UiPreferences["theme"]) {
   if (typeof document !== "undefined") {
+    const isDark = theme === "modern_dark";
     document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   }
 }
 

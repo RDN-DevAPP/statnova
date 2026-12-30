@@ -55,7 +55,7 @@ export const SortVariablesDialog: React.FC = () => {
     >
       <div className="space-y-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             Variable View Column:
           </span>
           <select

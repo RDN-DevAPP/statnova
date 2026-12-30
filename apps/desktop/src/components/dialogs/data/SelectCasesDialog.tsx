@@ -148,7 +148,7 @@ export const SelectCasesDialog: React.FC = () => {
     >
       <div className="space-y-3">
         <div className="space-y-2 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
-          <div className="text-[11px] font-semibold">Select</div>
+          <div className="text-[12.5px] font-semibold">Select</div>
 
           <label className="flex cursor-pointer items-center gap-2">
             <input type="radio" checked={methodKind === "all"} onChange={() => setMethodKind("all")} />
@@ -166,7 +166,7 @@ export const SelectCasesDialog: React.FC = () => {
               value={ifExpr}
               onChange={(e) => setIfExpr(e.target.value)}
               placeholder="mis. gender = 1 AND usia >= 20"
-              className="ml-5 h-7 w-[calc(100%-1.25rem)] rounded-sm border px-2 font-mono-code text-[11.5px] disabled:opacity-45"
+              className="ml-5 h-7 w-[calc(100%-1.25rem)] rounded-sm border px-2 font-mono-code text-[13px] disabled:opacity-45"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
           </div>
@@ -220,7 +220,7 @@ export const SelectCasesDialog: React.FC = () => {
               className="h-6 w-16 rounded-sm border px-1.5 disabled:opacity-45"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
-            <span className="text-[11px]" style={{ color: "var(--snv-text-subtle)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-subtle)" }}>
               (Total: {activeDataset?.row_count ?? 0})
             </span>
           </div>
@@ -284,7 +284,7 @@ export const SelectCasesDialog: React.FC = () => {
           className={`space-y-1.5 rounded-sm border p-2.5 ${methodKind === "all" ? "pointer-events-none opacity-45" : ""}`}
           style={{ borderColor: "var(--snv-border)" }}
         >
-          <div className="text-[11px] font-semibold">Output</div>
+          <div className="text-[12.5px] font-semibold">Output</div>
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="radio"
@@ -311,7 +311,7 @@ export const SelectCasesDialog: React.FC = () => {
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-red-600">
+          <label className="flex cursor-pointer items-center gap-2 text-red-600 dark:text-red-400">
             <input
               type="radio"
               checked={outputMode === "delete_unselected"}

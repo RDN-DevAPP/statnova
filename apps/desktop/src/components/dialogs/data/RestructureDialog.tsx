@@ -162,7 +162,7 @@ export const RestructureDialog: React.FC = () => {
             />
             <div className="grid grid-cols-3 gap-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Target Variable Name:
                 </span>
                 <input
@@ -174,7 +174,7 @@ export const RestructureDialog: React.FC = () => {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Index Variable Name:
                 </span>
                 <input
@@ -186,7 +186,7 @@ export const RestructureDialog: React.FC = () => {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Auto Case ID (if no fixed):
                 </span>
                 <input

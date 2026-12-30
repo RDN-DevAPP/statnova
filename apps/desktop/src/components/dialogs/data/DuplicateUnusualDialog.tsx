@@ -115,7 +115,7 @@ export const DuplicateUnusualDialog: React.FC = () => {
             />
             <div className="grid grid-cols-3 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Max Peer Groups:
                 </span>
                 <input
@@ -129,7 +129,7 @@ export const DuplicateUnusualDialog: React.FC = () => {
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Anomaly Index Cutoff:
                 </span>
                 <input
@@ -143,7 +143,7 @@ export const DuplicateUnusualDialog: React.FC = () => {
                 />
               </label>
               <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1.5 text-[11px]">
+                <label className="flex items-center gap-1.5 text-[12.5px]">
                   <input
                     type="checkbox"
                     checked={useTopPct}
@@ -182,7 +182,7 @@ export const DuplicateUnusualDialog: React.FC = () => {
             />
             <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Indicator of primary cases:
                 </span>
                 <input
@@ -194,7 +194,7 @@ export const DuplicateUnusualDialog: React.FC = () => {
                 />
               </label>
               <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-1.5 text-[11px]">
+                <label className="flex items-center gap-1.5 text-[12.5px]">
                   <input
                     type="checkbox"
                     checked={includeSeq}

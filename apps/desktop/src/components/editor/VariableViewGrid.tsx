@@ -124,10 +124,10 @@ export const VariableViewGrid: React.FC = () => {
   const gridTheme = useMemo(() => {
     const scheme = uiPrefs.theme === "modern_dark" ? colorSchemeDark : colorSchemeLight;
     return themeQuartz.withPart(scheme).withParams({
-      headerHeight: 28,
-      rowHeight: 25,
-      cellHorizontalPadding: 6,
-      fontSize: 12,
+      headerHeight: 34,
+      rowHeight: 32,
+      cellHorizontalPadding: 8,
+      fontSize: 13.5,
       borderRadius: 0,
       wrapperBorderRadius: 0,
       columnBorder: uiPrefs.show_gridlines,
@@ -162,7 +162,7 @@ export const VariableViewGrid: React.FC = () => {
             e.stopPropagation();
             onOpen();
           }}
-          className="shrink-0 rounded border px-1.5 text-[10px] font-bold leading-4 hover:bg-[var(--snv-chrome-hover)]"
+          className="shrink-0 rounded border px-1.5 text-xs font-bold leading-4 hover:bg-[var(--snv-chrome-hover)]"
           style={{
             borderColor: "var(--snv-border)",
             backgroundColor: "var(--snv-chrome-bg)",
@@ -542,7 +542,7 @@ export const VariableViewGrid: React.FC = () => {
                   setCtxMenu(null);
                   void deleteVariable(name);
                 }}
-                className="flex w-full px-3 py-1.5 text-left text-red-600 hover:bg-[var(--snv-chrome-hover)]"
+                className="flex w-full px-3 py-1.5 text-left text-red-600 dark:text-red-400 hover:bg-[var(--snv-chrome-hover)]"
               >
                 Clear / Delete Variable '{ctxMenu.varName}'
               </button>

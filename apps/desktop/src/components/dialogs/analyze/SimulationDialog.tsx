@@ -85,7 +85,7 @@ export const SimulationDialog: React.FC = () => {
             rows={5}
             value={inputsJson}
             onChange={(e) => setInputsJson(e.target.value)}
-            className="font-mono text-[11px] border rounded p-2 bg-white dark:bg-slate-800"
+            className="font-mono text-[12.5px] border rounded p-2 bg-white dark:bg-slate-800"
           />
         </label>
 

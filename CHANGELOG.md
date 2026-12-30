@@ -2,6 +2,12 @@
 
 Semua perubahan penting pada **StatNova** dicatat dalam dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-30
+
+### Fixed
+- **Perbaikan Kontras Teks Menyatu dengan Latar Belakang (Tailwind v4 Dark Mode Clash):** Menambahkan `@custom-variant dark (&:where([data-theme="modern_dark"], [data-theme="modern_dark"] *, .dark, .dark *));` di `index.css`, menyinkronkan `data-theme`, kelas `.dark`, dan `color-scheme` di `syncDocumentTheme` serta `index.html`, dan menetapkan gaya dasar kontras tinggi pada `input`, `select`, `option`, dan `textarea` agar teks tidak pernah berubah putih-di-atas-putih atau gelap-di-atas-gelap saat mode gelap Windows aktif. Memperbaiki pula seluruh badge/error/warning/teks muted & ikon aksen (`--snv-accent-text`) di 69 komponen UI agar kontras di **Classic Light** maupun **Modern Dark**.
+- **Perbaikan Ukuran Teks & Tampilan Terlalu Kecil:** Mengembalikan ukuran root `html` ke standar `16px` (`1rem = 16px`, sebelumnya `12px` yang mengecilkan seluruh UI Tailwind hingga 25%) dengan teks dasar `13.5px`, meningkatkan seluruh teks sub-12px (`text-[9.5px]`–`text-[11.5px]`) di 69 komponen ke `12px`–`13px`, memperbesar AG Grid (`fontSize: 13.5`, `headerHeight: 34`, `rowHeight: 30/32`), CodeMirror Syntax & Workbook (`14px`, `line-height: 1.55`), serta mempernyaman tinggi & padding MenuBar, Toolbar, Dialog (`SpssDialogShell`), tab bawah, dan StatusBar.
+
 ## [1.0.3] - 2026-12-30
 
 ### Fixed

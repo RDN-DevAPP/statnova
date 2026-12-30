@@ -154,7 +154,7 @@ export const ProductionFacilityModal: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <div className="flex flex-1 gap-2">
               <label className="flex-1">
-                <span className="mb-0.5 block text-[11px] font-medium">Job Name</span>
+                <span className="mb-0.5 block text-[12.5px] font-medium">Job Name</span>
                 <input
                   type="text"
                   value={jobName}
@@ -164,7 +164,7 @@ export const ProductionFacilityModal: React.FC = () => {
                 />
               </label>
               <label className="flex-1">
-                <span className="mb-0.5 block text-[11px] font-medium">Description</span>
+                <span className="mb-0.5 block text-[12.5px] font-medium">Description</span>
                 <input
                   type="text"
                   value={description}
@@ -179,7 +179,7 @@ export const ProductionFacilityModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleLoadSpj()}
-                className="flex items-center gap-1 rounded-sm border px-2 py-1 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-1 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <FolderOpen className="h-3.5 w-3.5" />
@@ -188,7 +188,7 @@ export const ProductionFacilityModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleSaveSpj()}
-                className="flex items-center gap-1 rounded-sm border px-2 py-1 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-1 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Save className="h-3.5 w-3.5" />
@@ -200,11 +200,11 @@ export const ProductionFacilityModal: React.FC = () => {
           {/* Script Paths */}
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-[11px] font-semibold">Syntax Files (.sps) to Execute</span>
+              <span className="text-[12.5px] font-semibold">Syntax Files (.sps) to Execute</span>
               <button
                 type="button"
                 onClick={() => void handleAddScript()}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Plus className="h-3 w-3" />
@@ -216,19 +216,19 @@ export const ProductionFacilityModal: React.FC = () => {
               style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface-muted)" }}
             >
               {scriptPaths.length === 0 ? (
-                <div className="text-[11px] text-[var(--snv-text-subtle)]">
+                <div className="text-[12.5px] text-[var(--snv-text-subtle)]">
                   Belum ada file .sps dipilih (Anda juga bisa menjalankan Inline Script di bawah).
                 </div>
               ) : (
                 scriptPaths.map((p, idx) => (
-                  <div key={p} className="flex items-center justify-between gap-2 py-0.5 text-[11px]">
+                  <div key={p} className="flex items-center justify-between gap-2 py-0.5 text-[12.5px]">
                     <span className="truncate font-mono">
                       {idx + 1}. {p}
                     </span>
                     <button
                       type="button"
                       onClick={() => setScriptPaths((prev) => prev.filter((x) => x !== p))}
-                      className="text-red-600 hover:underline"
+                      className="text-red-600 dark:text-red-400 hover:underline"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -240,7 +240,7 @@ export const ProductionFacilityModal: React.FC = () => {
 
           {/* Inline Script */}
           <div>
-            <label className="mb-0.5 block text-[11px] font-semibold">
+            <label className="mb-0.5 block text-[12.5px] font-semibold">
               Optional Inline Script (mendukung macro @param)
             </label>
             <textarea
@@ -248,7 +248,7 @@ export const ProductionFacilityModal: React.FC = () => {
               value={inlineScript}
               onChange={(e) => setInlineScript(e.target.value)}
               placeholder="Contoh: TITLE 'Batch @cohort'."
-              className="w-full rounded-sm border p-1.5 font-mono text-[11.5px]"
+              className="w-full rounded-sm border p-1.5 font-mono text-[13px]"
               style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
             />
           </div>
@@ -256,13 +256,13 @@ export const ProductionFacilityModal: React.FC = () => {
           {/* Runtime Parameters (@symbol) */}
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-[11px] font-semibold">
+              <span className="text-[12.5px] font-semibold">
                 Runtime Parameters (@key substitution)
               </span>
               <button
                 type="button"
                 onClick={() => setParams((prev) => [...prev, { key: "", value: "" }])}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Plus className="h-3 w-3" />
@@ -281,7 +281,7 @@ export const ProductionFacilityModal: React.FC = () => {
                         prev.map((r, i) => (i === idx ? { ...r, key: e.target.value } : r)),
                       )
                     }
-                    className="w-40 rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                    className="w-40 rounded-sm border px-2 py-1 font-mono text-[13px]"
                     style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
                   />
                   <span>=</span>
@@ -294,13 +294,13 @@ export const ProductionFacilityModal: React.FC = () => {
                         prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r)),
                       )
                     }
-                    className="flex-1 rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                    className="flex-1 rounded-sm border px-2 py-1 font-mono text-[13px]"
                     style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
                   />
                   <button
                     type="button"
                     onClick={() => setParams((prev) => prev.filter((_, i) => i !== idx))}
-                    className="p-1 text-red-600"
+                    className="p-1 text-red-600 dark:text-red-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -312,20 +312,20 @@ export const ProductionFacilityModal: React.FC = () => {
           {/* Report Output Options */}
           <div className="grid grid-cols-3 gap-2">
             <label className="col-span-2">
-              <span className="mb-0.5 block text-[11px] font-medium">Output Report File</span>
+              <span className="mb-0.5 block text-[12.5px] font-medium">Output Report File</span>
               <div className="flex gap-1">
                 <input
                   type="text"
                   value={outputPath}
                   onChange={(e) => setOutputPath(e.target.value)}
                   placeholder="Optional report path (.html / .json / .txt)"
-                  className="flex-1 rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                  className="flex-1 rounded-sm border px-2 py-1 font-mono text-[13px]"
                   style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
                 />
                 <button
                   type="button"
                   onClick={() => void handlePickOutput()}
-                  className="rounded-sm border px-2 py-1 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                  className="rounded-sm border px-2 py-1 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                   style={{ borderColor: "var(--snv-border)" }}
                 >
                   Browse...
@@ -333,7 +333,7 @@ export const ProductionFacilityModal: React.FC = () => {
               </div>
             </label>
             <label>
-              <span className="mb-0.5 block text-[11px] font-medium">Format</span>
+              <span className="mb-0.5 block text-[12.5px] font-medium">Format</span>
               <select
                 value={outputFormat}
                 onChange={(e) => setOutputFormat(e.target.value as BatchOutputFormat)}
@@ -347,7 +347,7 @@ export const ProductionFacilityModal: React.FC = () => {
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-[11.5px]">
+          <label className="flex items-center gap-2 text-[13px]">
             <input
               type="checkbox"
               checked={stopOnError}
@@ -357,20 +357,20 @@ export const ProductionFacilityModal: React.FC = () => {
           </label>
 
           {error && (
-            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[13px] text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
               {error}
             </div>
           )}
 
           {report && (
             <div
-              className="rounded-sm border p-2.5 text-[11.5px]"
+              className="rounded-sm border p-2.5 text-[13px]"
               style={{
                 borderColor: "var(--snv-border)",
                 backgroundColor: "var(--snv-surface-muted)",
               }}
             >
-              <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <div className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
                   Job '{report.job_name}' selesai: {report.succeeded} sukses, {report.failed} gagal
@@ -378,7 +378,7 @@ export const ProductionFacilityModal: React.FC = () => {
                 </span>
               </div>
               {report.output_file_written && (
-                <div className="mt-1 font-mono text-[11px]">
+                <div className="mt-1 font-mono text-[12.5px]">
                   Report disimpan: {report.output_file_written}
                 </div>
               )}

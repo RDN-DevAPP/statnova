@@ -113,7 +113,7 @@ export const DataValidationDialog: React.FC = () => {
         {/* Basic Checks */}
         <div className="grid grid-cols-12 gap-2.5 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
           <label className="col-span-4 flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Case ID Variable (cek unik/kosong):
             </span>
             <select
@@ -131,7 +131,7 @@ export const DataValidationDialog: React.FC = () => {
             </select>
           </label>
           <label className="col-span-3 flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Max % Missing / Case:
             </span>
             <input
@@ -145,7 +145,7 @@ export const DataValidationDialog: React.FC = () => {
             />
           </label>
           <label className="col-span-3 flex flex-col gap-1">
-            <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
               Save Violation Count Var:
             </span>
             <input
@@ -156,7 +156,7 @@ export const DataValidationDialog: React.FC = () => {
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
           </label>
-          <label className="col-span-2 flex items-end gap-1.5 pb-1 text-[11px]">
+          <label className="col-span-2 flex items-end gap-1.5 pb-1 text-[12.5px]">
             <input
               type="checkbox"
               checked={checkConst}
@@ -169,7 +169,7 @@ export const DataValidationDialog: React.FC = () => {
         {/* Single & Cross-Variable Rules */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
-            <div className="text-[11px] font-semibold">Single-Variable Rules</div>
+            <div className="text-[12.5px] font-semibold">Single-Variable Rules</div>
             <div className="grid grid-cols-12 gap-1.5">
               <select
                 value={srVar || variableList[0]?.name || ""}
@@ -203,7 +203,7 @@ export const DataValidationDialog: React.FC = () => {
               />
             </div>
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-1.5 text-[11px]">
+              <label className="flex items-center gap-1.5 text-[12.5px]">
                 <input
                   type="checkbox"
                   checked={srDisallowMiss}
@@ -214,17 +214,17 @@ export const DataValidationDialog: React.FC = () => {
               <button
                 type="button"
                 onClick={addSingleRule}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Plus className="h-3 w-3" /> Add Rule
               </button>
             </div>
-            <div className="max-h-20 overflow-y-auto space-y-0.5 text-[11px]">
+            <div className="max-h-20 overflow-y-auto space-y-0.5 text-[12.5px]">
               {singleRules.map((r, idx) => (
                 <div key={idx} className="flex items-center justify-between rounded-sm px-1.5 py-0.5 bg-[var(--snv-surface-muted)]">
                   <span className="truncate">{r.name}</span>
-                  <button type="button" onClick={() => setSingleRules((p) => p.filter((_, i) => i !== idx))} className="text-red-600">
+                  <button type="button" onClick={() => setSingleRules((p) => p.filter((_, i) => i !== idx))} className="text-red-600 dark:text-red-400">
                     <Trash2 className="h-3 w-3" />
                   </button>
                 </div>
@@ -233,13 +233,13 @@ export const DataValidationDialog: React.FC = () => {
           </div>
 
           <div className="space-y-2 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
-            <div className="text-[11px] font-semibold">Cross-Variable Expression Rules (TRUE = Violation)</div>
+            <div className="text-[12.5px] font-semibold">Cross-Variable Expression Rules (TRUE = Violation)</div>
             <input
               type="text"
               value={crName}
               onChange={(e) => setCrName(e.target.value)}
               placeholder="Nama aturan (mis. Usia < 17 & Menikah)"
-              className="h-6 w-full rounded-sm border px-2 text-[11.5px]"
+              className="h-6 w-full rounded-sm border px-2 text-[13px]"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
             <div className="flex gap-1.5">
@@ -248,23 +248,23 @@ export const DataValidationDialog: React.FC = () => {
                 value={crExpr}
                 onChange={(e) => setCrExpr(e.target.value)}
                 placeholder="Ekspresi: usia < 17 AND gender = 1"
-                className="h-6 flex-1 rounded-sm border px-2 font-mono-code text-[11px]"
+                className="h-6 flex-1 rounded-sm border px-2 font-mono-code text-[12.5px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
               <button
                 type="button"
                 onClick={addCrossRule}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Plus className="h-3 w-3" /> Add
               </button>
             </div>
-            <div className="max-h-20 overflow-y-auto space-y-0.5 text-[11px]">
+            <div className="max-h-20 overflow-y-auto space-y-0.5 text-[12.5px]">
               {crossRules.map((r, idx) => (
                 <div key={idx} className="flex items-center justify-between rounded-sm px-1.5 py-0.5 bg-[var(--snv-surface-muted)]">
                   <span className="truncate font-mono-code">{r.name}: {r.expression}</span>
-                  <button type="button" onClick={() => setCrossRules((p) => p.filter((_, i) => i !== idx))} className="text-red-600">
+                  <button type="button" onClick={() => setCrossRules((p) => p.filter((_, i) => i !== idx))} className="text-red-600 dark:text-red-400">
                     <Trash2 className="h-3 w-3" />
                   </button>
                 </div>
@@ -276,23 +276,23 @@ export const DataValidationDialog: React.FC = () => {
         {/* Inline Validation Report Table */}
         {report && (
           <div className="rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface-muted)" }}>
-            <div className="mb-1.5 flex items-center justify-between text-[11.5px] font-semibold">
+            <div className="mb-1.5 flex items-center justify-between text-[13px] font-semibold">
               <span>
                 Validation Summary: {report.total_violations} violation(s) in {report.cases_with_violations} of {report.total_cases} cases
               </span>
               {report.added_indicator_variable && (
-                <span className="text-[11px] text-emerald-700">
+                <span className="text-[12.5px] text-emerald-700 dark:text-emerald-400">
                   Saved to '{report.added_indicator_variable}'
                 </span>
               )}
             </div>
             {report.violations.length === 0 ? (
-              <div className="text-[11.5px] text-emerald-700">
+              <div className="text-[13px] text-emerald-700 dark:text-emerald-400">
                 Tidak ditemukan pelanggaran aturan validasi.
               </div>
             ) : (
               <div className="max-h-40 overflow-y-auto rounded-sm border" style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}>
-                <table className="w-full border-collapse text-[11px]">
+                <table className="w-full border-collapse text-[12.5px]">
                   <thead style={{ backgroundColor: "var(--snv-header-bg)" }}>
                     <tr>
                       <th className="border-b px-2 py-1 text-left">Case</th>

@@ -142,7 +142,7 @@ export const MergeFilesDialog: React.FC = () => {
 
         {/* Secondary dataset source */}
         <div className="space-y-2 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
-          <div className="text-[11px] font-semibold">Secondary Dataset Source</div>
+          <div className="text-[12.5px] font-semibold">Secondary Dataset Source</div>
           <div className="flex items-center gap-2">
             <label className="flex shrink-0 items-center gap-1.5">
               <input
@@ -191,7 +191,7 @@ export const MergeFilesDialog: React.FC = () => {
             <button
               type="button"
               onClick={() => void browseFile()}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <FolderOpen className="h-3.5 w-3.5" /> Browse...
@@ -202,7 +202,7 @@ export const MergeFilesDialog: React.FC = () => {
         {isAddVars ? (
           <div className="space-y-2.5">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold">Join Method (Match cases on key variables):</span>
+              <span className="text-[12.5px] font-semibold">Join Method (Match cases on key variables):</span>
               <select
                 value={joinMode}
                 onChange={(e) => setJoinMode(e.target.value as MergeJoinMode)}
@@ -269,7 +269,7 @@ export const MergeFilesDialog: React.FC = () => {
               <span>Include unpaired variables (isi System-Missing pada dataset yang tidak memilikinya)</span>
             </label>
             <label className="flex items-center gap-2">
-              <span className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
                 Indicate case source as variable (opsional):
               </span>
               <input

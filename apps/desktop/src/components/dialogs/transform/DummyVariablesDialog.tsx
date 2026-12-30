@@ -68,7 +68,7 @@ export const DummyVariablesDialog: React.FC = () => {
           ]}
         />
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             Root Names (pisahkan dengan koma; kosong = nama variabel asal):
           </span>
           <input

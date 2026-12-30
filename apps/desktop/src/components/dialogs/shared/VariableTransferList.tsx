@@ -88,12 +88,12 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
     <div className="grid grid-cols-12 gap-2.5">
       {/* Left: Available Source Variables */}
       <div className="col-span-5 flex flex-col gap-1">
-        <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+        <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
           {sourceLabel}
         </span>
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-1.5 top-1.5 h-3.5 w-3.5"
+            className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5"
             style={{ color: "var(--snv-text-subtle)" }}
           />
           <input
@@ -101,10 +101,11 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter variabel..."
-            className="h-6 w-full rounded-sm border pl-6 pr-2 text-[11.5px] outline-none"
+            className="h-7 w-full rounded-sm border pl-7 pr-2 text-[13px] outline-none"
             style={{
               backgroundColor: "var(--snv-surface)",
               borderColor: "var(--snv-border)",
+              color: "var(--snv-text)",
             }}
           />
         </div>
@@ -117,7 +118,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
         >
           {available.length === 0 ? (
             <div
-              className="flex h-full items-center justify-center text-[11px]"
+              className="flex h-full items-center justify-center text-[12.5px]"
               style={{ color: "var(--snv-text-subtle)" }}
             >
               Tidak ada variabel tersisa
@@ -137,7 +138,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
                     const target = buckets.find((b) => matchesFilter(v, b.filter ?? "all"));
                     if (target) moveToBucket(target, v.name);
                   }}
-                  className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[11.5px]"
+                  className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[13px]"
                   style={{
                     backgroundColor: selected ? "var(--snv-chrome-active)" : "transparent",
                   }}
@@ -147,7 +148,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
                   <span className="truncate font-medium">{v.name}</span>
                   {v.label && (
                     <span
-                      className="ml-auto truncate text-[10.5px]"
+                      className="ml-auto truncate text-xs"
                       style={{ color: "var(--snv-text-subtle)" }}
                     >
                       {v.label}
@@ -200,7 +201,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
               </div>
 
               <div className="col-span-10 flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   {bucket.label}
                 </span>
                 <div
@@ -214,7 +215,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
                 >
                   {bucket.selected.length === 0 ? (
                     <div
-                      className="px-1.5 py-0.5 text-[11px] italic"
+                      className="px-1.5 py-0.5 text-[12.5px] italic"
                       style={{ color: "var(--snv-text-subtle)" }}
                     >
                       {bucket.mode === "single" ? "(Pilih 1 variabel)" : "(Kosong)"}
@@ -234,7 +235,7 @@ export const VariableTransferList: React.FC<VariableTransferListProps> = ({
                             setActiveSource(null);
                           }}
                           onDoubleClick={() => removeFromBucket(bucket, name)}
-                          className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[11.5px]"
+                          className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[13px]"
                           style={{
                             backgroundColor: isSel ? "var(--snv-chrome-active)" : "transparent",
                           }}

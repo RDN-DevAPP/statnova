@@ -120,7 +120,7 @@ export const CountValuesDialog: React.FC = () => {
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Target Variable:
             </span>
             <input
@@ -133,7 +133,7 @@ export const CountValuesDialog: React.FC = () => {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Target Label (opsional):
             </span>
             <input
@@ -238,13 +238,13 @@ export const CountValuesDialog: React.FC = () => {
             </button>
           </div>
           <div className="col-span-6">
-            <div className="mb-1 text-[11px] font-semibold">Values to Count ({criteria.length}):</div>
+            <div className="mb-1 text-[12.5px] font-semibold">Values to Count ({criteria.length}):</div>
             <div
               className="h-24 overflow-y-auto rounded-sm border p-1"
               style={{ backgroundColor: "var(--snv-surface-muted)", borderColor: "var(--snv-border)" }}
             >
               {criteria.map((c, idx) => (
-                <div key={idx} className="flex items-center justify-between px-1.5 py-0.5 font-mono-code text-[11px]">
+                <div key={idx} className="flex items-center justify-between px-1.5 py-0.5 font-mono-code text-[12.5px]">
                   <span>
                     {c.kind === "exact"
                       ? String(c.value.value)
@@ -259,7 +259,7 @@ export const CountValuesDialog: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCriteria((p) => p.filter((_, i) => i !== idx))}
-                    className="text-red-600"
+                    className="text-red-600 dark:text-red-400"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>

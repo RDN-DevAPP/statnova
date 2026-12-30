@@ -138,11 +138,11 @@ export const ReliabilityDialog: React.FC = () => {
           >
             <div className="flex flex-col gap-1.5">
               <label className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold">Model:</span>
+                <span className="text-[12.5px] font-semibold">Model:</span>
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value as typeof model)}
-                  className="h-6 flex-1 rounded-sm border px-1.5 text-[11.5px]"
+                  className="h-6 flex-1 rounded-sm border px-1.5 text-[13px]"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -190,7 +190,7 @@ export const ReliabilityDialog: React.FC = () => {
                 />
                 <span>Intraclass Correlation Coefficient (ICC)</span>
               </label>
-              <label className="flex items-center gap-2 text-[11px]">
+              <label className="flex items-center gap-2 text-[12.5px]">
                 <span>Model:</span>
                 <select
                   disabled={!icc}
@@ -207,7 +207,7 @@ export const ReliabilityDialog: React.FC = () => {
                   <option value="one_way_random">One-Way Random</option>
                 </select>
               </label>
-              <label className="flex items-center gap-2 text-[11px]">
+              <label className="flex items-center gap-2 text-[12.5px]">
                 <span>Type:</span>
                 <select
                   disabled={!icc || iccModel === "one_way_random"}
@@ -230,7 +230,7 @@ export const ReliabilityDialog: React.FC = () => {
             className="grid grid-cols-2 gap-3 rounded-sm border p-2.5"
             style={{ borderColor: "var(--snv-border)" }}
           >
-            <label className="flex items-center gap-2 text-[11.5px]">
+            <label className="flex items-center gap-2 text-[13px]">
               <span className="font-semibold">Dimensions (1–3):</span>
               <input
                 type="number"
@@ -245,7 +245,7 @@ export const ReliabilityDialog: React.FC = () => {
                 }}
               />
             </label>
-            <label className="flex items-center gap-2 text-[11.5px]">
+            <label className="flex items-center gap-2 text-[13px]">
               <span className="font-semibold">Proximity Metric:</span>
               <select
                 value={mdsMetric}

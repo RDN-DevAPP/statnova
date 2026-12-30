@@ -81,7 +81,7 @@ export const ExtensionHubModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex w-full max-w-4xl max-h-[88vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-xs">
+      <div className="flex w-full max-w-4xl max-h-[88vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden text-xs">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 bg-slate-100 dark:bg-slate-800">
           <div className="flex items-center gap-2 font-semibold text-sm">
             <Puzzle className="h-4 w-4 text-[#0F766E]" />
@@ -110,7 +110,7 @@ export const ExtensionHubModal: React.FC = () => {
         </div>
 
         <div className="p-4 overflow-y-auto flex-1 space-y-3">
-          {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-700">{error}</div>}
+          {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">{error}</div>}
 
           {runningDialog ? (
             <div className="space-y-3 rounded border border-blue-300 dark:border-blue-800 p-3 bg-blue-50/40 dark:bg-blue-950/30">
@@ -119,7 +119,7 @@ export const ExtensionHubModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRunningDialog(null)}
-                  className="text-slate-500 hover:underline"
+                  className="text-slate-600 dark:text-slate-300 hover:underline"
                 >
                   Back to Hub
                 </button>
@@ -175,7 +175,7 @@ export const ExtensionHubModal: React.FC = () => {
               </div>
             </div>
           ) : dialogs.length === 0 ? (
-            <div className="rounded border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-slate-500">
+            <div className="rounded border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-slate-600 dark:text-slate-300">
               Belum ada ekstensi atau Custom Dialog terpasang. Klik &ldquo;New Custom Dialog&rdquo; atau impor file
               <code> .sncd.json</code> secara offline.
             </div>
@@ -189,16 +189,16 @@ export const ExtensionHubModal: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2 font-semibold">
                       <span>{d.title}</span>
-                      <span className="rounded bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-mono uppercase">
+                      <span className="rounded bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 text-xs font-mono uppercase">
                         {d.execution_mode}
                       </span>
                       {!d.enabled && (
-                        <span className="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[10px]">
+                        <span className="rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 px-1.5 py-0.5 text-xs">
                           Disabled
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{d.description}</div>
+                    <div className="text-[12.5px] text-slate-600 dark:text-slate-300 mt-0.5">{d.description}</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -235,7 +235,7 @@ export const ExtensionHubModal: React.FC = () => {
                       type="button"
                       onClick={() => void tauriApi.deleteCustomDialog(d.id).then(setDialogs)}
                       title="Remove"
-                      className="rounded border p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
+                      className="rounded border p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

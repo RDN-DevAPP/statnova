@@ -308,7 +308,7 @@ export const DirectMarketingConjointDialog: React.FC = () => {
                 rows={6}
                 value={factorsJson}
                 onChange={(e) => setFactorsJson(e.target.value)}
-                className="font-mono text-[11px] border rounded p-2 bg-white dark:bg-slate-800"
+                className="font-mono text-[12.5px] border rounded p-2 bg-white dark:bg-slate-800"
               />
             </label>
             <label className="flex items-center gap-2">

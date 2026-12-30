@@ -89,7 +89,7 @@ export const UtilitiesHelpModals: React.FC = () => {
 
   const shell = (title: string, icon: React.ReactNode, body: React.ReactNode) => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-xs">
+      <div className="flex w-full max-w-2xl max-h-[85vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden text-xs">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 bg-slate-100 dark:bg-slate-800">
           <div className="flex items-center gap-2 font-semibold text-sm">
             {icon}
@@ -116,11 +116,11 @@ export const UtilitiesHelpModals: React.FC = () => {
   if (activeDialog === "utilities_variables") {
     return shell(
       "Utilities: Variable Metadata Inspector",
-      <TableProperties className="h-4 w-4 text-[#0F4C81]" />,
+      <TableProperties className="h-4 w-4 text-[var(--snv-accent-text)]" />,
       variables.length === 0 ? (
-        <div className="text-slate-500">Dataset aktif belum memiliki variabel.</div>
+        <div className="text-slate-600 dark:text-slate-300">Dataset aktif belum memiliki variabel.</div>
       ) : (
-        <table className="w-full border-collapse text-[11.5px]">
+        <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-slate-100 dark:bg-slate-800 text-left">
               <th className="border px-2 py-1">Name</th>
@@ -195,7 +195,7 @@ export const UtilitiesHelpModals: React.FC = () => {
         <div className="space-y-1">
           <div className="font-semibold">Saved Variable Sets:</div>
           {Object.entries(savedSets).length === 0 ? (
-            <div className="text-slate-500">Belum ada Variable Set tersimpan.</div>
+            <div className="text-slate-600 dark:text-slate-300">Belum ada Variable Set tersimpan.</div>
           ) : (
             Object.entries(savedSets).map(([k, vs]) => (
               <div key={k} className="flex items-center justify-between border rounded px-2 py-1">
@@ -246,7 +246,7 @@ export const UtilitiesHelpModals: React.FC = () => {
     };
     return shell(
       "Scoring Wizard (Model / Formula Evaluation)",
-      <Sparkles className="h-4 w-4 text-[#0F4C81]" />,
+      <Sparkles className="h-4 w-4 text-[var(--snv-accent-text)]" />,
       <div className="space-y-3">
         <p className="text-slate-600 dark:text-slate-400">
           Evaluasi persamaan skor/model prediksi terhadap seluruh baris dataset aktif dan simpan ke
@@ -271,7 +271,7 @@ export const UtilitiesHelpModals: React.FC = () => {
             className="border rounded p-2 font-mono bg-white dark:bg-slate-800"
           />
         </label>
-        {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-700">{error}</div>}
+        {error && <div className="rounded border border-red-300 bg-red-50 p-2 text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">{error}</div>}
         <button
           type="button"
           disabled={busy || !scoreTarget.trim() || !scoreFormula.trim()}
@@ -287,7 +287,7 @@ export const UtilitiesHelpModals: React.FC = () => {
   if (activeDialog === "help_docs") {
     return shell(
       "StatNova Offline Documentation",
-      <BookOpen className="h-4 w-4 text-[#0F4C81]" />,
+      <BookOpen className="h-4 w-4 text-[var(--snv-accent-text)]" />,
       <div className="space-y-2.5 leading-relaxed">
         <p>
           <b>StatNova</b> adalah suite analisis statistik desktop + CLI 100% offline dengan engine Pure Rust
@@ -321,16 +321,16 @@ export const UtilitiesHelpModals: React.FC = () => {
   if (activeDialog === "help_check_updates") {
     return shell(
       "Check for Updates",
-      <DownloadCloud className="h-4 w-4 text-[#0F4C81]" />,
+      <DownloadCloud className="h-4 w-4 text-[var(--snv-accent-text)]" />,
       <div className="space-y-3">
         <div className="rounded border border-slate-200 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-800/50">
           {checkingUpdate ? (
-            <div className="text-slate-500">Memeriksa pembaruan di GitHub Releases...</div>
+            <div className="text-slate-600 dark:text-slate-300">Memeriksa pembaruan di GitHub Releases...</div>
           ) : updateRes ? (
             <div className="space-y-2">
               <div className="font-semibold">{updateRes.message}</div>
               {updateRes.body && (
-                <pre className="whitespace-pre-wrap text-[11px] bg-white dark:bg-slate-900 border rounded p-2 max-h-40 overflow-y-auto">
+                <pre className="whitespace-pre-wrap text-[12.5px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border rounded p-2 max-h-40 overflow-y-auto">
                   {updateRes.body}
                 </pre>
               )}
@@ -378,7 +378,7 @@ export const UtilitiesHelpModals: React.FC = () => {
 
   if (activeDialog === "help_licenses") {
     const coreComponents = [
-      ["StatNova", "1.0.3", "MIT (© 2026 M. Riduan / RDN-devApp)"],
+      ["StatNova", "1.0.4", "MIT (© 2026 M. Riduan / RDN-devApp)"],
       ["Polars", "0.55", "MIT"],
       ["nalgebra", "0.33", "Apache-2.0"],
       ["statrs", "0.18", "MIT"],
@@ -399,7 +399,7 @@ export const UtilitiesHelpModals: React.FC = () => {
           seluruh dependensi Rust &amp; NPM tersedia pada file <code>THIRD_PARTY_NOTICES.md</code> di paket
           distribusi.
         </p>
-        <table className="w-full border-collapse text-[11.5px]">
+        <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="bg-slate-100 dark:bg-slate-800 text-left">
               <th className="border px-2 py-1">Component</th>
@@ -436,7 +436,7 @@ export const UtilitiesHelpModals: React.FC = () => {
     ];
     return shell(
       "Keyboard Shortcuts",
-      <Keyboard className="h-4 w-4 text-[#0F4C81]" />,
+      <Keyboard className="h-4 w-4 text-[var(--snv-accent-text)]" />,
       <table className="w-full border-collapse">
         <tbody>
           {rows.map(([k, desc]) => (
@@ -457,22 +457,22 @@ export const UtilitiesHelpModals: React.FC = () => {
       <div className="space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <div className="border rounded p-2">
-            <div className="text-slate-500">Engine Version</div>
+            <div className="text-slate-600 dark:text-slate-300">Engine Version</div>
             <div className="font-mono font-semibold text-sm">StatNova v{health.app_version}</div>
           </div>
           <div className="border rounded p-2">
-            <div className="text-slate-500">Total Registered Procedures</div>
+            <div className="text-slate-600 dark:text-slate-300">Total Registered Procedures</div>
             <div className="font-mono font-semibold text-sm">{health.total_procedures}</div>
           </div>
           <div className="border rounded p-2">
-            <div className="text-slate-500">Breakdown (Base / GLM / ML / Add-ons)</div>
+            <div className="text-slate-600 dark:text-slate-300">Breakdown (Base / GLM / ML / Add-ons)</div>
             <div className="font-mono font-semibold">
               {health.base_procedures} / {health.glm_procedures} / {health.ml_procedures} /{" "}
               {health.addons_procedures}
             </div>
           </div>
           <div className="border rounded p-2">
-            <div className="text-slate-500">Open Datasets</div>
+            <div className="text-slate-600 dark:text-slate-300">Open Datasets</div>
             <div className="font-mono font-semibold">{health.open_datasets}</div>
           </div>
         </div>
@@ -508,14 +508,14 @@ export const UtilitiesHelpModals: React.FC = () => {
                 <span>Open Log Folder</span>
               </button>
             </div>
-            <div className="font-mono text-[11px] break-all text-slate-600 dark:text-slate-400">
+            <div className="font-mono text-[12.5px] break-all text-slate-600 dark:text-slate-400">
               {logInfo.latest_log_file ?? logInfo.log_dir}
             </div>
           </div>
         )}
       </div>
     ) : (
-      <div className="text-slate-500">Checking engine health...</div>
+      <div className="text-slate-600 dark:text-slate-300">Checking engine health...</div>
     ),
   );
 };

@@ -2,7 +2,7 @@
 
 **Suite analisis statistik desktop & CLI lintas platform, *offline-first*, berbasis 100% Pure Rust.**
 
-[![Version](https://img.shields.io/badge/version-1.0.3-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.0.4-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-2021%20Pure%20Rust-DEA584.svg?logo=rust)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB.svg?logo=tauri)](https://v2.tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev/)
@@ -14,7 +14,7 @@
 
 ## Unduh & Pasang Sekali Klik (1-Click Install)
 
-Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (**`v1.0.3`** — *tanpa perlu compile*):
+Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (**`v1.0.4`** — *tanpa perlu compile*):
 
 <p align="left">
   <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64-Setup.exe">
@@ -37,11 +37,10 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 
 > Lihat semua versi, catatan rilis, & checksum SHA-256 di halaman [**GitHub Releases**](https://github.com/RDN-DevAPP/statnova/releases/latest).
 
-### Apa yang Baru di `v1.0.3`
-- **Perbaikan Penuh `Don't Save` & `Save` pada Dialog Tutup Aplikasi:** Tombol **Don't Save** kini langsung menyembunyikan & menghancurkan jendela, membersihkan status *unsaved* dokumen yang dibuang (`clear_unsaved_for_window`), serta menjamin proses keluar bersih dengan *watchdog failsafe* dan fallback `plugin:process|exit`. Tombol **Save** kini mem-flush ketikan terbaru CodeMirror, menambahkan ekstensi file otomatis (`.sav`/`.sps`/`.snvo`) jika kosong, dan menampilkan error langsung di modal tanpa ditelan diam-diam.
-- **Perbaikan Deadlock Windows WebView2 (Syntax Editor & Output Viewer) (`v1.0.2`):** Seluruh perintah pembuka jendela kini berjalan `async` + `spawn_blocking` di luar main UI thread sehingga jendela **Syntax Editor** dan **Output Viewer** terbuka instan tanpa *freeze* di Windows.
-- **Tombol Close (`X`) Anti-Macet & Stabilitas Frontend (`v1.0.2`):** Emit event jendela bertarget (`app.emit_to`), *second-click failsafe*, `WindowErrorBoundary`, favicon lokal, `user-select: text` CodeMirror, serta capability & CSP bebas peringatan konsol.
-- **Termasuk seluruh pembaruan `v1.0.1`:** Optimasi performa (lazy-loading 55+ dialog, `manualChunks`, AG Grid formatter JS murni), Find & Replace / Go to Line / Multi-line Comment di Syntax Editor, Database Import Wizard (SQLite), `Edit > Options...`, `Random Number Generators`, `Print`, dan *Recall Recently Used Dialogs*.
+### Apa yang Baru di `v1.0.4`
+- **Perbaikan Total Kontras Warna (Anti Teks Menyatu dengan Background):** Mengikat varian `dark:` Tailwind CSS v4 langsung ke tema aplikasi `[data-theme="modern_dark"]` (tidak lagi tertimpa mode gelap OS Windows), menyinkronkan `color-scheme` untuk dropdown/input native, menambahkan token kontras tinggi `--snv-accent-text`, serta memperbaiki kontras teks & alert di seluruh 69 komponen pada tema **Classic Light** maupun **Modern Dark**.
+- **Ukuran Teks & Tampilan Lebih Jelas dan Proporsional:** Mengembalikan root `html` ke `16px` (`1rem = 16px`) dengan teks dasar `13.5px`, menaikkan seluruh teks kecil (`9.5px`–`11.5px`) menjadi `12px`–`13px`, memperbesar sel AG Grid (`13.5px`, tinggi baris `30`–`32px`), CodeMirror Syntax & Workbook (`14px`), serta mempernyaman MenuBar, Toolbar, Dialog, dan StatusBar.
+- **Termasuk seluruh perbaikan `v1.0.1` – `v1.0.3`:** Perbaikan tombol **Don't Save** & **Save** saat menutup aplikasi (`v1.0.3`), penghapusan deadlock Windows WebView2 pada Syntax Editor / Output Viewer & tombol `X` anti-macet (`v1.0.2`), serta optimasi performa, Find & Replace, SQLite Import, `Options`, `RNG`, dan `Print` (`v1.0.1`).
 
 ---
 
@@ -231,7 +230,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Panduan instalasi Windows/macOS/Linux, PATH CLI, alur 3 jendela, dan lokasi log.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur sistem, pemetaan crate, dan lokasi log/ekstensi lintas OS.
 - [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) — Daftar periksa signing, Secrets CI, dan publikasi rilis multi-OS.
-- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis (`v1.0.0` – `v1.0.3`).
+- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis (`v1.0.0` – `v1.0.4`).
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Atribusi lisensi seluruh dependensi Rust & NPM.
 - [.github/workflows/release.yml](.github/workflows/release.yml) — Konfigurasi CI/CD rilis otomatis multi-OS (Desktop & CLI).
 

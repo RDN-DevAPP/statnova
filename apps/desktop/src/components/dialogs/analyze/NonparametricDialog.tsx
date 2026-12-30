@@ -152,7 +152,7 @@ export const NonparametricDialog: React.FC = () => {
               className="grid grid-cols-2 gap-3 rounded-sm border p-2.5"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <label className="flex flex-col gap-1 text-[11px]">
+              <label className="flex flex-col gap-1 text-[12.5px]">
                 <span className="font-semibold">Test Type:</span>
                 <select
                   value={oneTest}
@@ -170,7 +170,7 @@ export const NonparametricDialog: React.FC = () => {
                 </select>
               </label>
               {oneTest === "binomial" && (
-                <label className="flex flex-col gap-1 text-[11px]">
+                <label className="flex flex-col gap-1 text-[12.5px]">
                   <span className="font-semibold">Test Proportion (0–1):</span>
                   <input
                     type="number"
@@ -188,7 +188,7 @@ export const NonparametricDialog: React.FC = () => {
                 </label>
               )}
               {oneTest === "ks" && (
-                <label className="flex flex-col gap-1 text-[11px]">
+                <label className="flex flex-col gap-1 text-[12.5px]">
                   <span className="font-semibold">Test Distribution:</span>
                   <select
                     value={ksDist}

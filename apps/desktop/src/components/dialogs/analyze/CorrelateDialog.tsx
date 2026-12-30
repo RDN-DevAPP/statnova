@@ -180,7 +180,7 @@ export const CorrelateDialog: React.FC = () => {
             style={{ borderColor: "var(--snv-border)" }}
           >
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold">Correlation Coefficients</span>
+              <span className="text-[12.5px] font-semibold">Correlation Coefficients</span>
               <label className="flex items-center gap-1.5">
                 <input
                   type="checkbox"
@@ -207,7 +207,7 @@ export const CorrelateDialog: React.FC = () => {
               </label>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold">Test of Significance & Missing</span>
+              <span className="text-[12.5px] font-semibold">Test of Significance & Missing</span>
               <div className="flex items-center gap-3">
                 <label className="flex items-center gap-1">
                   <input
@@ -234,7 +234,7 @@ export const CorrelateDialog: React.FC = () => {
                 />
                 <span>Flag significant correlations (* / **)</span>
               </label>
-              <div className="flex items-center gap-3 text-[11px]">
+              <div className="flex items-center gap-3 text-[12.5px]">
                 <label className="flex items-center gap-1">
                   <input
                     type="radio"
@@ -285,7 +285,7 @@ export const CorrelateDialog: React.FC = () => {
             className="grid grid-cols-3 gap-2.5 rounded-sm border p-2.5"
             style={{ borderColor: "var(--snv-border)" }}
           >
-            <label className="flex flex-col gap-0.5 text-[11px]">
+            <label className="flex flex-col gap-0.5 text-[12.5px]">
               <span className="font-semibold">Measure:</span>
               <select
                 value={metric}
@@ -305,7 +305,7 @@ export const CorrelateDialog: React.FC = () => {
                 <option value="pearson">Pearson correlation</option>
               </select>
             </label>
-            <label className="flex flex-col gap-0.5 text-[11px]">
+            <label className="flex flex-col gap-0.5 text-[12.5px]">
               <span className="font-semibold">Standardize:</span>
               <select
                 value={standardize}
@@ -321,7 +321,7 @@ export const CorrelateDialog: React.FC = () => {
                 <option value="range0to1">Range 0 to 1</option>
               </select>
             </label>
-            <label className="flex flex-col gap-0.5 text-[11px]">
+            <label className="flex flex-col gap-0.5 text-[12.5px]">
               <span className="font-semibold">Compute Between:</span>
               <select
                 value={between}

@@ -227,7 +227,7 @@ export const MissingValuesModal: React.FC = () => {
             <div className="space-y-2 pl-5">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-[12.5px]">
                     <span style={{ color: "var(--snv-text-muted)" }}>Low:</span>
                     <label className="flex items-center gap-1">
                       <input
@@ -252,7 +252,7 @@ export const MissingValuesModal: React.FC = () => {
                   />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-[12.5px]">
                     <span style={{ color: "var(--snv-text-muted)" }}>High:</span>
                     <label className="flex items-center gap-1">
                       <input
@@ -278,7 +278,7 @@ export const MissingValuesModal: React.FC = () => {
                 </div>
               </div>
               <label className="flex flex-col gap-1">
-                <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Discrete value (opsional):
                 </span>
                 <input

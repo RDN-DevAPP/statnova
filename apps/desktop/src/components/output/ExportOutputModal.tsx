@@ -108,7 +108,7 @@ export const ExportOutputModal: React.FC<ExportOutputModalProps> = ({ selectedId
         <div className="space-y-3 p-3.5 text-[12px]">
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1 block text-[11px] font-semibold">Export Format</span>
+              <span className="mb-1 block text-[12.5px] font-semibold">Export Format</span>
               <select
                 value={format}
                 onChange={(e) => setFormat(e.target.value as ExportFormat)}
@@ -128,7 +128,7 @@ export const ExportOutputModal: React.FC<ExportOutputModalProps> = ({ selectedId
             </label>
 
             <label className="block">
-              <span className="mb-1 block text-[11px] font-semibold">TableLook Style Override</span>
+              <span className="mb-1 block text-[12.5px] font-semibold">TableLook Style Override</span>
               <select
                 value={styleOverride}
                 onChange={(e) => setStyleOverride(e.target.value as "" | TableStylePreset)}
@@ -149,7 +149,7 @@ export const ExportOutputModal: React.FC<ExportOutputModalProps> = ({ selectedId
             className="space-y-1 rounded-sm border p-2.5"
             style={{ borderColor: "var(--snv-border)" }}
           >
-            <div className="text-[11px] font-semibold">Objects to Export</div>
+            <div className="text-[12.5px] font-semibold">Objects to Export</div>
             <label className="flex items-center gap-2">
               <input
                 type="radio"
@@ -210,20 +210,20 @@ export const ExportOutputModal: React.FC<ExportOutputModalProps> = ({ selectedId
 
           {/* Destination file path */}
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold">Destination File</span>
+            <span className="mb-1 block text-[12.5px] font-semibold">Destination File</span>
             <div className="flex gap-1.5">
               <input
                 type="text"
                 value={path}
                 onChange={(e) => setPath(e.target.value)}
                 placeholder={`Pilih lokasi file .${format}...`}
-                className="flex-1 rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                className="flex-1 rounded-sm border px-2 py-1 font-mono text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
               <button
                 type="button"
                 onClick={() => void handleBrowse()}
-                className="rounded-sm border px-2.5 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+                className="rounded-sm border px-2.5 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Browse...
@@ -232,13 +232,13 @@ export const ExportOutputModal: React.FC<ExportOutputModalProps> = ({ selectedId
           </label>
 
           {error && (
-            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[13px] text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
               {error}
             </div>
           )}
 
           {summary && (
-            <div className="flex items-center gap-1.5 rounded-sm border border-emerald-400 bg-emerald-50 px-2.5 py-1.5 text-[11.5px] text-emerald-800">
+            <div className="flex items-center gap-1.5 rounded-sm border border-emerald-400 bg-emerald-50 px-2.5 py-1.5 text-[13px] text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
                 Berhasil mengekspor {summary.tables_exported} tabel ({summary.bytes_written} bytes)

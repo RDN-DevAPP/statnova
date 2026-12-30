@@ -92,7 +92,7 @@ export const FindReplaceModal: React.FC = () => {
 
         <div className="space-y-3 p-4">
           <label className="flex flex-col gap-1">
-            <span className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
               Find what:
             </span>
             <input
@@ -115,7 +115,7 @@ export const FindReplaceModal: React.FC = () => {
 
           {findReplaceModal.tab === "replace" && (
             <label className="flex flex-col gap-1">
-              <span className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
                 Replace with:
               </span>
               <input
@@ -133,7 +133,7 @@ export const FindReplaceModal: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                 Column Scope:
               </span>
               <select
@@ -152,7 +152,7 @@ export const FindReplaceModal: React.FC = () => {
               </select>
             </label>
 
-            <div className="space-y-1.5 text-[11.5px]">
+            <div className="space-y-1.5 text-[13px]">
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"

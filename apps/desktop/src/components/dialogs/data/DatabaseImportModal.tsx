@@ -108,7 +108,7 @@ export const DatabaseImportModal: React.FC = () => {
 
         <div className="space-y-3 p-4 text-[12px]">
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-[var(--snv-text-muted)]">
+            <label className="block text-[12.5px] font-medium text-[var(--snv-text-muted)]">
               SQLite Database File (.db / .sqlite / .sqlite3)
             </label>
             <div className="flex gap-2">
@@ -117,7 +117,7 @@ export const DatabaseImportModal: React.FC = () => {
                 value={dbPath}
                 onChange={(e) => setDbPath(e.target.value)}
                 placeholder="Pilih file SQLite lokal..."
-                className="flex-1 rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                className="flex-1 rounded-sm border px-2 py-1 font-mono text-[13px]"
                 style={{
                   backgroundColor: "var(--snv-surface)",
                   borderColor: "var(--snv-border)",
@@ -126,7 +126,7 @@ export const DatabaseImportModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleBrowse()}
-                className="flex items-center gap-1 rounded-sm border px-2.5 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2.5 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <FolderOpen className="h-3.5 w-3.5 text-[#D97706]" />
@@ -137,7 +137,7 @@ export const DatabaseImportModal: React.FC = () => {
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-1 space-y-1">
-              <div className="text-[11px] font-medium text-[var(--snv-text-muted)]">
+              <div className="text-[12.5px] font-medium text-[var(--snv-text-muted)]">
                 Tables & Views ({tables.length})
               </div>
               <div
@@ -148,11 +148,11 @@ export const DatabaseImportModal: React.FC = () => {
                 }}
               >
                 {loadingTables ? (
-                  <div className="p-2 text-[11px] text-[var(--snv-text-subtle)]">
+                  <div className="p-2 text-[12.5px] text-[var(--snv-text-subtle)]">
                     Membaca skema...
                   </div>
                 ) : tables.length === 0 ? (
-                  <div className="p-2 text-[11px] text-[var(--snv-text-subtle)]">
+                  <div className="p-2 text-[12.5px] text-[var(--snv-text-subtle)]">
                     Pilih file SQLite untuk melihat daftar tabel.
                   </div>
                 ) : (
@@ -161,7 +161,7 @@ export const DatabaseImportModal: React.FC = () => {
                       key={`${t.schema ?? ""}-${t.name}`}
                       type="button"
                       onClick={() => handleSelectTable(t)}
-                      className="flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-[11.5px] hover:bg-[var(--snv-chrome-active)]"
+                      className="flex w-full items-center gap-1.5 rounded-sm px-2 py-1 text-left text-[13px] hover:bg-[var(--snv-chrome-active)]"
                     >
                       <Table2 className="h-3 w-3 shrink-0 text-[var(--snv-accent)]" />
                       <span className="truncate">{t.name}</span>
@@ -173,14 +173,14 @@ export const DatabaseImportModal: React.FC = () => {
 
             <div className="col-span-2 flex flex-col space-y-2">
               <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-[var(--snv-text-muted)]">
+                <span className="block text-[12.5px] font-medium text-[var(--snv-text-muted)]">
                   SQL Query
                 </span>
                 <textarea
                   rows={5}
                   value={sql}
                   onChange={(e) => setSql(e.target.value)}
-                  className="w-full rounded-sm border p-2 font-mono text-[11.5px]"
+                  className="w-full rounded-sm border p-2 font-mono text-[13px]"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -188,7 +188,7 @@ export const DatabaseImportModal: React.FC = () => {
                 />
               </label>
               <label className="space-y-1">
-                <span className="block text-[11px] font-medium text-[var(--snv-text-muted)]">
+                <span className="block text-[12.5px] font-medium text-[var(--snv-text-muted)]">
                   Dataset Name (optional)
                 </span>
                 <input
@@ -196,7 +196,7 @@ export const DatabaseImportModal: React.FC = () => {
                   value={datasetName}
                   onChange={(e) => setDatasetName(e.target.value)}
                   placeholder="SQLiteQuery"
-                  className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                  className="w-full rounded-sm border px-2 py-1 text-[13px]"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -217,7 +217,7 @@ export const DatabaseImportModal: React.FC = () => {
           <button
             type="button"
             onClick={closeDialog}
-            className="rounded-sm border px-3 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+            className="rounded-sm border px-3 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
           >
             Cancel
@@ -226,7 +226,7 @@ export const DatabaseImportModal: React.FC = () => {
             type="button"
             disabled={importing || !dbPath.trim()}
             onClick={() => void handleImport()}
-            className="flex items-center gap-1 rounded-sm px-4 py-1 text-[11.5px] font-medium text-white disabled:opacity-50"
+            className="flex items-center gap-1 rounded-sm px-4 py-1 text-[13px] font-medium text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--snv-accent)" }}
           >
             <Play className="h-3 w-3" />

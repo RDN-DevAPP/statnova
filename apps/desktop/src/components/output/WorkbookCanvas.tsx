@@ -33,12 +33,13 @@ function buildWorkbookCellTheme(isDark: boolean) {
     EditorView.theme(
       {
         "&": {
-          fontSize: "12px",
+          fontSize: "14px",
+          lineHeight: "1.55",
           fontFamily: "'JetBrains Mono', Consolas, monospace",
           backgroundColor: isDark ? "#0F172A" : "#F8FAFC",
-          color: isDark ? "#E2E8F0" : "#0F172A",
+          color: isDark ? "#F1F5F9" : "#0F172A",
         },
-        ".cm-content": { padding: "6px 8px" },
+        ".cm-content": { padding: "8px 10px" },
         ".cm-cursor": { borderLeftColor: isDark ? "#60A5FA" : "#0F4C81" },
       },
       { dark: isDark },
@@ -192,7 +193,7 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
       }}
     >
       <div
-        className="flex items-center justify-between border-b px-2.5 py-1 text-[11px]"
+        className="flex items-center justify-between border-b px-2.5 py-1 text-[12.5px]"
         style={{
           backgroundColor: "var(--snv-chrome-bg)",
           borderColor: "var(--snv-border)",
@@ -202,7 +203,7 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
           <Code2 className="h-3.5 w-3.5" />
           <span>SPSS Syntax Cell</span>
           {lastRunStatus && (
-            <span className="font-mono font-normal text-emerald-700">— {lastRunStatus}</span>
+            <span className="font-mono font-normal text-emerald-700 dark:text-emerald-400">— {lastRunStatus}</span>
           )}
         </div>
         <div className="flex items-center gap-1">
@@ -210,7 +211,7 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
             type="button"
             disabled={running}
             onClick={() => void handleRunClick()}
-            className="flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-medium text-white disabled:opacity-50"
+            className="flex items-center gap-1 rounded-sm px-2 py-0.5 text-[12.5px] font-medium text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--snv-accent)" }}
             title="Run Cell (Shift+Enter)"
           >
@@ -220,7 +221,7 @@ const WorkbookSyntaxCell: React.FC<WorkbookSyntaxCellProps> = ({
           <button
             type="button"
             onClick={() => onDelete(node.id)}
-            className="rounded-sm p-1 text-red-600 hover:bg-red-50"
+            className="rounded-sm p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
             title="Delete Syntax Cell"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -268,7 +269,7 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
       }}
     >
       <div
-        className="flex items-center justify-between border-b px-2.5 py-1 text-[11px]"
+        className="flex items-center justify-between border-b px-2.5 py-1 text-[12.5px]"
         style={{
           backgroundColor: "var(--snv-surface-muted)",
           borderColor: "var(--snv-border-subtle)",
@@ -278,7 +279,7 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
           <StickyNote className="h-3.5 w-3.5" />
           <span>Research Note (Markdown)</span>
           {editing && (
-            <span className="font-normal text-[10px] text-[var(--snv-text-subtle)]">
+            <span className="font-normal text-xs text-[var(--snv-text-subtle)]">
               (Ctrl+Enter simpan · Esc batal)
             </span>
           )}
@@ -289,7 +290,7 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => void saveEdit()}
-              className="flex items-center gap-1 rounded-sm px-2 py-0.5 text-[11px] font-medium text-white"
+              className="flex items-center gap-1 rounded-sm px-2 py-0.5 text-[12.5px] font-medium text-white"
               style={{ backgroundColor: "var(--snv-accent)" }}
             >
               <Check className="h-3 w-3" />
@@ -299,7 +300,7 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <Pencil className="h-3 w-3" />
@@ -309,7 +310,7 @@ const WorkbookNoteCell: React.FC<WorkbookNoteCellProps> = ({ node, markdown, onD
           <button
             type="button"
             onClick={() => onDelete(node.id)}
-            className="rounded-sm p-1 text-red-600 hover:bg-red-50"
+            className="rounded-sm p-1 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
             title="Delete Note Cell"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -431,7 +432,7 @@ export const WorkbookCanvas: React.FC<WorkbookCanvasProps> = ({
             borderColor: "var(--snv-border)",
           }}
         >
-          <div className="flex items-center gap-1.5 text-[11.5px]">
+          <div className="flex items-center gap-1.5 text-[13px]">
             <button
               type="button"
               onClick={() =>
@@ -462,7 +463,7 @@ export const WorkbookCanvas: React.FC<WorkbookCanvasProps> = ({
           <button
             type="button"
             onClick={() => void runAllSyntaxCells()}
-            className="flex items-center gap-1 rounded-sm px-2.5 py-0.5 text-[11.5px] font-medium text-white"
+            className="flex items-center gap-1 rounded-sm px-2.5 py-0.5 text-[13px] font-medium text-white"
             style={{ backgroundColor: "var(--snv-accent)" }}
           >
             <PlaySquare className="h-3.5 w-3.5" />
@@ -544,14 +545,14 @@ export const WorkbookCanvas: React.FC<WorkbookCanvasProps> = ({
                         )}
                         <span>{node.label}</span>
                       </button>
-                      <div className="flex items-center gap-2 text-[10.5px] text-[var(--snv-text-subtle)]">
+                      <div className="flex items-center gap-2 text-xs text-[var(--snv-text-subtle)]">
                         <span className="font-mono">
                           {node.kind.procedure_id} · {node.kind.execution_time_ms}ms
                         </span>
                         <button
                           type="button"
                           onClick={() => handleDelete(node.id)}
-                          className="text-red-600 hover:underline"
+                          className="text-red-600 dark:text-red-400 hover:underline"
                           title="Delete Output Group"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

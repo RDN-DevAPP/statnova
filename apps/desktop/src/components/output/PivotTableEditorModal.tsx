@@ -138,12 +138,12 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
         borderColor: "var(--snv-border)",
       }}
     >
-      <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
+      <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
         {label} ({dims.length})
       </div>
       <div className="flex flex-wrap gap-1">
         {dims.length === 0 ? (
-          <span className="text-[11px] italic text-[var(--snv-text-subtle)]">Drop dimension here</span>
+          <span className="text-[12.5px] italic text-[var(--snv-text-subtle)]">Drop dimension here</span>
         ) : (
           dims.map((name, idx) => (
             <div
@@ -151,7 +151,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
               draggable
               onDragStart={() => setDragSource({ tray, index: idx })}
               onDragEnd={() => setDragSource(null)}
-              className="flex cursor-grab items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium shadow-xs"
+              className="flex cursor-grab items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[12.5px] font-medium shadow-xs"
               style={{
                 backgroundColor: "var(--snv-surface)",
                 borderColor: "var(--snv-accent)",
@@ -159,7 +159,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
             >
               <GripVertical className="h-3 w-3 text-[var(--snv-text-subtle)]" />
               <span>{name}</span>
-              <div className="ml-1 flex items-center gap-0.5 text-[9.5px]">
+              <div className="ml-1 flex items-center gap-0.5 text-[13px]">
                 {tray !== "layer" && (
                   <button
                     type="button"
@@ -173,7 +173,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                         to_index: grid.layer_dim_names.length,
                       })
                     }
-                    className="rounded-xs bg-slate-200 px-1 text-slate-800 hover:bg-slate-300"
+                    className="rounded-xs bg-slate-200 px-1.5 text-slate-800 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
                     title="Move to Layer Tray"
                   >
                     L
@@ -192,7 +192,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                         to_index: grid.row_dim_titles.length,
                       })
                     }
-                    className="rounded-xs bg-sky-100 px-1 text-sky-900 hover:bg-sky-200"
+                    className="rounded-xs bg-sky-100 px-1.5 text-sky-900 hover:bg-sky-200 dark:bg-sky-900/60 dark:text-sky-100 dark:hover:bg-sky-800/70"
                     title="Move to Row Tray"
                   >
                     R
@@ -211,7 +211,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                         to_index: grid.col_dim_names.length,
                       })
                     }
-                    className="rounded-xs bg-indigo-100 px-1 text-indigo-900 hover:bg-indigo-200"
+                    className="rounded-xs bg-indigo-100 px-1.5 text-indigo-900 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:text-indigo-100 dark:hover:bg-indigo-800/70"
                     title="Move to Column Tray"
                   >
                     C
@@ -251,7 +251,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
               type="button"
               disabled={!outputSnapshot?.can_undo}
               onClick={() => void undoOutputEdit()}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
               style={{ borderColor: "var(--snv-border)" }}
               title={outputSnapshot?.undo_label ?? "Undo"}
             >
@@ -262,7 +262,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
               type="button"
               disabled={!outputSnapshot?.can_redo}
               onClick={() => void redoOutputEdit()}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
               style={{ borderColor: "var(--snv-border)" }}
               title={outputSnapshot?.redo_label ?? "Redo"}
             >
@@ -276,10 +276,10 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                   pushToast("Tabel APA disalin ke clipboard (siap paste ke MS Word)", "info"),
                 );
               }}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <Copy className="h-3.5 w-3.5 text-[#0F4C81]" />
+              <Copy className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
               <span>Copy APA</span>
             </button>
             <button
@@ -290,7 +290,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                   pushToast("LaTeX booktabs disalin ke clipboard", "info");
                 });
               }}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <FileCode2 className="h-3.5 w-3.5 text-[#7C3AED]" />
@@ -322,7 +322,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
           </div>
 
           <div
-            className="flex flex-wrap items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-[11.5px]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-sm border px-2.5 py-1.5 text-[13px]"
             style={{
               backgroundColor: "var(--snv-surface-muted)",
               borderColor: "var(--snv-border)",
@@ -333,7 +333,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={() => void dispatchAction({ action: "transpose_rows_and_columns" })}
-                className="flex items-center gap-1 rounded-sm px-2.5 py-1 text-[11.5px] font-medium text-white disabled:opacity-50"
+                className="flex items-center gap-1 rounded-sm px-2.5 py-1 text-[13px] font-medium text-white disabled:opacity-50"
                 style={{ backgroundColor: "var(--snv-accent)" }}
               >
                 <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -350,7 +350,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                       preset: e.target.value as TableStylePreset,
                     })
                   }
-                  className="rounded-sm border px-1.5 py-0.5 text-[11.5px]"
+                  className="rounded-sm border px-1.5 py-0.5 text-[13px]"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -415,7 +415,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
 
           {/* Live Layer Selector */}
           {grid.layer_selectors.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <span className="font-semibold">Active Layer Slice:</span>
               {grid.layer_selectors.map((sel, idx) => (
                 <label key={sel.dimension_name} className="flex items-center gap-1">
@@ -452,7 +452,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
             className="overflow-x-auto rounded-sm border p-3"
             style={{ borderColor: "var(--snv-border)" }}
           >
-            <div className="mb-1 text-[10.5px] text-[var(--snv-text-subtle)]">
+            <div className="mb-1 text-xs text-[var(--snv-text-subtle)]">
               Klik ganda sel data mana pun untuk mengedit nilainya secara langsung.
             </div>
             <table
@@ -516,7 +516,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                           onDoubleClick={() =>
                             setEditingCell({ coords: dc.coords, text: dc.formatted_text })
                           }
-                          className={`cursor-pointer px-2.5 py-1 tabular-nums hover:bg-sky-50/60 ${
+                          className={`cursor-pointer px-2.5 py-1 tabular-nums hover:bg-sky-50/60 dark:hover:bg-sky-900/30 ${
                             dc.align === "right"
                               ? "text-right"
                               : dc.align === "center"
@@ -537,7 +537,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                                 if (e.key === "Enter") void commitCellEdit();
                                 if (e.key === "Escape") setEditingCell(null);
                               }}
-                              className="w-20 rounded-xs border px-1 text-right font-mono text-[11.5px]"
+                              className="w-20 rounded-xs border px-1 text-right font-mono text-[13px]"
                               style={{
                                 backgroundColor: "var(--snv-surface)",
                                 borderColor: "var(--snv-accent)",
@@ -547,7 +547,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                             <>
                               {dc.formatted_text}
                               {dc.footnote_refs.length > 0 && (
-                                <sup className="ml-0.5 text-[9.5px] font-semibold">
+                                <sup className="ml-0.5 text-[13px] font-semibold">
                                   {dc.footnote_refs.join(",")}
                                 </sup>
                               )}
@@ -568,13 +568,13 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
               className="space-y-2 rounded-sm border p-2.5"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <div className="text-[11px] font-semibold">Title & Caption</div>
+              <div className="text-[12.5px] font-semibold">Title & Caption</div>
               <input
                 type="text"
                 value={titleDraft}
                 onChange={(e) => setTitleDraft(e.target.value)}
                 placeholder="Table title"
-                className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                className="w-full rounded-sm border px-2 py-1 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
               <input
@@ -582,7 +582,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                 value={captionDraft}
                 onChange={(e) => setCaptionDraft(e.target.value)}
                 placeholder="Caption / Note."
-                className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                className="w-full rounded-sm border px-2 py-1 text-[13px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
               <button
@@ -594,7 +594,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                     caption: captionDraft || null,
                   })
                 }
-                className="rounded-sm border px-2.5 py-0.5 text-[11px] font-medium hover:bg-[var(--snv-chrome-hover)]"
+                className="rounded-sm border px-2.5 py-0.5 text-[12.5px] font-medium hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Apply Title & Caption
@@ -605,8 +605,8 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
               className="space-y-2 rounded-sm border p-2.5"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <div className="text-[11px] font-semibold">Footnotes ({grid.footnotes.length})</div>
-              <div className="max-h-20 space-y-1 overflow-y-auto text-[11px]">
+              <div className="text-[12.5px] font-semibold">Footnotes ({grid.footnotes.length})</div>
+              <div className="max-h-20 space-y-1 overflow-y-auto text-[12.5px]">
                 {grid.footnotes.map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-2">
                     <span className="truncate">
@@ -617,7 +617,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                       onClick={() =>
                         void dispatchAction({ action: "remove_footnote", key: k })
                       }
-                      className="text-red-600"
+                      className="text-red-600 dark:text-red-400"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -630,7 +630,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                   value={fnKey}
                   onChange={(e) => setFnKey(e.target.value)}
                   placeholder="Key (c)"
-                  className="w-16 rounded-sm border px-1.5 py-0.5 text-[11px]"
+                  className="w-16 rounded-sm border px-1.5 py-0.5 text-[12.5px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
                 <input
@@ -638,7 +638,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                   value={fnText}
                   onChange={(e) => setFnText(e.target.value)}
                   placeholder="Footnote text..."
-                  className="flex-1 rounded-sm border px-1.5 py-0.5 text-[11px]"
+                  className="flex-1 rounded-sm border px-1.5 py-0.5 text-[12.5px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
                 <button
@@ -653,7 +653,7 @@ export const PivotTableEditorModal: React.FC<PivotTableEditorModalProps> = ({
                     setFnKey("");
                     setFnText("");
                   }}
-                  className="flex items-center gap-0.5 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                  className="flex items-center gap-0.5 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                   style={{ borderColor: "var(--snv-border)" }}
                 >
                   <Plus className="h-3 w-3" />

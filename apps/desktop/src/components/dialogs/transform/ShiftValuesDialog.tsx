@@ -70,7 +70,7 @@ export const ShiftValuesDialog: React.FC = () => {
     >
       <div className="space-y-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             Source Variable:
           </span>
           <select
@@ -91,7 +91,7 @@ export const ShiftValuesDialog: React.FC = () => {
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             New Variable Name:
           </span>
           <input
@@ -129,7 +129,7 @@ export const ShiftValuesDialog: React.FC = () => {
         </div>
 
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             Number of cases to shift:
           </span>
           <input

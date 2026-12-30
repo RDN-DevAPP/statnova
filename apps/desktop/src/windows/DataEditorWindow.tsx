@@ -126,7 +126,7 @@ export const DataEditorWindow: React.FC = () => {
       {/* Open Dataset Switcher Bar (shown when multiple datasets are open) */}
       {openDatasets.length > 1 && (
         <div
-          className="flex h-6 shrink-0 items-center gap-1 border-b px-2 text-[11px]"
+          className="flex h-6 shrink-0 items-center gap-1 border-b px-2 text-[12.5px]"
           style={{
             backgroundColor: "var(--snv-header-bg)",
             borderColor: "var(--snv-border)",
@@ -171,14 +171,14 @@ export const DataEditorWindow: React.FC = () => {
       {/* Compact Quick-Start Strip when dataset is empty */}
       {isEmptyDataset && (
         <div
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 text-[11.5px]"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 text-[13px]"
           style={{
             backgroundColor: "var(--snv-surface-muted)",
             borderColor: "var(--snv-border)",
           }}
         >
-          <div className="flex items-center gap-2" style={{ color: "var(--snv-text-muted)" }}>
-            <Database className="h-3.5 w-3.5 text-[var(--snv-accent)]" />
+          <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
+            <Database className="h-4 w-4 text-[var(--snv-accent-text)]" />
             <span>
               Dataset kosong — ketik langsung di sel mana saja untuk membuat variabel baru, atau muat
               data:
@@ -188,19 +188,19 @@ export const DataEditorWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void openFileFlow()}
-              className="flex items-center gap-1 rounded-sm px-2.5 py-0.5 text-[11.5px] font-medium text-white"
+              className="flex items-center gap-1.5 rounded-sm px-3 py-1 text-xs font-medium text-white"
               style={{ backgroundColor: "var(--snv-accent)" }}
             >
-              <FolderOpen className="h-3 w-3" />
+              <FolderOpen className="h-3.5 w-3.5" />
               Open Data File...
             </button>
             <button
               type="button"
               onClick={() => void loadSampleDataset()}
-              className="flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex items-center gap-1.5 rounded-sm border px-3 py-1 text-xs font-medium hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)", color: "var(--snv-text)" }}
             >
-              <Sparkles className="h-3 w-3 text-[#0F4C81]" />
+              <Sparkles className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
               Load Sample Dataset (50 Kasus)
             </button>
           </div>
@@ -218,7 +218,7 @@ export const DataEditorWindow: React.FC = () => {
 
       {/* Bottom Sheet Tabs: Data View | Variable View */}
       <div
-        className="flex h-6 shrink-0 items-center border-t px-1 text-[11px]"
+        className="flex h-8 shrink-0 items-center border-t px-1 text-[13px]"
         style={{
           backgroundColor: "var(--snv-chrome-bg)",
           borderColor: "var(--snv-border)",
@@ -227,11 +227,11 @@ export const DataEditorWindow: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab("data")}
-          className="h-full border-r px-3 font-medium"
+          className="h-full border-r px-4 font-medium"
           style={{
             borderColor: "var(--snv-border)",
             backgroundColor: activeTab === "data" ? "var(--snv-surface)" : "transparent",
-            color: activeTab === "data" ? "var(--snv-accent)" : "var(--snv-text-muted)",
+            color: activeTab === "data" ? "var(--snv-accent-text)" : "var(--snv-text-muted)",
           }}
         >
           Data View
@@ -239,11 +239,11 @@ export const DataEditorWindow: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab("variable")}
-          className="h-full border-r px-3 font-medium"
+          className="h-full border-r px-4 font-medium"
           style={{
             borderColor: "var(--snv-border)",
             backgroundColor: activeTab === "variable" ? "var(--snv-surface)" : "transparent",
-            color: activeTab === "variable" ? "var(--snv-accent)" : "var(--snv-text-muted)",
+            color: activeTab === "variable" ? "var(--snv-accent-text)" : "var(--snv-text-muted)",
           }}
         >
           Variable View

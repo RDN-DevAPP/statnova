@@ -177,7 +177,7 @@ export const VariableTypeModal: React.FC = () => {
           <div className="col-span-7 flex flex-col gap-3">
             {choice === "string" ? (
               <label className="flex flex-col gap-1">
-                <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                   Characters (1 – 32767 bytes):
                 </span>
                 <input
@@ -198,7 +198,7 @@ export const VariableTypeModal: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <label className="flex flex-col gap-1">
                     <span
-                      className="text-[11px] font-medium"
+                      className="text-[12.5px] font-medium"
                       style={{ color: "var(--snv-text-muted)" }}
                     >
                       Width (1 – 40):
@@ -218,7 +218,7 @@ export const VariableTypeModal: React.FC = () => {
                   </label>
                   <label className="flex flex-col gap-1">
                     <span
-                      className="text-[11px] font-medium"
+                      className="text-[12.5px] font-medium"
                       style={{ color: "var(--snv-text-muted)" }}
                     >
                       Decimal Places:
@@ -242,7 +242,7 @@ export const VariableTypeModal: React.FC = () => {
                 {choice === "date" && (
                   <label className="flex flex-col gap-1">
                     <span
-                      className="text-[11px] font-medium"
+                      className="text-[12.5px] font-medium"
                       style={{ color: "var(--snv-text-muted)" }}
                     >
                       Date / Time Format:
@@ -251,7 +251,7 @@ export const VariableTypeModal: React.FC = () => {
                       size={7}
                       value={dateFormat}
                       onChange={(e) => setDateFormat(e.target.value)}
-                      className="rounded border p-1 text-[11.5px] outline-none"
+                      className="rounded border p-1 text-[13px] outline-none"
                       style={{
                         backgroundColor: "var(--snv-surface)",
                         borderColor: "var(--snv-border)",
@@ -269,7 +269,7 @@ export const VariableTypeModal: React.FC = () => {
                 {choice === "custom_currency" && (
                   <label className="flex flex-col gap-1">
                     <span
-                      className="text-[11px] font-medium"
+                      className="text-[12.5px] font-medium"
                       style={{ color: "var(--snv-text-muted)" }}
                     >
                       Custom Currency Slot:
@@ -294,7 +294,7 @@ export const VariableTypeModal: React.FC = () => {
               </>
             )}
 
-            <p className="mt-auto text-[11px]" style={{ color: "var(--snv-text-subtle)" }}>
+            <p className="mt-auto text-[12.5px]" style={{ color: "var(--snv-text-subtle)" }}>
               Konversi String ke Numeric otomatis mengubah teks non-numerik menjadi System-Missing (.).
             </p>
           </div>

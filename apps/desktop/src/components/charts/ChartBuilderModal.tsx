@@ -152,7 +152,7 @@ export const ChartBuilderModal: React.FC = () => {
         <select
           value={val}
           onChange={(e) => setter(e.target.value)}
-          className="border rounded px-1.5 py-0.5 text-xs bg-white dark:bg-slate-900 max-w-[140px]"
+          className="border rounded px-1.5 py-0.5 text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 max-w-[140px]"
         >
           <option value="">(Drop or select)</option>
           {variables.map((v) => (
@@ -165,7 +165,7 @@ export const ChartBuilderModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setter("")}
-            className="text-slate-400 hover:text-red-500"
+            className="text-slate-500 dark:text-slate-300 hover:text-red-500"
             title="Clear"
           >
             <X className="h-3.5 w-3.5" />
@@ -177,10 +177,10 @@ export const ChartBuilderModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-      <div className="flex w-full max-w-5xl max-h-[90vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-xs">
+      <div className="flex w-full max-w-5xl max-h-[90vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden text-xs">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 bg-slate-100 dark:bg-slate-800">
           <div className="flex items-center gap-2 font-semibold text-sm">
-            <BarChart3 className="h-4 w-4 text-[#0F4C81]" />
+            <BarChart3 className="h-4 w-4 text-[var(--snv-accent-text)]" />
             <span>Chart Builder (Apache ECharts)</span>
           </div>
           <button type="button" onClick={closeDialog} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded">
@@ -191,12 +191,12 @@ export const ChartBuilderModal: React.FC = () => {
         <div className="grid grid-cols-12 gap-3 p-4 overflow-y-auto flex-1">
           {/* Left: Variable palette */}
           <div className="col-span-3 flex flex-col gap-2 border-r border-slate-200 dark:border-slate-700 pr-3">
-            <div className="font-semibold text-[11px] uppercase text-slate-500">
+            <div className="font-semibold text-[12.5px] uppercase text-slate-600 dark:text-slate-300">
               Variables (Drag to drop zones)
             </div>
             <div className="flex-1 overflow-y-auto border rounded p-1.5 space-y-1 max-h-56 bg-slate-50 dark:bg-slate-950">
               {variables.length === 0 ? (
-                <div className="text-slate-400 p-2 italic">No variables in active dataset</div>
+                <div className="text-slate-500 dark:text-slate-300 p-2 italic">No variables in active dataset</div>
               ) : (
                 variables.map((v) => (
                   <div
@@ -209,20 +209,20 @@ export const ChartBuilderModal: React.FC = () => {
                     className="cursor-grab rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 hover:border-blue-500 flex items-center justify-between"
                   >
                     <span className="truncate font-medium">{v.name}</span>
-                    <span className="text-[10px] text-slate-400 uppercase">{v.measure}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-300 uppercase">{v.measure}</span>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="font-semibold text-[11px] uppercase text-slate-500 pt-1">Gallery</div>
+            <div className="font-semibold text-[12.5px] uppercase text-slate-600 dark:text-slate-300 pt-1">Gallery</div>
             <div className="grid grid-cols-2 gap-1.5 max-h-52 overflow-y-auto">
               {GALLERY.map((g, idx) => (
                 <button
                   key={`${g.id}-${g.label}`}
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
-                  className={`flex items-center gap-1.5 rounded border p-1.5 text-left text-[11px] ${
+                  className={`flex items-center gap-1.5 rounded border p-1.5 text-left text-[12.5px] ${
                     selectedIdx === idx
                       ? "border-blue-600 bg-blue-50 dark:bg-blue-950/60 font-semibold"
                       : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -245,7 +245,7 @@ export const ChartBuilderModal: React.FC = () => {
 
           {/* Center: Live preview */}
           <div className="col-span-6 flex flex-col gap-2">
-            <div className="font-semibold text-[11px] uppercase text-slate-500">
+            <div className="font-semibold text-[12.5px] uppercase text-slate-600 dark:text-slate-300">
               Live Chart Preview
             </div>
             <div className="rounded border border-slate-200 dark:border-slate-700 p-2 bg-white dark:bg-slate-950">
@@ -262,7 +262,7 @@ export const ChartBuilderModal: React.FC = () => {
                 <select
                   value={agg}
                   onChange={(e) => setAgg(e.target.value as typeof agg)}
-                  className="border rounded px-1.5 py-0.5 bg-white dark:bg-slate-900"
+                  className="border rounded px-1.5 py-0.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                 >
                   <option value="mean">Mean</option>
                   <option value="count">Count</option>
@@ -276,7 +276,7 @@ export const ChartBuilderModal: React.FC = () => {
 
           {/* Right: Element Properties */}
           <div className="col-span-3 flex flex-col gap-2.5 border-l border-slate-200 dark:border-slate-700 pl-3">
-            <div className="font-semibold text-[11px] uppercase text-slate-500">
+            <div className="font-semibold text-[12.5px] uppercase text-slate-600 dark:text-slate-300">
               Element Properties
             </div>
             <label className="flex flex-col gap-1">
@@ -308,7 +308,7 @@ export const ChartBuilderModal: React.FC = () => {
               </label>
             )}
             {error && (
-              <div className="rounded border border-red-300 bg-red-50 p-2 text-red-700 text-[11px]">
+              <div className="rounded border border-red-300 bg-red-50 p-2 text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200 text-[12.5px]">
                 {error}
               </div>
             )}

@@ -115,7 +115,7 @@ export const GoToModal: React.FC = () => {
           {goToModal.tab === "case" ? (
             <div className="space-y-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+                <span className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
                   Case Number (1 – {Math.max(1, activeDataset?.row_count ?? 1)}):
                 </span>
                 <input
@@ -174,7 +174,7 @@ export const GoToModal: React.FC = () => {
                     <span className="font-medium">{v.name}</span>
                     {v.label && (
                       <span
-                        className="ml-2 truncate text-[11px]"
+                        className="ml-2 truncate text-[12.5px]"
                         style={{ color: "var(--snv-text-subtle)" }}
                       >
                         {v.label}

@@ -91,7 +91,7 @@ export const DescriptivesDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold">Standardized Values</span>
+            <span className="text-[12.5px] font-semibold">Standardized Values</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
@@ -102,13 +102,13 @@ export const DescriptivesDialog: React.FC = () => {
             </label>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Display Order</span>
+            <span className="text-[12.5px] font-semibold">Display Order</span>
             <select
               value={displayOrder}
               onChange={(e) =>
                 setDisplayOrder(e.target.value as typeof displayOrder)
               }
-              className="h-6 rounded-sm border px-1.5 text-[11.5px]"
+              className="h-6 rounded-sm border px-1.5 text-[13px]"
               style={{
                 backgroundColor: "var(--snv-surface)",
                 borderColor: "var(--snv-border)",

@@ -141,7 +141,7 @@ export const ValueLabelsModal: React.FC = () => {
         <div className="space-y-3 p-4">
           <div className="grid grid-cols-12 items-end gap-2">
             <label className="col-span-4 flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Value:
               </span>
               <input
@@ -157,7 +157,7 @@ export const ValueLabelsModal: React.FC = () => {
               />
             </label>
             <label className="col-span-8 flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Label:
               </span>
               <input
@@ -186,7 +186,7 @@ export const ValueLabelsModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleAdd}
-                className="rounded border px-2 py-1 text-[11.5px] font-medium hover:bg-black/5"
+                className="rounded border px-2 py-1 text-[13px] font-medium hover:bg-black/5"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Add
@@ -195,7 +195,7 @@ export const ValueLabelsModal: React.FC = () => {
                 type="button"
                 disabled={selectedIndex === null}
                 onClick={handleChange}
-                className="rounded border px-2 py-1 text-[11.5px] font-medium hover:bg-black/5 disabled:opacity-40"
+                className="rounded border px-2 py-1 text-[13px] font-medium hover:bg-black/5 disabled:opacity-40"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Change
@@ -204,7 +204,7 @@ export const ValueLabelsModal: React.FC = () => {
                 type="button"
                 disabled={selectedIndex === null}
                 onClick={handleRemove}
-                className="rounded border px-2 py-1 text-[11.5px] font-medium hover:bg-black/5 disabled:opacity-40"
+                className="rounded border px-2 py-1 text-[13px] font-medium hover:bg-black/5 disabled:opacity-40"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Remove
@@ -220,7 +220,7 @@ export const ValueLabelsModal: React.FC = () => {
             >
               {entries.length === 0 ? (
                 <div
-                  className="flex h-full items-center justify-center text-[11px]"
+                  className="flex h-full items-center justify-center text-[12.5px]"
                   style={{ color: "var(--snv-text-subtle)" }}
                 >
                   Belum ada Value Label

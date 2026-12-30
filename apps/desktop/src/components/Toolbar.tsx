@@ -50,11 +50,11 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({
     title={title}
     disabled={disabled}
     onClick={onClick}
-    className="flex h-6 items-center gap-1 rounded-sm border px-1.5 text-[11px] transition-colors disabled:opacity-40"
+    className="flex h-7 items-center gap-1.5 rounded-sm border px-2 text-xs font-medium transition-colors hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
     style={{
       backgroundColor: active ? "var(--snv-chrome-active)" : "transparent",
       borderColor: active ? "var(--snv-accent)" : "transparent",
-      color: active ? "var(--snv-accent)" : "var(--snv-text)",
+      color: active ? "var(--snv-accent-text)" : "var(--snv-text)",
     }}
   >
     {children}
@@ -62,7 +62,7 @@ const ToolbarButton: React.FC<ToolbarButtonProps> = ({
 );
 
 const Separator: React.FC = () => (
-  <div className="mx-1 h-4 w-px shrink-0" style={{ backgroundColor: "var(--snv-border)" }} />
+  <div className="mx-1 h-5 w-px shrink-0" style={{ backgroundColor: "var(--snv-border)" }} />
 );
 
 export const Toolbar: React.FC = () => {
@@ -112,7 +112,7 @@ export const Toolbar: React.FC = () => {
 
   return (
     <div
-      className="no-print relative z-30 flex h-8 shrink-0 items-center justify-between border-b px-1.5"
+      className="no-print relative z-30 flex h-9 shrink-0 items-center justify-between border-b px-2"
       style={{
         backgroundColor: "var(--snv-chrome-bg)",
         borderColor: "var(--snv-border)",
@@ -151,7 +151,7 @@ export const Toolbar: React.FC = () => {
               }}
             >
               <div
-                className="flex items-center justify-between border-b px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wide"
+                className="flex items-center justify-between border-b px-2.5 py-1 text-xs font-semibold uppercase tracking-wide"
                 style={{
                   borderColor: "var(--snv-border-subtle)",
                   color: "var(--snv-text-subtle)",
@@ -172,7 +172,7 @@ export const Toolbar: React.FC = () => {
                 )}
               </div>
               {recentDialogs.length === 0 ? (
-                <div className="px-2.5 py-2 text-[11px] text-[var(--snv-text-subtle)]">
+                <div className="px-2.5 py-2 text-[12.5px] text-[var(--snv-text-subtle)]">
                   Belum ada dialog yang pernah dibuka.
                 </div>
               ) : (
@@ -184,7 +184,7 @@ export const Toolbar: React.FC = () => {
                       setRecallOpen(false);
                       openDialog(dlg);
                     }}
-                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[11.5px] hover:bg-[var(--snv-chrome-active)]"
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[13px] hover:bg-[var(--snv-chrome-active)]"
                     style={{ color: "var(--snv-text)" }}
                   >
                     <span className="truncate">{formatDialogLabel(dlg)}</span>
@@ -287,7 +287,7 @@ export const Toolbar: React.FC = () => {
           title="Open / Focus Output Viewer"
           onClick={() => void openWindow("output_viewer")}
         >
-          <FileText className="h-3.5 w-3.5 text-[#0F4C81]" />
+          <FileText className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
           <span>Output</span>
         </ToolbarButton>
         <ToolbarButton

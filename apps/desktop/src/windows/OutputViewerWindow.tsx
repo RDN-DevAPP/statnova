@@ -259,7 +259,7 @@ export const OutputViewerWindow: React.FC = () => {
             <h2 className="text-[13.5px] font-bold" style={{ color: "var(--snv-accent)" }}>
               {node.label}
             </h2>
-            <span className="font-mono text-[10.5px] text-[var(--snv-text-subtle)]">
+            <span className="font-mono text-xs text-[var(--snv-text-subtle)]">
               {node.kind.procedure_id} · {node.kind.execution_time_ms}ms
             </span>
           </div>
@@ -302,7 +302,7 @@ export const OutputViewerWindow: React.FC = () => {
         <pre
           key={node.id}
           id={`out-node-${node.id}`}
-          className="overflow-x-auto rounded-sm border p-2.5 font-mono text-[11.5px]"
+          className="overflow-x-auto rounded-sm border p-2.5 font-mono text-[13px]"
           style={{
             borderColor: "var(--snv-border-subtle)",
             backgroundColor: "var(--snv-surface-muted)",
@@ -325,7 +325,7 @@ export const OutputViewerWindow: React.FC = () => {
       {/* Output Viewer Toolbar */}
       {uiPrefs.show_toolbar && (
         <div
-          className="flex h-8 shrink-0 items-center justify-between border-b px-2 text-[12px]"
+          className="no-print flex h-9 shrink-0 items-center justify-between border-b px-2 text-[13px]"
           style={{
             backgroundColor: "var(--snv-chrome-bg)",
             borderColor: "var(--snv-border)",
@@ -363,7 +363,7 @@ export const OutputViewerWindow: React.FC = () => {
               className="flex h-6 items-center gap-1 rounded-sm px-2 hover:bg-[var(--snv-chrome-hover)]"
             >
               <Download className="h-3.5 w-3.5 text-[#0F766E]" />
-              <span className="text-[11px] font-medium">Export...</span>
+              <span className="text-[12.5px] font-medium">Export...</span>
             </button>
 
             <div className="mx-1 h-4 w-px" style={{ backgroundColor: "var(--snv-border)" }} />
@@ -390,9 +390,9 @@ export const OutputViewerWindow: React.FC = () => {
               type="button"
               title="Copy Selected / Active Pivot Table as Rich APA HTML (MS Word)"
               onClick={() => void handleCopySelectedTable()}
-              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm px-1.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
             >
-              <Copy className="h-3.5 w-3.5 text-[#0F4C81]" />
+              <Copy className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
               <span>Copy APA</span>
             </button>
             <button
@@ -402,14 +402,14 @@ export const OutputViewerWindow: React.FC = () => {
               onClick={() => void handleDeleteNodes(selectedIds)}
               className="flex h-6 items-center rounded-sm px-1.5 hover:bg-[var(--snv-chrome-hover)] disabled:opacity-35"
             >
-              <Trash2 className="h-3.5 w-3.5 text-red-600" />
+              <Trash2 className="h-3.5 w-3.5 text-red-600 dark:text-red-400" />
             </button>
 
             <div className="mx-1 h-4 w-px" style={{ backgroundColor: "var(--snv-border)" }} />
 
             {/* Segmented Toggle: Classic Viewer | Workbook Mode */}
             <div
-              className="flex overflow-hidden rounded-sm border text-[11px]"
+              className="flex overflow-hidden rounded-sm border text-[12.5px]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <button
@@ -444,7 +444,7 @@ export const OutputViewerWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void loadSampleOutputDocument()}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
               title="Load rich sample APA output (Descriptives, 3D Crosstabs, ANOVA & Regression)"
             >
@@ -454,7 +454,7 @@ export const OutputViewerWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => setOmsModalOpen(true)}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
               title="Open Output Management System (OMS) Control Panel"
             >
@@ -464,7 +464,7 @@ export const OutputViewerWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void openWindow("syntax_editor")}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               <Code2 className="h-3.5 w-3.5 text-[#7C3AED]" />
@@ -473,10 +473,10 @@ export const OutputViewerWindow: React.FC = () => {
             <button
               type="button"
               onClick={() => void openWindow("data_editor")}
-              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex h-6 items-center gap-1 rounded-sm border px-2 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <Table2 className="h-3.5 w-3.5 text-[#0F4C81]" />
+              <Table2 className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
               <span>Data</span>
             </button>
           </div>
@@ -524,7 +524,7 @@ export const OutputViewerWindow: React.FC = () => {
                   {activeDoc?.title ?? "Output1"}
                   {activeDoc?.is_modified ? " *" : ""}
                 </h1>
-                <p className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+                <p className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
                   Active Dataset: <strong>{activeDataset?.name ?? "None"}</strong> (
                   {activeDataset?.row_count ?? 0} cases × {activeDataset?.var_count ?? 0} variables)
                   · Double-click any Pivot Table to open the Interactive Pivot Table Editor.

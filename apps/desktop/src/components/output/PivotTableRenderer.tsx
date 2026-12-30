@@ -96,7 +96,7 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
 
   if (!grid) {
     return (
-      <div className="p-2 text-[11px] text-[var(--snv-text-subtle)]">
+      <div className="p-2 text-[12.5px] text-[var(--snv-text-subtle)]">
         Rendering pivot table...
       </div>
     );
@@ -118,27 +118,27 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
       {/* Top Row: Title + Quick Action Bar */}
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
         <div
-          className={`text-[13px] ${isApa ? "font-serif font-bold italic" : "font-bold"}`}
-          style={{ color: isApa ? "var(--snv-text)" : "var(--snv-accent)" }}
+          className={`text-sm ${isApa ? "font-serif font-bold italic" : "font-bold"}`}
+          style={{ color: isApa ? "var(--snv-text)" : "var(--snv-accent-text)" }}
         >
           {grid.title}
         </div>
 
-        <div className="flex items-center gap-1 opacity-80 transition-opacity group-hover:opacity-100">
+        <div className="flex items-center gap-1 opacity-85 transition-opacity group-hover:opacity-100">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               void handleCopyApa();
             }}
-            className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+            className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
             title="Copy formatted APA table for MS Word / Google Docs"
           >
             {copiedMode === "apa" ? (
-              <Check className="h-3 w-3 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
             ) : (
-              <Copy className="h-3 w-3 text-[#0F4C81]" />
+              <Copy className="h-3.5 w-3.5 text-[var(--snv-accent-text)]" />
             )}
             <span>Copy APA</span>
           </button>
@@ -148,14 +148,14 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
               e.stopPropagation();
               void handleCopyLatex();
             }}
-            className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+            className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
             title="Copy publication-ready LaTeX booktabs snippet"
           >
             {copiedMode === "latex" ? (
-              <Check className="h-3 w-3 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
             ) : (
-              <FileCode2 className="h-3 w-3 text-[#7C3AED]" />
+              <FileCode2 className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
             )}
             <span>LaTeX</span>
           </button>
@@ -166,11 +166,11 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
                 e.stopPropagation();
                 onOpenEditor(nodeId, activeLayers);
               }}
-              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] font-medium hover:bg-[var(--snv-chrome-hover)]"
-              style={{ borderColor: "var(--snv-accent)", color: "var(--snv-accent)" }}
+              className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] font-medium hover:bg-[var(--snv-chrome-hover)]"
+              style={{ borderColor: "var(--snv-accent-text)", color: "var(--snv-accent-text)" }}
               title="Double-click table or click here to open Interactive Pivot Table Editor"
             >
-              <SlidersHorizontal className="h-3 w-3" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Edit Pivot</span>
             </button>
           )}
@@ -180,7 +180,7 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
       {/* Interactive Layer Selectors (for 3D+ tables) */}
       {grid.layer_selectors.length > 0 && (
         <div
-          className="mb-2 flex flex-wrap items-center gap-2 rounded-sm border px-2 py-1 text-[11px]"
+          className="mb-2 flex flex-wrap items-center gap-2 rounded-sm border px-2.5 py-1.5 text-[12.5px]"
           style={{
             backgroundColor: "var(--snv-surface-muted)",
             borderColor: "var(--snv-border-subtle)",
@@ -201,7 +201,7 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
                   });
                 }}
                 onClick={(e) => e.stopPropagation()}
-                className="rounded-sm border px-1.5 py-0.5 text-[11px]"
+                className="rounded-sm border px-1.5 py-0.5 text-[12.5px]"
                 style={{
                   backgroundColor: "var(--snv-surface)",
                   borderColor: "var(--snv-border)",
@@ -222,7 +222,7 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
       <div className="overflow-x-auto">
         <table
           className={`min-w-[360px] border-collapse ${isApa ? "font-serif" : "font-sans"} ${
-            isCompact ? "text-[11px]" : "text-[12px]"
+            isCompact ? "text-xs" : "text-[13px]"
           }`}
           style={{
             borderTop: isApa ? "2px solid currentColor" : "1px solid var(--snv-border)",
@@ -322,7 +322,7 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
                   >
                     {dc.formatted_text}
                     {dc.footnote_refs.length > 0 && (
-                      <sup className="ml-0.5 text-[9.5px] font-semibold">
+                      <sup className="ml-0.5 text-[13px] font-semibold">
                         {dc.footnote_refs.join(",")}
                       </sup>
                     )}
@@ -336,12 +336,12 @@ export const PivotTableRenderer: React.FC<PivotTableRendererProps> = ({
 
       {/* APA Caption & Footnotes */}
       {grid.caption && (
-        <div className="mt-1.5 text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+        <div className="mt-1.5 text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
           <em>Note.</em> {grid.caption}
         </div>
       )}
       {grid.footnotes.length > 0 && (
-        <div className="mt-1 space-y-0.5 text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
+        <div className="mt-1 space-y-0.5 text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
           {grid.footnotes.map(([k, v]) => (
             <div key={k}>
               <sup className="mr-1 font-semibold">{k}</sup>

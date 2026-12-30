@@ -75,9 +75,9 @@ export const SortCasesDialog: React.FC = () => {
         />
         {selected.length > 0 && (
           <div className="space-y-1 rounded-sm border p-2" style={{ borderColor: "var(--snv-border)" }}>
-            <div className="text-[11px] font-semibold">Sort Order per Variable:</div>
+            <div className="text-[12.5px] font-semibold">Sort Order per Variable:</div>
             {selected.map((v) => (
-              <div key={v} className="flex items-center justify-between text-[11.5px]">
+              <div key={v} className="flex items-center justify-between text-[13px]">
                 <span className="font-medium">{v}</span>
                 <div className="flex items-center gap-3">
                   <label className="flex items-center gap-1">

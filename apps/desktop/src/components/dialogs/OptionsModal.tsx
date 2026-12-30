@@ -97,12 +97,12 @@ export const OptionsModal: React.FC = () => {
 
         <div className="space-y-4 p-4 text-[12px]">
           <section className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
+            <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
               Appearance & Layout
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <label className="space-y-1">
-                <span className="block text-[11px] text-[var(--snv-text-muted)]">UI Theme</span>
+                <span className="block text-[12.5px] text-[var(--snv-text-muted)]">UI Theme</span>
                 <select
                   value={theme}
                   onChange={(e) => setTheme(e.target.value as AppTheme)}
@@ -118,7 +118,7 @@ export const OptionsModal: React.FC = () => {
               </label>
 
               <label className="space-y-1">
-                <span className="block text-[11px] text-[var(--snv-text-muted)]">
+                <span className="block text-[12.5px] text-[var(--snv-text-muted)]">
                   Output Viewer Mode
                 </span>
                 <select
@@ -138,7 +138,7 @@ export const OptionsModal: React.FC = () => {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
+            <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
               Data Editor Display
             </h3>
             <div
@@ -184,11 +184,11 @@ export const OptionsModal: React.FC = () => {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
+            <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
               Diagnostics & Logs
             </h3>
             <div
-              className="flex items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-[11px]"
+              className="flex items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-[12.5px]"
               style={{
                 backgroundColor: "var(--snv-surface-muted)",
                 borderColor: "var(--snv-border-subtle)",
@@ -196,7 +196,7 @@ export const OptionsModal: React.FC = () => {
             >
               <div className="min-w-0">
                 <div className="font-medium">Application Log Directory</div>
-                <div className="truncate font-mono text-[10.5px] text-[var(--snv-text-subtle)]">
+                <div className="truncate font-mono text-xs text-[var(--snv-text-subtle)]">
                   {logInfo?.log_dir ?? "Local app data logs"}
                 </div>
               </div>
@@ -223,7 +223,7 @@ export const OptionsModal: React.FC = () => {
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="rounded-sm border px-3 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+            className="rounded-sm border px-3 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
           >
             Reset Defaults
@@ -232,7 +232,7 @@ export const OptionsModal: React.FC = () => {
             <button
               type="button"
               onClick={closeDialog}
-              className="rounded-sm border px-3 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+              className="rounded-sm border px-3 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
               Cancel
@@ -241,7 +241,7 @@ export const OptionsModal: React.FC = () => {
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="rounded-sm px-4 py-1 text-[11.5px] font-medium text-white disabled:opacity-50"
+              className="rounded-sm px-4 py-1 text-[13px] font-medium text-white disabled:opacity-50"
               style={{ backgroundColor: "var(--snv-accent)" }}
             >
               {saving ? "Saving..." : "OK"}

@@ -135,7 +135,7 @@ export const CrosstabsDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Statistics</span>
+            <span className="text-[12.5px] font-semibold">Statistics</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
@@ -179,7 +179,7 @@ export const CrosstabsDialog: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Cells Display</span>
+            <span className="text-[12.5px] font-semibold">Cells Display</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"

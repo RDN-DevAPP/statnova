@@ -114,7 +114,7 @@ export const FrequenciesDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold">Tables & Percentiles</span>
+            <span className="text-[12.5px] font-semibold">Tables & Percentiles</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
@@ -131,14 +131,14 @@ export const FrequenciesDialog: React.FC = () => {
               />
               <span>Quartiles (25th, 50th, 75th)</span>
             </label>
-            <label className="flex flex-col gap-0.5 text-[11px]">
+            <label className="flex flex-col gap-0.5 text-[12.5px]">
               <span>Custom Percentiles (pisah koma, misal: 10, 90):</span>
               <input
                 type="text"
                 value={customPcts}
                 onChange={(e) => setCustomPcts(e.target.value)}
                 placeholder="10, 90"
-                className="h-6 rounded-sm border px-1.5 text-[11.5px]"
+                className="h-6 rounded-sm border px-1.5 text-[13px]"
                 style={{
                   backgroundColor: "var(--snv-surface)",
                   borderColor: "var(--snv-border)",
@@ -148,7 +148,7 @@ export const FrequenciesDialog: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold">Charts</span>
+            <span className="text-[12.5px] font-semibold">Charts</span>
             {(
               [
                 ["none", "None"],

@@ -22,7 +22,7 @@ export const StatusBar: React.FC = () => {
 
   return (
     <div
-      className="flex h-6 shrink-0 items-center justify-between border-t px-2 text-[11px]"
+      className="flex h-7 shrink-0 items-center justify-between border-t px-2.5 text-xs"
       style={{
         backgroundColor: "var(--snv-status-bg)",
         borderColor: "var(--snv-border)",
@@ -49,7 +49,7 @@ export const StatusBar: React.FC = () => {
           onClick={() => openDialog("weight_cases")}
           className="px-2 hover:underline"
           style={{
-            color: weightActive ? "var(--snv-accent)" : undefined,
+            color: weightActive ? "var(--snv-accent-text)" : undefined,
             fontWeight: weightActive ? 600 : 400,
           }}
           title="Klik untuk membuka Weight Cases"
@@ -61,7 +61,7 @@ export const StatusBar: React.FC = () => {
           onClick={() => openDialog("select_cases")}
           className="px-2 hover:underline"
           style={{
-            color: filterActive ? "var(--snv-accent)" : undefined,
+            color: filterActive ? "var(--snv-accent-text)" : undefined,
             fontWeight: filterActive ? 600 : 400,
           }}
           title="Klik untuk membuka Select Cases"
@@ -73,7 +73,7 @@ export const StatusBar: React.FC = () => {
           onClick={() => openDialog("split_file")}
           className="pl-2 hover:underline"
           style={{
-            color: splitActive ? "var(--snv-accent)" : undefined,
+            color: splitActive ? "var(--snv-accent-text)" : undefined,
             fontWeight: splitActive ? 600 : 400,
           }}
           title="Klik untuk membuka Split File"

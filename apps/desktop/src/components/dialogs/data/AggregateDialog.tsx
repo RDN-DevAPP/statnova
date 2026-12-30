@@ -125,7 +125,7 @@ export const AggregateDialog: React.FC = () => {
         />
 
         <div className="space-y-2 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
-          <div className="text-[11px] font-semibold">Summaries of Variable(s)</div>
+          <div className="text-[12.5px] font-semibold">Summaries of Variable(s)</div>
           <div className="grid grid-cols-12 items-end gap-2">
             <select
               value={srcVar || variableList[0]?.name || ""}
@@ -180,19 +180,19 @@ export const AggregateDialog: React.FC = () => {
             style={{ backgroundColor: "var(--snv-surface-muted)", borderColor: "var(--snv-border)" }}
           >
             {specs.length === 0 ? (
-              <div className="px-2 py-1 text-[11px] italic" style={{ color: "var(--snv-text-subtle)" }}>
+              <div className="px-2 py-1 text-[12.5px] italic" style={{ color: "var(--snv-text-subtle)" }}>
                 Belum ada variabel agregasi ditambahkan
               </div>
             ) : (
               specs.map((s, idx) => (
-                <div key={idx} className="flex items-center justify-between px-2 py-0.5 font-mono-code text-[11px]">
+                <div key={idx} className="flex items-center justify-between px-2 py-0.5 font-mono-code text-[12.5px]">
                   <span>
                     {s.target_variable} = {s.func.kind.toUpperCase()}({s.source_variable})
                   </span>
                   <button
                     type="button"
                     onClick={() => setSpecs((p) => p.filter((_, i) => i !== idx))}
-                    className="text-red-600"
+                    className="text-red-600 dark:text-red-400"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>

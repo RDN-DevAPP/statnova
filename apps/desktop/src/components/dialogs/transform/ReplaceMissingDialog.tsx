@@ -108,7 +108,7 @@ export const ReplaceMissingDialog: React.FC = () => {
 
         <div className="grid grid-cols-12 items-end gap-3">
           <label className="col-span-7 flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Method:
             </span>
             <select
@@ -127,7 +127,7 @@ export const ReplaceMissingDialog: React.FC = () => {
 
           {(methodKind === "mean_of_nearby_points" || methodKind === "median_of_nearby_points") && (
             <div className="col-span-5 flex items-center gap-2">
-              <label className="flex items-center gap-1 text-[11px]">
+              <label className="flex items-center gap-1 text-[12.5px]">
                 <input
                   type="checkbox"
                   checked={useAllSpan}

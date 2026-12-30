@@ -1024,7 +1024,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   return (
     <div
       ref={barRef}
-      className="no-print relative z-40 flex h-7 shrink-0 items-center border-b px-1 text-[12px]"
+      className="no-print relative z-40 flex h-8 shrink-0 items-center border-b px-1.5 text-[13px]"
       style={{
         backgroundColor: "var(--snv-chrome-bg)",
         borderColor: "var(--snv-border)",
@@ -1037,10 +1037,10 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           <div key={menu.id} className="relative">
             <button
               type="button"
-              className="rounded-sm px-2 py-0.5 text-[12px] font-normal transition-colors"
+              className="rounded-sm px-2.5 py-1 text-[13px] font-medium transition-colors"
               style={{
                 backgroundColor: isOpen ? "var(--snv-chrome-active)" : "transparent",
-                color: isOpen ? "var(--snv-accent)" : "var(--snv-text)",
+                color: isOpen ? "var(--snv-accent-text)" : "var(--snv-text)",
               }}
               onClick={() => setOpenMenuId(isOpen ? null : menu.id)}
               onMouseEnter={() => {
@@ -1092,7 +1092,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
 
   return (
     <div
-      className="absolute left-0 top-full z-50 mt-0.5 min-w-[235px] max-h-[82vh] overflow-visible rounded-sm border py-1"
+      className="absolute left-0 top-full z-50 mt-0.5 min-w-[250px] max-h-[82vh] overflow-visible rounded-sm border py-1"
       style={{
         backgroundColor: "var(--snv-surface)",
         borderColor: "var(--snv-border)",
@@ -1129,7 +1129,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
             <button
               type="button"
               disabled={disabled}
-              className="flex w-full items-center justify-between gap-4 px-2 py-1 text-left text-[12px] hover:bg-[var(--snv-chrome-active)] disabled:opacity-45 disabled:hover:bg-transparent"
+              className="flex w-full items-center justify-between gap-4 px-2.5 py-1.5 text-left text-[13px] hover:bg-[var(--snv-chrome-active)] disabled:opacity-45 disabled:hover:bg-transparent"
               style={{ color: "var(--snv-text)" }}
               onClick={() => {
                 if (!hasChildren && !disabled) {
@@ -1137,15 +1137,15 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                 }
               }}
             >
-              <span className="flex items-center gap-1.5 truncate">
-                <span className="inline-flex w-3.5 shrink-0 items-center justify-center text-[var(--snv-accent)]">
-                  {checked && <Check className="h-3 w-3" />}
+              <span className="flex items-center gap-2 truncate">
+                <span className="inline-flex w-4 shrink-0 items-center justify-center text-[var(--snv-accent-text)]">
+                  {checked && <Check className="h-3.5 w-3.5" />}
                 </span>
                 <span className="truncate">{item.label}</span>
               </span>
-              <span className="flex shrink-0 items-center gap-1 text-[11px] text-[var(--snv-text-subtle)]">
+              <span className="flex shrink-0 items-center gap-1 text-xs text-[var(--snv-text-subtle)]">
                 {item.shortcut && <span>{item.shortcut}</span>}
-                {hasChildren && <ChevronRight className="h-3 w-3" />}
+                {hasChildren && <ChevronRight className="h-3.5 w-3.5" />}
               </span>
             </button>
 
@@ -1227,7 +1227,7 @@ const SubMenuItem: React.FC<SubMenuItemProps> = ({
           </span>
           <span className="truncate">{item.label}</span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-[11px] text-[var(--snv-text-subtle)]">
+        <span className="flex shrink-0 items-center gap-1 text-[12.5px] text-[var(--snv-text-subtle)]">
           {item.shortcut && <span>{item.shortcut}</span>}
           {hasChildren && <ChevronRight className="h-3 w-3" />}
         </span>
@@ -1264,7 +1264,7 @@ const SubMenuItem: React.FC<SubMenuItemProps> = ({
                   <span className="truncate">{g.label}</span>
                 </span>
                 {g.shortcut && (
-                  <span className="text-[11px] text-[var(--snv-text-subtle)]">{g.shortcut}</span>
+                  <span className="text-[12.5px] text-[var(--snv-text-subtle)]">{g.shortcut}</span>
                 )}
               </button>
             ),

@@ -176,11 +176,11 @@ const ValueLabelCellEditor = React.forwardRef<unknown, ValueLabelEditorParams>(
                   setText(nextVal);
                   stopEditing();
                 }}
-                className="flex w-full items-center justify-between gap-2 px-2 py-1 text-left text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex w-full items-center justify-between gap-2 px-2 py-1 text-left text-[13px] hover:bg-[var(--snv-chrome-hover)]"
               >
                 <span className="truncate font-medium">{entry.label}</span>
                 <span
-                  className="font-mono-code text-[11px]"
+                  className="font-mono-code text-[12.5px]"
                   style={{ color: "var(--snv-text-subtle)" }}
                 >
                   {String(entry.key.value)}
@@ -239,10 +239,10 @@ export const DataViewGrid: React.FC = () => {
   const gridTheme = useMemo(() => {
     const scheme = uiPrefs.theme === "modern_dark" ? colorSchemeDark : colorSchemeLight;
     return themeQuartz.withPart(scheme).withParams({
-      headerHeight: 28,
-      rowHeight: 24,
-      cellHorizontalPadding: 6,
-      fontSize: 12,
+      headerHeight: 34,
+      rowHeight: 30,
+      cellHorizontalPadding: 8,
+      fontSize: 13.5,
       borderRadius: 0,
       wrapperBorderRadius: 0,
       columnBorder: uiPrefs.show_gridlines,
@@ -278,7 +278,7 @@ export const DataViewGrid: React.FC = () => {
         suppressMovable: true,
         lockPosition: "left",
         resizable: false,
-        cellClass: "select-none font-mono-code text-[11px] text-right",
+        cellClass: "select-none font-mono-code text-[12.5px] text-right",
         cellStyle: (params): CellStyle => {
           const rowIdx = params.node?.rowIndex ?? -1;
           const isSelected = rowIdx >= 0 && selectedRowsSetRef.current.has(rowIdx);
@@ -681,7 +681,7 @@ export const DataViewGrid: React.FC = () => {
                   setContextMenu(null);
                   void deleteCases(targets);
                 }}
-                className="flex w-full px-3 py-1.5 text-left text-red-600 hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
+                className="flex w-full px-3 py-1.5 text-left text-red-600 dark:text-red-400 hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
               >
                 Clear / Delete Case(s) ({selectedCaseRows.length})
               </button>
@@ -707,7 +707,7 @@ export const DataViewGrid: React.FC = () => {
                   setContextMenu(null);
                   void deleteVariable(name);
                 }}
-                className="flex w-full px-3 py-1.5 text-left text-red-600 hover:bg-[var(--snv-chrome-hover)]"
+                className="flex w-full px-3 py-1.5 text-left text-red-600 dark:text-red-400 hover:bg-[var(--snv-chrome-hover)]"
               >
                 Clear / Delete Variable '{contextMenu.varName}'
               </button>

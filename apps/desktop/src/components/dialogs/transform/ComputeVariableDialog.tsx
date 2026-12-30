@@ -153,7 +153,7 @@ export const ComputeVariableDialog: React.FC = () => {
         {/* Left column: Target Variable + Variable list */}
         <div className="col-span-4 flex flex-col gap-2">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Target Variable:
             </span>
             <input
@@ -170,7 +170,7 @@ export const ComputeVariableDialog: React.FC = () => {
             <select
               value={targetKind}
               onChange={(e) => setTargetKind(e.target.value as "numeric" | "string")}
-              className="h-6 rounded-sm border px-1.5 text-[11px]"
+              className="h-6 rounded-sm border px-1.5 text-[12.5px]"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             >
               <option value="numeric">Type: Numeric</option>
@@ -184,7 +184,7 @@ export const ComputeVariableDialog: React.FC = () => {
                 value={stringWidth}
                 onChange={(e) => setStringWidth(Number(e.target.value))}
                 placeholder="Width"
-                className="h-6 rounded-sm border px-1.5 text-[11px]"
+                className="h-6 rounded-sm border px-1.5 text-[12.5px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             ) : (
@@ -193,13 +193,13 @@ export const ComputeVariableDialog: React.FC = () => {
                 value={targetLabel}
                 onChange={(e) => setTargetLabel(e.target.value)}
                 placeholder="Label (opsional)"
-                className="h-6 rounded-sm border px-1.5 text-[11px]"
+                className="h-6 rounded-sm border px-1.5 text-[12.5px]"
                 style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
               />
             )}
           </div>
 
-          <span className="mt-1 text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+          <span className="mt-1 text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
             Klik ganda variabel untuk menyisipkan:
           </span>
           <div
@@ -211,7 +211,7 @@ export const ComputeVariableDialog: React.FC = () => {
                 key={v.name}
                 type="button"
                 onDoubleClick={() => insertAtCursor(v.name)}
-                className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[11.5px] hover:bg-[var(--snv-chrome-active)]"
+                className="flex w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[13px] hover:bg-[var(--snv-chrome-active)]"
               >
                 <MeasureIcon measure={v.measure} varType={v.var_type} size={12} />
                 <span className="truncate font-medium">{v.name}</span>
@@ -223,13 +223,13 @@ export const ComputeVariableDialog: React.FC = () => {
         {/* Right column: Expression Editor + Keypad + Functions + IF */}
         <div className="col-span-8 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+            <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
               Numeric / String Expression:
             </span>
             {expression.trim() && (
               <span
-                className={`flex items-center gap-1 text-[11px] ${
-                  liveValid.ok ? "text-emerald-600" : "text-red-600"
+                className={`flex items-center gap-1 text-[12.5px] ${
+                  liveValid.ok ? "text-emerald-600" : "text-red-600 dark:text-red-400"
                 }`}
               >
                 {liveValid.ok ? (
@@ -261,7 +261,7 @@ export const ComputeVariableDialog: React.FC = () => {
                 key={op}
                 type="button"
                 onClick={() => insertAtCursor(` ${op} `)}
-                className="min-w-[30px] rounded-sm border px-1.5 py-0.5 font-mono-code text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="min-w-[30px] rounded-sm border px-1.5 py-0.5 font-mono-code text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-chrome-bg)" }}
               >
                 {op}
@@ -272,7 +272,7 @@ export const ComputeVariableDialog: React.FC = () => {
           {/* Function Group & Functions */}
           <div className="grid grid-cols-2 gap-2">
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Function Group:
               </span>
               <div
@@ -284,7 +284,7 @@ export const ComputeVariableDialog: React.FC = () => {
                     key={g}
                     type="button"
                     onClick={() => setFnGroup(g)}
-                    className="block w-full rounded-sm px-2 py-0.5 text-left text-[11.5px]"
+                    className="block w-full rounded-sm px-2 py-0.5 text-left text-[13px]"
                     style={{
                       backgroundColor: fnGroup === g ? "var(--snv-chrome-active)" : "transparent",
                     }}
@@ -296,7 +296,7 @@ export const ComputeVariableDialog: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
+              <span className="text-[12.5px] font-medium" style={{ color: "var(--snv-text-muted)" }}>
                 Functions (klik ganda sisipkan):
               </span>
               <div
@@ -308,7 +308,7 @@ export const ComputeVariableDialog: React.FC = () => {
                     key={fn}
                     type="button"
                     onDoubleClick={() => insertAtCursor(fn)}
-                    className="block w-full rounded-sm px-2 py-0.5 text-left font-mono-code text-[11px] hover:bg-[var(--snv-chrome-active)]"
+                    className="block w-full rounded-sm px-2 py-0.5 text-left font-mono-code text-[12.5px] hover:bg-[var(--snv-chrome-active)]"
                   >
                     {fn}
                   </button>
@@ -319,7 +319,7 @@ export const ComputeVariableDialog: React.FC = () => {
 
           {/* Optional IF condition & Seed */}
           <div className="grid grid-cols-12 items-center gap-2 pt-1">
-            <label className="col-span-3 flex cursor-pointer items-center gap-1.5 text-[11.5px]">
+            <label className="col-span-3 flex cursor-pointer items-center gap-1.5 text-[13px]">
               <input
                 type="checkbox"
                 checked={ifEnabled}
@@ -333,7 +333,7 @@ export const ComputeVariableDialog: React.FC = () => {
               value={ifCondition}
               onChange={(e) => setIfCondition(e.target.value)}
               placeholder="mis. gender = 1 AND usia >= 20"
-              className="col-span-6 h-6 rounded-sm border px-2 font-mono-code text-[11.5px] disabled:opacity-45"
+              className="col-span-6 h-6 rounded-sm border px-2 font-mono-code text-[13px] disabled:opacity-45"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
             <input
@@ -341,7 +341,7 @@ export const ComputeVariableDialog: React.FC = () => {
               value={seedText}
               onChange={(e) => setSeedText(e.target.value)}
               placeholder="Seed (opsional)"
-              className="col-span-3 h-6 rounded-sm border px-2 text-[11.5px]"
+              className="col-span-3 h-6 rounded-sm border px-2 text-[13px]"
               style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
             />
           </div>

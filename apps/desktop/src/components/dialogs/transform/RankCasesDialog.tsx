@@ -144,7 +144,7 @@ export const RankCasesDialog: React.FC = () => {
 
         <div className="grid grid-cols-2 gap-3 rounded-sm border p-2.5" style={{ borderColor: "var(--snv-border)" }}>
           <div className="space-y-1.5">
-            <div className="text-[11px] font-semibold">Rank Types</div>
+            <div className="text-[12.5px] font-semibold">Rank Types</div>
             <label className="flex items-center gap-1.5">
               <input type="checkbox" checked={wantRank} onChange={(e) => setWantRank(e.target.checked)} />
               <span>Rank</span>
@@ -193,7 +193,7 @@ export const RankCasesDialog: React.FC = () => {
 
           <div className="space-y-2.5">
             <div>
-              <div className="mb-1 text-[11px] font-semibold">Assign Rank 1 to:</div>
+              <div className="mb-1 text-[12.5px] font-semibold">Assign Rank 1 to:</div>
               <label className="flex items-center gap-1.5">
                 <input
                   type="radio"
@@ -213,7 +213,7 @@ export const RankCasesDialog: React.FC = () => {
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold">Rank Assigned to Ties:</span>
+              <span className="text-[12.5px] font-semibold">Rank Assigned to Ties:</span>
               <select
                 value={ties}
                 onChange={(e) => setTies(e.target.value as TieMethod)}
@@ -228,7 +228,7 @@ export const RankCasesDialog: React.FC = () => {
             </label>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold">Proportion Estimation Formula:</span>
+              <span className="text-[12.5px] font-semibold">Proportion Estimation Formula:</span>
               <select
                 value={formula}
                 onChange={(e) => setFormula(e.target.value as ProportionFormula)}

@@ -153,7 +153,7 @@ export const QualityControlDialog: React.FC = () => {
             style={{ borderColor: "var(--snv-border)" }}
           >
             <div className="flex flex-col gap-1.5">
-              <label className="flex flex-col gap-0.5 text-[11px]">
+              <label className="flex flex-col gap-0.5 text-[12.5px]">
                 <span className="font-semibold">Chart Type:</span>
                 <select
                   value={chartType}
@@ -175,7 +175,7 @@ export const QualityControlDialog: React.FC = () => {
               </label>
 
               {(chartType === "xbar_r" || chartType === "xbar_s") && subgroupVar.length === 0 && (
-                <label className="flex items-center gap-2 text-[11px]">
+                <label className="flex items-center gap-2 text-[12.5px]">
                   <span>Fixed Subgroup Size (2–25):</span>
                   <input
                     type="number"
@@ -194,7 +194,7 @@ export const QualityControlDialog: React.FC = () => {
 
               {(chartType === "p" || chartType === "np" || chartType === "u") &&
                 sampleSizeVar.length === 0 && (
-                  <label className="flex items-center gap-2 text-[11px]">
+                  <label className="flex items-center gap-2 text-[12.5px]">
                     <span>Constant Sample Size:</span>
                     <input
                       type="number"
@@ -212,11 +212,11 @@ export const QualityControlDialog: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-semibold">
+              <span className="text-[12.5px] font-semibold">
                 Specification Limits (Optional Cp / Cpk)
               </span>
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex flex-col gap-0.5 text-[11px]">
+                <label className="flex flex-col gap-0.5 text-[12.5px]">
                   <span>LSL:</span>
                   <input
                     type="number"
@@ -231,7 +231,7 @@ export const QualityControlDialog: React.FC = () => {
                     }}
                   />
                 </label>
-                <label className="flex flex-col gap-0.5 text-[11px]">
+                <label className="flex flex-col gap-0.5 text-[12.5px]">
                   <span>USL:</span>
                   <input
                     type="number"
@@ -274,7 +274,7 @@ export const QualityControlDialog: React.FC = () => {
             ]}
           />
           <label
-            className="flex items-center gap-2 rounded-sm border p-2.5 text-[11.5px]"
+            className="flex items-center gap-2 rounded-sm border p-2.5 text-[13px]"
             style={{ borderColor: "var(--snv-border)" }}
           >
             <span>Group categories below (%) into &quot;Other&quot; (0 = off):</span>

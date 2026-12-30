@@ -225,7 +225,7 @@ export const TTestDialog: React.FC = () => {
               className="flex flex-col gap-2 rounded-sm border p-2.5"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <span className="text-[11px] font-semibold">Define Groups</span>
+              <span className="text-[12.5px] font-semibold">Define Groups</span>
               <div className="flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-1.5">
                   <input
@@ -304,7 +304,7 @@ export const TTestDialog: React.FC = () => {
         {isPaired && (
           <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-1 flex-col gap-0.5 text-[11px]">
+              <label className="flex flex-1 flex-col gap-0.5 text-[12.5px]">
                 <span>Variable 1 (Pre):</span>
                 <select
                   value={pairLeft}
@@ -323,7 +323,7 @@ export const TTestDialog: React.FC = () => {
                   ))}
                 </select>
               </label>
-              <label className="flex flex-1 flex-col gap-0.5 text-[11px]">
+              <label className="flex flex-1 flex-col gap-0.5 text-[12.5px]">
                 <span>Variable 2 (Post):</span>
                 <select
                   value={pairRight}
@@ -346,7 +346,7 @@ export const TTestDialog: React.FC = () => {
                 type="button"
                 disabled={!pairLeft || !pairRight || pairLeft === pairRight}
                 onClick={handleAddPair}
-                className="flex h-7 items-center gap-1 rounded-sm border px-2.5 text-[11.5px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
+                className="flex h-7 items-center gap-1 rounded-sm border px-2.5 text-[13px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-40"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ export const TTestDialog: React.FC = () => {
               }}
             >
               {pairs.length === 0 ? (
-                <div className="text-[11px] italic" style={{ color: "var(--snv-text-subtle)" }}>
+                <div className="text-[12.5px] italic" style={{ color: "var(--snv-text-subtle)" }}>
                   Tambahkan minimal 1 pasangan variabel (Variable 1 — Variable 2).
                 </div>
               ) : (
@@ -378,7 +378,7 @@ export const TTestDialog: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setPairs((prev) => prev.filter((_, i) => i !== idx))}
-                      className="rounded-sm p-0.5 text-red-600 hover:bg-[var(--snv-chrome-hover)]"
+                      className="rounded-sm p-0.5 text-red-600 dark:text-red-400 hover:bg-[var(--snv-chrome-hover)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

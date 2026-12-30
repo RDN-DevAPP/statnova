@@ -133,7 +133,7 @@ export const OmsControlPanelModal: React.FC = () => {
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-[12px]">
-          <p className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+          <p className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
             Tangkap otomatis tabel & output dari eksekusi sintaks/prosedur dan rutekan langsung ke
             file <code>.docx</code>, <code>.xlsx</code>, <code>.pdf</code>, <code>.html</code>,
             atau <code>.tex</code>.
@@ -147,37 +147,37 @@ export const OmsControlPanelModal: React.FC = () => {
               borderColor: "var(--snv-border)",
             }}
           >
-            <div className="text-[11px] font-semibold">Add OMS Routing Rule</div>
+            <div className="text-[12.5px] font-semibold">Add OMS Routing Rule</div>
             <div className="grid grid-cols-3 gap-2">
               <label>
-                <span className="mb-0.5 block text-[10.5px]">Rule Name</span>
+                <span className="mb-0.5 block text-xs">Rule Name</span>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                  className="w-full rounded-sm border px-2 py-1 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
               </label>
               <label>
-                <span className="mb-0.5 block text-[10.5px]">Command Filter (kosong=semua)</span>
+                <span className="mb-0.5 block text-xs">Command Filter (kosong=semua)</span>
                 <input
                   type="text"
                   value={commandsText}
                   onChange={(e) => setCommandsText(e.target.value)}
                   placeholder="DESCRIPTIVES, REGRESSION"
-                  className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                  className="w-full rounded-sm border px-2 py-1 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
               </label>
               <label>
-                <span className="mb-0.5 block text-[10.5px]">Subtype Filter</span>
+                <span className="mb-0.5 block text-xs">Subtype Filter</span>
                 <input
                   type="text"
                   value={subtypesText}
                   onChange={(e) => setSubtypesText(e.target.value)}
                   placeholder="PivotTable, Notes, TextBlock"
-                  className="w-full rounded-sm border px-2 py-1 text-[11.5px]"
+                  className="w-full rounded-sm border px-2 py-1 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 />
               </label>
@@ -185,11 +185,11 @@ export const OmsControlPanelModal: React.FC = () => {
 
             <div className="grid grid-cols-12 items-end gap-2">
               <label className="col-span-3">
-                <span className="mb-0.5 block text-[10.5px]">Format</span>
+                <span className="mb-0.5 block text-xs">Format</span>
                 <select
                   value={format}
                   onChange={(e) => setFormat(e.target.value as ExportFormat)}
-                  className="w-full rounded-sm border px-1.5 py-1 text-[11.5px]"
+                  className="w-full rounded-sm border px-1.5 py-1 text-[13px]"
                   style={{ backgroundColor: "var(--snv-surface)", borderColor: "var(--snv-border)" }}
                 >
                   <option value="docx">Word (.docx)</option>
@@ -202,14 +202,14 @@ export const OmsControlPanelModal: React.FC = () => {
                 </select>
               </label>
               <label className="col-span-7">
-                <span className="mb-0.5 block text-[10.5px]">Destination File</span>
+                <span className="mb-0.5 block text-xs">Destination File</span>
                 <div className="flex gap-1">
                   <input
                     type="text"
                     value={destPath}
                     onChange={(e) => setDestPath(e.target.value)}
                     placeholder="Path tujuan file output..."
-                    className="flex-1 rounded-sm border px-2 py-1 font-mono text-[11px]"
+                    className="flex-1 rounded-sm border px-2 py-1 font-mono text-[12.5px]"
                     style={{
                       backgroundColor: "var(--snv-surface)",
                       borderColor: "var(--snv-border)",
@@ -218,7 +218,7 @@ export const OmsControlPanelModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => void handleBrowse()}
-                    className="rounded-sm border px-2 py-1 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                    className="rounded-sm border px-2 py-1 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                     style={{ borderColor: "var(--snv-border)" }}
                   >
                     Browse
@@ -230,7 +230,7 @@ export const OmsControlPanelModal: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleAddRule()}
-                  className="flex w-full items-center justify-center gap-1 rounded-sm px-2 py-1 text-[11.5px] font-medium text-white"
+                  className="flex w-full items-center justify-center gap-1 rounded-sm px-2 py-1 text-[13px] font-medium text-white"
                   style={{ backgroundColor: "var(--snv-accent)" }}
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export const OmsControlPanelModal: React.FC = () => {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[11px]">
+            <label className="flex items-center gap-2 text-[12.5px]">
               <input
                 type="checkbox"
                 checked={excludeViewer}
@@ -251,9 +251,9 @@ export const OmsControlPanelModal: React.FC = () => {
 
           {/* Active Rules Table */}
           <div>
-            <div className="mb-1 text-[11px] font-semibold">Active OMS Requests ({rules.length})</div>
+            <div className="mb-1 text-[12.5px] font-semibold">Active OMS Requests ({rules.length})</div>
             <div className="overflow-x-auto rounded-sm border" style={{ borderColor: "var(--snv-border)" }}>
-              <table className="w-full border-collapse text-[11px]">
+              <table className="w-full border-collapse text-[12.5px]">
                 <thead>
                   <tr style={{ backgroundColor: "var(--snv-header-bg)" }}>
                     <th className="border-b px-2 py-1 text-left" style={{ borderColor: "var(--snv-border)" }}>
@@ -292,12 +292,12 @@ export const OmsControlPanelModal: React.FC = () => {
                         </td>
                         <td className="px-2 py-1">
                           <div className="font-semibold">{rule.name}</div>
-                          <div className="text-[10px] text-[var(--snv-text-muted)]">
+                          <div className="text-xs text-[var(--snv-text-muted)]">
                             Cmd: {rule.command_filter.length ? rule.command_filter.join(", ") : "ALL"} ·
                             Sub: {rule.subtype_filter.length ? rule.subtype_filter.join(", ") : "ALL"}
                           </div>
                         </td>
-                        <td className="max-w-[220px] truncate px-2 py-1 font-mono text-[10.5px]">
+                        <td className="max-w-[220px] truncate px-2 py-1 font-mono text-xs">
                           [{rule.destination_format.toUpperCase()}] {rule.destination_path}
                         </td>
                         <td className="px-2 py-1 text-right font-mono">{buffered_count}</td>
@@ -305,7 +305,7 @@ export const OmsControlPanelModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => void handleDelete(rule.id)}
-                            className="text-red-600 hover:underline"
+                            className="text-red-600 dark:text-red-400 hover:underline"
                           >
                             <Trash2 className="inline h-3.5 w-3.5" />
                           </button>
@@ -319,13 +319,13 @@ export const OmsControlPanelModal: React.FC = () => {
           </div>
 
           {error && (
-            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[13px] text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
               {error}
             </div>
           )}
 
           {flushReports.length > 0 && (
-            <div className="space-y-1 rounded-sm border border-emerald-400 bg-emerald-50 p-2 text-[11px] text-emerald-900">
+            <div className="space-y-1 rounded-sm border border-emerald-400 bg-emerald-50 p-2 text-[12.5px] text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200">
               {flushReports.map((r) => (
                 <div key={r.rule_id} className="flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />

@@ -67,7 +67,7 @@ export const CustomTablesDialog: React.FC = () => {
       helpText="Gunakan '+' untuk stacking dan '>' untuk nesting (misal: wilayah > gender). Mendukung Totals dan uji Z perbandingan kolom (A/B/C)."
     >
       <div className="space-y-3 text-xs">
-        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="text-[12.5px] text-slate-600 dark:text-slate-400">
           Variabel tersedia:{" "}
           <span className="font-mono">{variables.map((v) => v.name).join(", ") || "(kosong)"}</span>
         </div>

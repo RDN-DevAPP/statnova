@@ -41,7 +41,7 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
   okDisabled = false,
   busy = false,
   error = null,
-  maxWidthClass = "max-w-[680px]",
+  maxWidthClass = "max-w-[740px]",
   children,
 }) => {
   const pushToast = useAppStore((s) => s.pushToast);
@@ -106,7 +106,7 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         className={`flex max-h-[90vh] w-full flex-col rounded-sm border shadow-xl ${maxWidthClass}`}
         style={{
@@ -117,17 +117,17 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
       >
         {/* Title bar */}
         <div
-          className="flex shrink-0 items-center justify-between border-b px-3 py-2"
+          className="flex shrink-0 items-center justify-between border-b px-4 py-2.5"
           style={{
             backgroundColor: "var(--snv-chrome-bg)",
             borderColor: "var(--snv-border)",
           }}
         >
-          <span className="text-[12.5px] font-semibold">{title}</span>
+          <span className="text-sm font-semibold">{title}</span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm p-0.5 hover:bg-[var(--snv-chrome-hover)]"
+            className="rounded-sm p-1 hover:bg-[var(--snv-chrome-hover)]"
             title="Close (Esc)"
           >
             <X className="h-4 w-4" />
@@ -135,29 +135,29 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 text-[12px]">{children}</div>
+        <div className="flex-1 overflow-y-auto p-4 text-[13px]">{children}</div>
 
         {/* Inline Error Banner */}
         {error && (
-          <div className="mx-3.5 mb-2 rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+          <div className="mx-4 mb-2 rounded-sm border border-red-400 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
             {error}
           </div>
         )}
 
         {/* Classic SPSS Bottom Button Bar */}
         <div
-          className="flex shrink-0 items-center justify-between gap-2 border-t px-3.5 py-2.5"
+          className="flex shrink-0 items-center justify-between gap-2 border-t px-4 py-3"
           style={{
             backgroundColor: "var(--snv-chrome-bg)",
             borderColor: "var(--snv-border)",
           }}
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => void handlePasteSyntax()}
-              className="rounded-sm border px-3 py-1 text-[12px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
+              className="rounded-sm border px-3.5 py-1.5 text-[13px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
               style={{ borderColor: "var(--snv-border)" }}
               title="Paste syntax ke Syntax Editor"
             >
@@ -168,7 +168,7 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={onReset}
-                className="rounded-sm border px-3 py-1 text-[12px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
+                className="rounded-sm border px-3.5 py-1.5 text-[13px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 Reset
@@ -177,10 +177,10 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
             <button
               type="button"
               onClick={handleHelp}
-              className="flex items-center gap-1 rounded-sm border px-2.5 py-1 text-[12px] hover:bg-[var(--snv-chrome-hover)]"
+              className="flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
               style={{ borderColor: "var(--snv-border)" }}
             >
-              <HelpCircle className="h-3.5 w-3.5" />
+              <HelpCircle className="h-4 w-4" />
               <span>Help</span>
             </button>
           </div>
@@ -190,21 +190,21 @@ export const SpssDialogShell: React.FC<SpssDialogShellProps> = ({
               type="button"
               disabled={okDisabled || busy}
               onClick={() => void onOk()}
-              className="flex min-w-[74px] items-center justify-center gap-1.5 rounded-sm px-4 py-1 text-[12px] font-medium disabled:opacity-45"
+              className="flex min-w-[80px] items-center justify-center gap-1.5 rounded-sm px-4 py-1.5 text-[13px] font-medium disabled:opacity-45"
               style={{
                 backgroundColor: "var(--snv-accent)",
                 color: "var(--snv-accent-fg)",
               }}
               title="Execute (Ctrl+Enter)"
             >
-              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{okLabel}</span>
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={onClose}
-              className="min-w-[74px] rounded-sm border px-3.5 py-1 text-[12px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
+              className="min-w-[80px] rounded-sm border px-4 py-1.5 text-[13px] hover:bg-[var(--snv-chrome-hover)] disabled:opacity-45"
               style={{ borderColor: "var(--snv-border)" }}
             >
               Cancel

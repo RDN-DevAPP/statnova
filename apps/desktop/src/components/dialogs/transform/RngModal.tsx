@@ -159,7 +159,7 @@ export const RngModal: React.FC = () => {
 
         <div className="space-y-4 p-4 text-[12px]">
           <section className="space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
+            <div className="text-[12.5px] font-semibold uppercase tracking-wide text-[var(--snv-text-subtle)]">
               Starting Point (Mersenne Twister)
             </div>
             <div
@@ -190,7 +190,7 @@ export const RngModal: React.FC = () => {
                   disabled={!useFixedSeed}
                   value={seedText}
                   onChange={(e) => setSeedText(e.target.value)}
-                  className="w-32 rounded-sm border px-2 py-0.5 font-mono text-[11.5px] disabled:opacity-50"
+                  className="w-32 rounded-sm border px-2 py-0.5 font-mono text-[13px] disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--snv-surface)",
                     borderColor: "var(--snv-border)",
@@ -220,7 +220,7 @@ export const RngModal: React.FC = () => {
               >
                 <div className="grid grid-cols-2 gap-2.5">
                   <label className="space-y-1">
-                    <span className="block text-[11px] text-[var(--snv-text-muted)]">
+                    <span className="block text-[12.5px] text-[var(--snv-text-muted)]">
                       Target Variable
                     </span>
                     <input
@@ -236,7 +236,7 @@ export const RngModal: React.FC = () => {
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="block text-[11px] text-[var(--snv-text-muted)]">
+                    <span className="block text-[12.5px] text-[var(--snv-text-muted)]">
                       Distribution
                     </span>
                     <select
@@ -272,7 +272,7 @@ export const RngModal: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <label className="space-y-1">
-                    <span className="block text-[11px] text-[var(--snv-text-muted)]">
+                    <span className="block text-[12.5px] text-[var(--snv-text-muted)]">
                       {dist === "normal"
                         ? "Mean"
                         : dist === "uniform"
@@ -295,7 +295,7 @@ export const RngModal: React.FC = () => {
                   </label>
                   {(dist === "normal" || dist === "uniform") && (
                     <label className="space-y-1">
-                      <span className="block text-[11px] text-[var(--snv-text-muted)]">
+                      <span className="block text-[12.5px] text-[var(--snv-text-muted)]">
                         {dist === "normal" ? "Std. Deviation" : "Maximum"}
                       </span>
                       <input
@@ -313,7 +313,7 @@ export const RngModal: React.FC = () => {
                   )}
                 </div>
 
-                <div className="font-mono text-[11px] text-[var(--snv-text-subtle)]">
+                <div className="font-mono text-[12.5px] text-[var(--snv-text-subtle)]">
                   Expression: <strong>{buildExpression()}</strong>
                 </div>
               </div>
@@ -331,7 +331,7 @@ export const RngModal: React.FC = () => {
           <button
             type="button"
             onClick={() => void handlePaste()}
-            className="rounded-sm border px-3 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+            className="rounded-sm border px-3 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
           >
             Paste
@@ -339,7 +339,7 @@ export const RngModal: React.FC = () => {
           <button
             type="button"
             onClick={closeDialog}
-            className="rounded-sm border px-3 py-1 text-[11.5px] hover:bg-[var(--snv-chrome-hover)]"
+            className="rounded-sm border px-3 py-1 text-[13px] hover:bg-[var(--snv-chrome-hover)]"
             style={{ borderColor: "var(--snv-border)" }}
           >
             Cancel
@@ -348,7 +348,7 @@ export const RngModal: React.FC = () => {
             type="button"
             disabled={running}
             onClick={() => void handleRun()}
-            className="rounded-sm px-4 py-1 text-[11.5px] font-medium text-white disabled:opacity-50"
+            className="rounded-sm px-4 py-1 text-[13px] font-medium text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--snv-accent)" }}
           >
             {running ? "Running..." : "OK"}

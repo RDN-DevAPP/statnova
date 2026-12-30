@@ -75,7 +75,7 @@ export const OpenFileModal: React.FC = () => {
         </div>
 
         <div className="space-y-3 p-3 text-[12px]">
-          <div className="rounded-sm border px-2 py-1.5 text-[11px]" style={{ borderColor: "var(--snv-border-subtle)", backgroundColor: "var(--snv-surface-muted)" }}>
+          <div className="rounded-sm border px-2 py-1.5 text-[12.5px]" style={{ borderColor: "var(--snv-border-subtle)", backgroundColor: "var(--snv-surface-muted)" }}>
             <div className="font-medium truncate" title={pending.path}>{fileName}</div>
             <div className="text-[var(--snv-text-subtle)] truncate">{pending.path}</div>
           </div>

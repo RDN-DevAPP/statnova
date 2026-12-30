@@ -48,14 +48,14 @@ export const AboutModal: React.FC = () => {
               <h2 className="text-[15px] font-bold tracking-tight" style={{ color: "var(--snv-accent)" }}>
                 StatNova Statistical Desktop
               </h2>
-              <p className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
-                Version 1.0.3 • Offline-First Rust + Polars + Tauri v2 Engine
+              <p className="text-[12.5px]" style={{ color: "var(--snv-text-muted)" }}>
+                Version 1.0.4 • Offline-First Rust + Polars + Tauri v2 Engine
               </p>
             </div>
           </div>
 
           <div
-            className="rounded-sm border p-2.5 text-[11px] space-y-1"
+            className="rounded-sm border p-2.5 text-[12.5px] space-y-1"
             style={{
               borderColor: "var(--snv-border-subtle)",
               backgroundColor: "var(--snv-surface-muted)",
@@ -79,7 +79,7 @@ export const AboutModal: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-[11px]" style={{ color: "var(--snv-text-subtle)" }}>
+          <p className="text-[12.5px]" style={{ color: "var(--snv-text-subtle)" }}>
             Stage 3 desktop shell — full spreadsheet editor (Stage 4), data transforms (Stage 5),
             SPSS syntax engine (Stage 6), and statistical procedures (Stages 8–11) build directly
             on this architecture.

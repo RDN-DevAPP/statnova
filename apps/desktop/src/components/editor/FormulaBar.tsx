@@ -36,7 +36,7 @@ export const FormulaBar: React.FC = () => {
       }}
     >
       <div
-        className="min-w-[125px] max-w-[200px] truncate rounded border px-2 py-0.5 font-mono-code text-[11px] font-medium"
+        className="min-w-[125px] max-w-[200px] truncate rounded border px-2 py-0.5 font-mono-code text-[12.5px] font-medium"
         style={{
           backgroundColor: "var(--snv-surface)",
           borderColor: "var(--snv-border)",

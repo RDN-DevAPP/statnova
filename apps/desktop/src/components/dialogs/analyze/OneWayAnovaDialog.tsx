@@ -148,7 +148,7 @@ export const OneWayAnovaDialog: React.FC = () => {
           style={{ borderColor: "var(--snv-border)" }}
         >
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Options & Robust Tests</span>
+            <span className="text-[12.5px] font-semibold">Options & Robust Tests</span>
             <label className="flex items-center gap-1.5">
               <input
                 type="checkbox"
@@ -200,10 +200,10 @@ export const OneWayAnovaDialog: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Post Hoc — Equal Variances Assumed (10)</span>
+            <span className="text-[12.5px] font-semibold">Post Hoc — Equal Variances Assumed (10)</span>
             <div className="grid grid-cols-2 gap-1">
               {EQUAL_VAR_POSTHOC.map(([id, lbl]) => (
-                <label key={id} className="flex items-center gap-1 text-[11px]">
+                <label key={id} className="flex items-center gap-1 text-[12.5px]">
                   <input
                     type="checkbox"
                     checked={postHoc.includes(id)}
@@ -214,7 +214,7 @@ export const OneWayAnovaDialog: React.FC = () => {
               ))}
             </div>
             {postHoc.includes("dunnett") && (
-              <div className="mt-1 flex items-center gap-2 text-[11px]">
+              <div className="mt-1 flex items-center gap-2 text-[12.5px]">
                 <span>Dunnett Control:</span>
                 <select
                   value={dunnettControl}
@@ -233,9 +233,9 @@ export const OneWayAnovaDialog: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold">Equal Variances Not Assumed (4)</span>
+            <span className="text-[12.5px] font-semibold">Equal Variances Not Assumed (4)</span>
             {UNEQUAL_VAR_POSTHOC.map(([id, lbl]) => (
-              <label key={id} className="flex items-center gap-1.5 text-[11px]">
+              <label key={id} className="flex items-center gap-1.5 text-[12.5px]">
                 <input
                   type="checkbox"
                   checked={postHoc.includes(id)}
@@ -244,14 +244,14 @@ export const OneWayAnovaDialog: React.FC = () => {
                 <span>{lbl}</span>
               </label>
             ))}
-            <label className="mt-1.5 flex flex-col gap-0.5 text-[11px]">
+            <label className="mt-1.5 flex flex-col gap-0.5 text-[12.5px]">
               <span className="font-semibold">Contrasts (1 baris/kontras):</span>
               <textarea
                 rows={2}
                 value={contrastText}
                 onChange={(e) => setContrastText(e.target.value)}
                 placeholder="1,-1,0"
-                className="rounded-sm border p-1 font-mono text-[11px]"
+                className="rounded-sm border p-1 font-mono text-[12.5px]"
                 style={{
                   backgroundColor: "var(--snv-surface)",
                   borderColor: "var(--snv-border)",

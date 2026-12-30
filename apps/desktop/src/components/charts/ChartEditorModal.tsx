@@ -128,10 +128,10 @@ export const ChartEditorModal: React.FC<ChartEditorModalProps> = ({ nodeId, spec
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex w-full max-w-5xl max-h-[92vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-xs">
+      <div className="flex w-full max-w-5xl max-h-[92vh] flex-col rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden text-xs">
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 bg-slate-100 dark:bg-slate-800">
           <div className="flex items-center gap-2 font-semibold text-sm">
-            <Sliders className="h-4 w-4 text-[#0F4C81]" />
+            <Sliders className="h-4 w-4 text-[var(--snv-accent-text)]" />
             <span>Interactive Chart Editor</span>
           </div>
           <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export const ChartEditorModal: React.FC<ChartEditorModalProps> = ({ nodeId, spec
               />
             </div>
             {error && (
-              <div className="rounded border border-red-300 bg-red-50 p-2 text-red-700">{error}</div>
+              <div className="rounded border border-red-300 bg-red-50 p-2 text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">{error}</div>
             )}
           </div>
 
@@ -350,7 +350,7 @@ export const ChartEditorModal: React.FC<ChartEditorModalProps> = ({ nodeId, spec
                   <button
                     type="button"
                     onClick={() => setAnnotations((prev) => prev.filter((_, i) => i !== idx))}
-                    className="text-slate-400 hover:text-red-500"
+                    className="text-slate-500 dark:text-slate-300 hover:text-red-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -151,11 +151,11 @@ export const RatioAndPlotsDialog: React.FC = () => {
             className="flex items-center gap-3 rounded-sm border p-2.5"
             style={{ borderColor: "var(--snv-border)" }}
           >
-            <span className="text-[11.5px] font-semibold">Test Distribution:</span>
+            <span className="text-[13px] font-semibold">Test Distribution:</span>
             <select
               value={distribution}
               onChange={(e) => setDistribution(e.target.value as typeof distribution)}
-              className="h-6 rounded-sm border px-2 text-[11.5px]"
+              className="h-6 rounded-sm border px-2 text-[13px]"
               style={{
                 backgroundColor: "var(--snv-surface)",
                 borderColor: "var(--snv-border)",

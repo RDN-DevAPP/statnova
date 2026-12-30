@@ -103,7 +103,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
         </div>
 
         <div className="space-y-3 p-3.5 text-[12px]">
-          <p className="text-[11.5px]" style={{ color: "var(--snv-text-muted)" }}>
+          <p className="text-[13px]" style={{ color: "var(--snv-text-muted)" }}>
             Mengaktifkan blok <code>BEGIN PROGRAM PYTHON3.</code> dan{" "}
             <code>BEGIN PROGRAM R.</code> di Syntax Editor menggunakan proses terisolasi dengan
             pertukaran dataset otomatis (<code>statnova.get_active_data()</code> /{" "}
@@ -121,7 +121,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
 
           <div className="space-y-2">
             <label className="block">
-              <span className="mb-0.5 block text-[11px] font-medium">
+              <span className="mb-0.5 block text-[12.5px] font-medium">
                 Python 3 Executable Path (kosongkan untuk auto-detect PATH)
               </span>
               <input
@@ -129,13 +129,13 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
                 value={pythonPath}
                 onChange={(e) => setPythonPath(e.target.value)}
                 placeholder="Auto-detect: python3 / python"
-                className="w-full rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                className="w-full rounded-sm border px-2 py-1 font-mono text-[13px]"
                 style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
               />
             </label>
 
             <label className="block">
-              <span className="mb-0.5 block text-[11px] font-medium">
+              <span className="mb-0.5 block text-[12.5px] font-medium">
                 Rscript Executable Path (kosongkan untuk auto-detect PATH)
               </span>
               <input
@@ -143,13 +143,13 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
                 value={rscriptPath}
                 onChange={(e) => setRscriptPath(e.target.value)}
                 placeholder="Auto-detect: Rscript"
-                className="w-full rounded-sm border px-2 py-1 font-mono text-[11.5px]"
+                className="w-full rounded-sm border px-2 py-1 font-mono text-[13px]"
                 style={{ borderColor: "var(--snv-border)", backgroundColor: "var(--snv-surface)" }}
               />
             </label>
 
             <label className="block">
-              <span className="mb-0.5 block text-[11px] font-medium">
+              <span className="mb-0.5 block text-[12.5px] font-medium">
                 Execution Timeout (detik)
               </span>
               <input
@@ -173,14 +173,14 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
             }}
           >
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
+              <span className="text-[12.5px] font-semibold uppercase tracking-wider text-[var(--snv-text-subtle)]">
                 Host Runtime Detection
               </span>
               <button
                 type="button"
                 disabled={probing}
                 onClick={() => void handleProbe()}
-                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[11px] hover:bg-[var(--snv-chrome-hover)]"
+                className="flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[12.5px] hover:bg-[var(--snv-chrome-hover)]"
                 style={{ borderColor: "var(--snv-border)" }}
               >
                 {probing ? (
@@ -193,7 +193,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
             </div>
 
             {status && (
-              <div className="space-y-1.5 text-[11.5px]">
+              <div className="space-y-1.5 text-[13px]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     {status.python3.available ? (
@@ -203,7 +203,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
                     )}
                     <span className="font-semibold">Python 3:</span>
                   </div>
-                  <span className="truncate font-mono text-[11px] text-[var(--snv-text-muted)]">
+                  <span className="truncate font-mono text-[12.5px] text-[var(--snv-text-muted)]">
                     {status.python3.available
                       ? `${status.python3.version} (${status.python3.resolved_path})`
                       : status.python3.detail ?? "Tidak ditemukan"}
@@ -219,7 +219,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
                     )}
                     <span className="font-semibold">R (Rscript):</span>
                   </div>
-                  <span className="truncate font-mono text-[11px] text-[var(--snv-text-muted)]">
+                  <span className="truncate font-mono text-[12.5px] text-[var(--snv-text-muted)]">
                     {status.r.available
                       ? `${status.r.version} (${status.r.resolved_path})`
                       : status.r.detail ?? "Tidak ditemukan"}
@@ -230,7 +230,7 @@ export const ScriptBridgeSettingsModal: React.FC = () => {
           </div>
 
           {error && (
-            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[11.5px] text-red-700">
+            <div className="rounded-sm border border-red-400 bg-red-50 px-2.5 py-1.5 text-[13px] text-red-800 dark:border-red-800 dark:bg-red-950/70 dark:text-red-200">
               {error}
             </div>
           )}
