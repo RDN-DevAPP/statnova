@@ -108,15 +108,26 @@ pub async fn run_statistical_procedure(
 /// Generates clean IBM SPSS command syntax for a statistical procedure dialog and
 /// pastes it directly into the Syntax Editor window.
 #[tauri::command]
-pub fn paste_procedure_syntax(
+pub async fn paste_procedure_syntax(
     app: AppHandle,
-    state: State<'_, AppState>,
     procedure_id: String,
     params: ProcedureParams,
 ) -> Result<PasteSyntaxResponse, SerializedStatError> {
     let snippet = generate_procedure_syntax(&procedure_id, &params);
-    let (doc, from_line, to_line) = state.paste_syntax_to_editor(&snippet)?;
-    let _ = open_or_focus_window(&app, WindowKind::SyntaxEditor);
+    let app_clone = app.clone();
+    let snippet_clone = snippet.clone();
+    let (doc, from_line, to_line) = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let pasted = state.paste_syntax_to_editor(&snippet_clone)?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::SyntaxEditor);
+        Ok::<(crate::state::SyntaxDocument, usize, usize), SerializedStatError>(pasted)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
     emit_syntax_pasted(&app, doc.clone(), from_line, to_line)?;
     emit_status_message(

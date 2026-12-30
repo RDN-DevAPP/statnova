@@ -2,7 +2,7 @@
 
 **Suite analisis statistik desktop & CLI lintas platform, *offline-first*, berbasis 100% Pure Rust.**
 
-[![Version](https://img.shields.io/badge/version-1.0.1-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova/releases/latest)
+[![Version](https://img.shields.io/badge/version-1.0.2-0F4C81.svg)](https://github.com/RDN-DevAPP/statnova/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-2021%20Pure%20Rust-DEA584.svg?logo=rust)](https://www.rust-lang.org/)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-24C8DB.svg?logo=tauri)](https://v2.tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev/)
@@ -14,7 +14,7 @@
 
 ## Unduh & Pasang Sekali Klik (1-Click Install)
 
-Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (**`v1.0.1`** — *tanpa perlu compile*):
+Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi terbaru (**`v1.0.2`** — *tanpa perlu compile*):
 
 <p align="left">
   <a href="https://github.com/RDN-DevAPP/statnova/releases/latest/download/StatNova-Windows-x64-Setup.exe">
@@ -37,11 +37,11 @@ Klik langsung tombol di bawah untuk mengunduh **installer siap pasang** versi te
 
 > Lihat semua versi, catatan rilis, & checksum SHA-256 di halaman [**GitHub Releases**](https://github.com/RDN-DevAPP/statnova/releases/latest).
 
-### Apa yang Baru di `v1.0.1`
-- **Penutupan Jendela Native (`X`) yang Andal:** Guard perubahan belum tersimpan dijalankan langsung di backend Rust (`CloseGuardState`) sehingga klik `X` langsung menutup aplikasi saat tidak ada perubahan dan keluar bersih tanpa terblokir WebView2.
-- **Performa Lebih Ringan & Responsif:** Seluruh operasi berat Rust (prosedur statistik, buka/simpan dataset, eksekusi sintaks, ekspor, paging data) berjalan *non-blocking* (`spawn_blocking`), 55+ dialog & jendela dimuat secara *lazy*, chunk vendor dipisah (AG Grid, ECharts, CodeMirror), dan sel grid memakai formatter JS murni.
-- **Text Editor Lebih Lengkap (Syntax Editor & Workbook):** Memperbaiki bug ketikan tertimpa / kursor melompat, menambahkan **Find & Replace** inline (`Ctrl+F` / `Ctrl+H`), **Go to Line** (`Ctrl+G`), *multi-line toggle comment* (`Ctrl+/`), shortcut per-jendela, serta pergantian tema & *auto-save* mulus pada sel Workbook.
-- **Fitur Menu & Toolbar Baru:** **Database Import Wizard (SQLite)** (`File > Import Data > Database > New Query (SQLite)...`), **Options Preferences** (`Edit > Options...`), **Random Number Generators** (`Transform > Random Number Generators...`), **Print** (`Ctrl+P`), **Recall Recently Used Dialogs**, dan deteksi otomatis *Measurement Level for Unknown*.
+### Apa yang Baru di `v1.0.2`
+- **Perbaikan Deadlock Windows WebView2 (Syntax Editor & Output Viewer):** Seluruh perintah pembuka jendela (`open_window`, `focus_window`, `new_syntax_document`, `open_syntax_file`, `paste_syntax_to_editor`, `generate_and_paste_syntax`, `new_output_document`, `build_chart_from_dataset`, `paste_procedure_syntax`) kini berjalan secara `async` + `spawn_blocking` di luar main UI thread sehingga jendela **Syntax Editor** dan **Output Viewer** terbuka instan tanpa *freeze* di Windows.
+- **Tombol Close (`X`) Anti-Macet:** Seluruh emit event jendela (`CloseRequested`, `Destroyed`, `Focused`) dipindahkan ke luar main thread dengan `app.emit_to(label, ...)` tepat sasaran, ditambah *second-click failsafe* (`cancel_close_window`) serta `app.exit(0)` bersih saat `data-editor` ditutup.
+- **Stabilitas & Kebersihan Frontend:** Menambahkan `WindowErrorBoundary`, favicon lokal, `user-select: text` eksplisit pada editor CodeMirror & input, izin capability `windows: ["*"]` + `core:event:allow-*`, serta CSP `font-src`/`worker-src` bebas peringatan konsol.
+- **Termasuk seluruh pembaruan `v1.0.1`:** Optimasi performa (lazy-loading 55+ dialog, `manualChunks`, AG Grid formatter JS murni), Find & Replace / Go to Line / Multi-line Comment di Syntax Editor, Database Import Wizard (SQLite), `Edit > Options...`, `Random Number Generators`, `Print`, dan *Recall Recently Used Dialogs*.
 
 ---
 
@@ -231,7 +231,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 - [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — Panduan instalasi Windows/macOS/Linux, PATH CLI, alur 3 jendela, dan lokasi log.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arsitektur sistem, pemetaan crate, dan lokasi log/ekstensi lintas OS.
 - [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) — Daftar periksa signing, Secrets CI, dan publikasi rilis multi-OS.
-- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis (`v1.0.0` – `v1.0.1`).
+- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan rilis (`v1.0.0` – `v1.0.2`).
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — Atribusi lisensi seluruh dependensi Rust & NPM.
 - [.github/workflows/release.yml](.github/workflows/release.yml) — Konfigurasi CI/CD rilis otomatis multi-OS (Desktop & CLI).
 

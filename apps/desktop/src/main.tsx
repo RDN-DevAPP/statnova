@@ -57,11 +57,61 @@ const AppRoot: React.FC = () => {
   );
 };
 
+interface BoundaryState {
+  error: Error | null;
+}
+
+class WindowErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  BoundaryState
+> {
+  state: BoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): BoundaryState {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div
+          className="flex h-screen w-screen flex-col items-center justify-center gap-3 p-6 text-center text-xs"
+          style={{ backgroundColor: "var(--snv-surface)", color: "var(--snv-text)" }}
+        >
+          <div className="font-semibold text-sm text-red-600">
+            StatNova mengalami kesalahan tampilan
+          </div>
+          <pre
+            className="max-w-lg overflow-auto rounded-sm border p-3 text-left font-mono text-[11px]"
+            style={{
+              backgroundColor: "var(--snv-surface-muted)",
+              borderColor: "var(--snv-border)",
+            }}
+          >
+            {this.state.error.message}
+          </pre>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-sm px-4 py-1.5 font-medium text-white"
+            style={{ backgroundColor: "var(--snv-accent)" }}
+          >
+            Muat Ulang Jendela
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const rootEl = document.getElementById("root");
 if (rootEl) {
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
-      <AppRoot />
+      <WindowErrorBoundary>
+        <AppRoot />
+      </WindowErrorBoundary>
     </React.StrictMode>,
   );
 }

@@ -13,6 +13,7 @@ import type { UnsavedItem } from "../types/ipc";
 export type UnsavedCloseScope = "all" | "output" | "syntax";
 
 interface CloseConfirmPayload {
+  target_label?: string;
   scope: UnsavedCloseScope;
   items: UnsavedItem[];
   full_exit: boolean;
@@ -161,10 +162,14 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
     if (!isTauriRuntime()) return;
     let unlisten: (() => void) | null = null;
     let active = true;
+    const currentWin = getCurrentWindow();
 
-    void getCurrentWindow()
+    void currentWin
       .listen<CloseConfirmPayload>(EVENT_CLOSE_CONFIRM_REQUESTED, (event) => {
         const payload = event.payload;
+        if (payload?.target_label && payload.target_label !== currentWin.label) {
+          return;
+        }
         if (!payload || payload.items.length === 0) {
           void performClose(payload?.full_exit ?? scope === "all");
           return;
@@ -237,6 +242,7 @@ export function useUnsavedCloseGuard(scope: UnsavedCloseScope) {
   const handleCancel = useCallback(() => {
     setModalOpen(false);
     setError(null);
+    void tauriApi.cancelCloseWindow();
   }, []);
 
   const modalProps: UnsavedChangesModalProps = {

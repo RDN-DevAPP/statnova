@@ -35,13 +35,24 @@ pub fn get_output_document(
 
 /// Creates a new empty Output Document and makes it active.
 #[tauri::command]
-pub fn new_output_document(
+pub async fn new_output_document(
     app: AppHandle,
-    state: State<'_, AppState>,
 ) -> Result<OutputDocumentSnapshot, SerializedStatError> {
-    let snap = state.new_output_document()?;
+    let app_clone = app.clone();
+    let snap = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let snap = state.new_output_document()?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::OutputViewer);
+        Ok::<OutputDocumentSnapshot, SerializedStatError>(snap)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     emit_output_changed(&app, &state)?;
-    let _ = open_or_focus_window(&app, WindowKind::OutputViewer);
     Ok(snap)
 }
 

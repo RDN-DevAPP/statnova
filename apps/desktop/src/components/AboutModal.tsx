@@ -49,7 +49,7 @@ export const AboutModal: React.FC = () => {
                 StatNova Statistical Desktop
               </h2>
               <p className="text-[11px]" style={{ color: "var(--snv-text-muted)" }}>
-                Version 1.0.1 • Offline-First Rust + Polars + Tauri v2 Engine
+                Version 1.0.2 • Offline-First Rust + Polars + Tauri v2 Engine
               </p>
             </div>
           </div>

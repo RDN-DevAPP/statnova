@@ -1169,6 +1169,11 @@ export const tauriApi = {
     return callCommand<void>("unregister_close_guard");
   },
 
+  async cancelCloseWindow(): Promise<void> {
+    if (!isTauriRuntime()) return;
+    return callCommand<void>("cancel_close_window");
+  },
+
   async confirmCloseWindow(fullExit: boolean): Promise<void> {
     if (!isTauriRuntime()) return;
     return callCommand<void>("confirm_close_window", { fullExit });

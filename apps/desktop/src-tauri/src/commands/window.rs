@@ -25,6 +25,7 @@ pub struct CloseGuardState {
     is_exiting: AtomicBool,
     frontend_ready: Mutex<HashSet<String>>,
     force_closing: Mutex<HashSet<String>>,
+    awaiting_confirm: Mutex<HashSet<String>>,
 }
 
 impl CloseGuardState {
@@ -75,12 +76,38 @@ impl CloseGuardState {
             .unwrap_or(false)
     }
 
+    /// Marks that a close confirmation modal has already been requested for `label`.
+    /// Clicking `X` a second time without cancelling closes immediately as a failsafe.
+    pub fn mark_awaiting_confirm(&self, label: &str) {
+        if let Ok(mut set) = self.awaiting_confirm.lock() {
+            set.insert(label.to_string());
+        }
+    }
+
+    /// Clears the awaiting-confirmation flag (e.g., when user clicks Cancel).
+    pub fn clear_awaiting_confirm(&self, label: &str) {
+        if let Ok(mut set) = self.awaiting_confirm.lock() {
+            set.remove(label);
+        }
+    }
+
+    /// Consumes an awaiting-confirmation flag, returning `true` if already awaiting.
+    pub fn take_awaiting_confirm(&self, label: &str) -> bool {
+        self.awaiting_confirm
+            .lock()
+            .map(|mut set| set.remove(label))
+            .unwrap_or(false)
+    }
+
     /// Cleans up per-window tracking after a window is destroyed.
     pub fn clear_window(&self, label: &str) {
         if let Ok(mut set) = self.frontend_ready.lock() {
             set.remove(label);
         }
         if let Ok(mut set) = self.force_closing.lock() {
+            set.remove(label);
+        }
+        if let Ok(mut set) = self.awaiting_confirm.lock() {
             set.remove(label);
         }
     }
@@ -94,8 +121,9 @@ pub fn unsaved_items_for_window(state: &AppState, label: &str) -> (String, Vec<U
     } else if label.starts_with("syntax-editor") {
         ("syntax".to_string(), summary.syntax, false)
     } else {
-        let mut all =
-            Vec::with_capacity(summary.datasets.len() + summary.outputs.len() + summary.syntax.len());
+        let mut all = Vec::with_capacity(
+            summary.datasets.len() + summary.outputs.len() + summary.syntax.len(),
+        );
         all.extend(summary.datasets);
         all.extend(summary.outputs);
         all.extend(summary.syntax);
@@ -262,29 +290,35 @@ pub fn get_unsaved_summary(
 
 /// Marks the calling window's frontend unsaved-changes confirmation handler as mounted.
 #[tauri::command]
-pub fn register_close_guard(window: WebviewWindow, guard: State<'_, CloseGuardState>) {
+pub async fn register_close_guard(window: WebviewWindow, app: AppHandle) {
+    let guard = app.state::<CloseGuardState>();
     guard.mark_frontend_ready(window.label());
 }
 
 /// Unmarks the calling window's frontend unsaved-changes confirmation handler on unmount.
 #[tauri::command]
-pub fn unregister_close_guard(window: WebviewWindow, guard: State<'_, CloseGuardState>) {
+pub async fn unregister_close_guard(window: WebviewWindow, app: AppHandle) {
+    let guard = app.state::<CloseGuardState>();
     guard.unmark_frontend_ready(window.label());
+}
+
+/// Clears the pending close-confirmation flag when the user clicks Cancel in the unsaved modal.
+#[tauri::command]
+pub async fn cancel_close_window(window: WebviewWindow, app: AppHandle) {
+    let guard = app.state::<CloseGuardState>();
+    guard.clear_awaiting_confirm(window.label());
 }
 
 /// Confirms closing the calling window (or exiting the entire app when `full_exit` is `true`).
 #[tauri::command]
-pub fn confirm_close_window(
-    app: AppHandle,
-    window: WebviewWindow,
-    guard: State<'_, CloseGuardState>,
-    full_exit: bool,
-) {
+pub async fn confirm_close_window(app: AppHandle, window: WebviewWindow, full_exit: bool) {
+    let label = window.label().to_string();
+    let guard = app.state::<CloseGuardState>();
+    guard.clear_awaiting_confirm(&label);
     if full_exit {
         tracing::info!("StatNova Desktop exiting cleanly after confirmation");
         trigger_clean_app_exit(app);
     } else {
-        let label = window.label().to_string();
         guard.mark_force_closing(&label);
         tauri::async_runtime::spawn(async move {
             let _ = window.destroy();
@@ -293,26 +327,47 @@ pub fn confirm_close_window(
 }
 
 /// Opens a window of `kind` or brings it into focus if already open.
+///
+/// MUST remain `async` + `spawn_blocking` so `WebviewWindowBuilder::build()` never runs
+/// on the Windows main UI thread (which causes a WebView2 deadlock).
 #[tauri::command]
-pub fn open_window(app: AppHandle, kind: WindowKind) -> Result<WindowInfo, SerializedStatError> {
-    open_or_focus_window(&app, kind)
+pub async fn open_window(
+    app: AppHandle,
+    kind: WindowKind,
+) -> Result<WindowInfo, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || open_or_focus_window(&app, kind))
+        .await
+        .map_err(|e| {
+            SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+                "Worker task failed: {e}"
+            )))
+        })?
 }
 
 /// Focuses an existing window by its Tauri label.
 #[tauri::command]
-pub fn focus_window(app: AppHandle, label: String) -> Result<WindowInfo, SerializedStatError> {
-    focus_window_by_label(&app, &label)
+pub async fn focus_window(
+    app: AppHandle,
+    label: String,
+) -> Result<WindowInfo, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || focus_window_by_label(&app, &label))
+        .await
+        .map_err(|e| {
+            SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+                "Worker task failed: {e}"
+            )))
+        })?
 }
 
 /// Lists all open desktop windows.
 #[tauri::command]
-pub fn list_windows(app: AppHandle) -> Vec<WindowInfo> {
+pub async fn list_windows(app: AppHandle) -> Vec<WindowInfo> {
     list_open_windows(&app)
 }
 
 /// Exits the desktop application cleanly without deadlocking WebView2 IPC callbacks.
 #[tauri::command]
-pub fn exit_app(app: AppHandle) {
+pub async fn exit_app(app: AppHandle) {
     tracing::info!("StatNova Desktop exiting cleanly");
     trigger_clean_app_exit(app);
 }
@@ -322,14 +377,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn close_guard_state_tracks_ready_force_and_exit() {
+    fn close_guard_state_tracks_ready_force_confirm_and_exit() {
         let guard = CloseGuardState::default();
         assert!(!guard.is_exiting());
         assert!(!guard.is_frontend_ready("data-editor"));
         assert!(!guard.take_force_closing("data-editor"));
+        assert!(!guard.take_awaiting_confirm("data-editor"));
 
         guard.mark_frontend_ready("data-editor");
         assert!(guard.is_frontend_ready("data-editor"));
+
+        guard.mark_awaiting_confirm("data-editor");
+        guard.clear_awaiting_confirm("data-editor");
+        assert!(!guard.take_awaiting_confirm("data-editor"));
+
+        guard.mark_awaiting_confirm("data-editor");
+        assert!(guard.take_awaiting_confirm("data-editor"));
+        assert!(!guard.take_awaiting_confirm("data-editor"));
 
         guard.mark_force_closing("data-editor");
         assert!(guard.take_force_closing("data-editor"));

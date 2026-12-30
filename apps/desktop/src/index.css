@@ -67,6 +67,16 @@ body,
   font-family: "Cascadia Mono", "Consolas", "JetBrains Mono", ui-monospace, monospace;
 }
 
+.cm-editor,
+.cm-content,
+input,
+textarea,
+pre,
+code {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 /* Compact desktop scrollbars */
 ::-webkit-scrollbar {
   width: 10px;

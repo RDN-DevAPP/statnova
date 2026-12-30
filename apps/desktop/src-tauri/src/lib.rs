@@ -11,9 +11,7 @@ pub mod windows;
 
 use tauri::Manager;
 
-use crate::commands::window::{
-    trigger_clean_app_exit, unsaved_items_for_window, CloseGuardState,
-};
+use crate::commands::window::{trigger_clean_app_exit, unsaved_items_for_window, CloseGuardState};
 use crate::events::{
     emit_close_confirm_requested, emit_dataset_changed, emit_windows_changed, CloseConfirmPayload,
 };
@@ -49,9 +47,31 @@ pub fn run() {
             match event {
                 tauri::WindowEvent::CloseRequested { api, .. } => {
                     let label = window.label();
-                    if guard.is_exiting() || guard.take_force_closing(label) {
+                    let is_main =
+                        !label.starts_with("output-viewer") && !label.starts_with("syntax-editor");
+
+                    // Bypass immediately if already exiting, explicitly confirmed, or user
+                    // clicked X a second time while a confirmation prompt was pending.
+                    if guard.is_exiting()
+                        || guard.take_force_closing(label)
+                        || guard.take_awaiting_confirm(label)
+                    {
+                        if is_main && !guard.is_exiting() {
+                            guard.set_exiting(true);
+                            let app_for_exit = app_handle.clone();
+                            let current_label = label.to_string();
+                            tauri::async_runtime::spawn(async move {
+                                for (other_label, other_win) in app_for_exit.webview_windows() {
+                                    if other_label != current_label {
+                                        let _ = other_win.destroy();
+                                    }
+                                }
+                                app_for_exit.exit(0);
+                            });
+                        }
                         return;
                     }
+
                     let state = app_handle.state::<AppState>();
                     let (scope, items, full_exit) = unsaved_items_for_window(&state, label);
                     if items.is_empty() || !guard.is_frontend_ready(label) {
@@ -65,6 +85,7 @@ pub fn run() {
                                         let _ = other_win.destroy();
                                     }
                                 }
+                                app_for_cleanup.exit(0);
                             });
                         }
                         // Allow native OS close immediately without preventing close!
@@ -72,36 +93,51 @@ pub fn run() {
                     }
 
                     // There are unsaved changes and the frontend confirmation modal is mounted.
+                    // Never invoke webview.eval()/emit() synchronously inside WM_CLOSE on Windows.
+                    guard.mark_awaiting_confirm(label);
                     api.prevent_close();
+                    let label_owned = label.to_string();
                     let payload = CloseConfirmPayload {
+                        target_label: label_owned.clone(),
                         scope,
                         items,
                         full_exit,
                     };
-                    let emitted = app_handle
-                        .get_webview_window(label)
-                        .is_some_and(|w| emit_close_confirm_requested(&w, payload).is_ok());
-                    if !emitted {
-                        if full_exit {
-                            trigger_clean_app_exit(app_handle.clone());
-                        } else if let Some(w) = app_handle.get_webview_window(label) {
-                            guard.mark_force_closing(label);
-                            tauri::async_runtime::spawn(async move {
+                    let app_for_emit = app_handle.clone();
+                    tauri::async_runtime::spawn(async move {
+                        if emit_close_confirm_requested(&app_for_emit, &label_owned, payload)
+                            .is_err()
+                        {
+                            if full_exit {
+                                trigger_clean_app_exit(app_for_emit);
+                            } else if let Some(w) = app_for_emit.get_webview_window(&label_owned) {
+                                let g = app_for_emit.state::<CloseGuardState>();
+                                g.mark_force_closing(&label_owned);
                                 let _ = w.destroy();
-                            });
+                            }
                         }
-                    }
+                    });
                 }
                 tauri::WindowEvent::Destroyed => {
-                    guard.clear_window(window.label());
-                    if !guard.is_exiting() {
-                        let _ = emit_windows_changed(app_handle);
+                    let label = window.label().to_string();
+                    guard.clear_window(&label);
+                    if label == "data-editor" && !guard.is_exiting() {
+                        trigger_clean_app_exit(app_handle.clone());
+                    } else if !guard.is_exiting() {
+                        let app_for_emit = app_handle.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = emit_windows_changed(&app_for_emit);
+                        });
                     }
                 }
                 tauri::WindowEvent::Focused(_) => {
-                    // Only broadcast window-focus changes when multiple windows are open.
+                    // Only broadcast window-focus changes when multiple windows are open,
+                    // and always emit off the main thread to avoid WebView2 re-entrancy.
                     if !guard.is_exiting() && app_handle.webview_windows().len() > 1 {
-                        let _ = emit_windows_changed(app_handle);
+                        let app_for_emit = app_handle.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = emit_windows_changed(&app_for_emit);
+                        });
                     }
                 }
                 _ => {}
@@ -173,6 +209,7 @@ pub fn run() {
             commands::window::get_unsaved_summary,
             commands::window::register_close_guard,
             commands::window::unregister_close_guard,
+            commands::window::cancel_close_window,
             commands::window::confirm_close_window,
             commands::window::consume_startup_files,
             logging::get_log_info,
@@ -245,20 +282,23 @@ pub fn run() {
         Ok(application) => application.run(|_app_handle, _event| {
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Opened { urls } = _event {
-                let state = _app_handle.state::<AppState>();
-                let mut report = commands::window::StartupConsumeReport::default();
-                for url in urls {
-                    if let Ok(path) = url.to_file_path() {
-                        if path.is_file() {
-                            commands::window::open_startup_path(
-                                _app_handle,
-                                &state,
-                                &path,
-                                &mut report,
-                            );
+                let app_clone = _app_handle.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    let state = app_clone.state::<AppState>();
+                    let mut report = commands::window::StartupConsumeReport::default();
+                    for url in urls {
+                        if let Ok(path) = url.to_file_path() {
+                            if path.is_file() {
+                                commands::window::open_startup_path(
+                                    &app_clone,
+                                    &state,
+                                    &path,
+                                    &mut report,
+                                );
+                            }
                         }
                     }
-                }
+                });
             }
         }),
         Err(err) => {

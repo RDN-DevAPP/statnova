@@ -3,12 +3,7 @@
   "identifier": "default",
   "description": "Default StatNova capabilities across Data Editor, Output Viewer, and Syntax Editor windows.",
   "windows": [
-    "data-editor",
-    "data-editor*",
-    "output-viewer",
-    "output-viewer*",
-    "syntax-editor",
-    "syntax-editor*"
+    "*"
   ],
   "permissions": [
     "core:default",
@@ -20,6 +15,10 @@
     "core:window:allow-close",
     "core:window:allow-destroy",
     "core:event:default",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:event:allow-emit",
+    "core:event:allow-emit-to",
     "dialog:default",
     "updater:default",
     "process:allow-exit",

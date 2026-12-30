@@ -56,11 +56,11 @@ pub fn get_syntax_state(state: State<'_, AppState>) -> Result<SyntaxDocument, Se
 
 /// Updates the active syntax document's text content.
 #[tauri::command]
-pub fn update_syntax_content(
+pub async fn update_syntax_content(
     app: AppHandle,
-    state: State<'_, AppState>,
     content: String,
 ) -> Result<SyntaxDocument, SerializedStatError> {
+    let state = app.state::<AppState>();
     let doc = state.update_syntax_content(content)?;
     emit_syntax_changed(&app, &doc)?;
     Ok(doc)
@@ -68,26 +68,44 @@ pub fn update_syntax_content(
 
 /// Creates a fresh empty syntax document and activates it.
 #[tauri::command]
-pub fn new_syntax_document(
-    app: AppHandle,
-    state: State<'_, AppState>,
-) -> Result<SyntaxDocument, SerializedStatError> {
-    let doc = state.new_syntax_document()?;
+pub async fn new_syntax_document(app: AppHandle) -> Result<SyntaxDocument, SerializedStatError> {
+    let app_clone = app.clone();
+    let doc = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let doc = state.new_syntax_document()?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::SyntaxEditor);
+        Ok::<SyntaxDocument, SerializedStatError>(doc)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
-    let _ = open_or_focus_window(&app, WindowKind::SyntaxEditor);
     Ok(doc)
 }
 
 /// Opens a `.sps` syntax file from disk into the Syntax Editor.
 #[tauri::command]
-pub fn open_syntax_file(
+pub async fn open_syntax_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
 ) -> Result<SyntaxDocument, SerializedStatError> {
-    let doc = state.open_syntax_file(&path)?;
+    let app_clone = app.clone();
+    let doc = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let doc = state.open_syntax_file(&path)?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::SyntaxEditor);
+        Ok::<SyntaxDocument, SerializedStatError>(doc)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
-    let _ = open_or_focus_window(&app, WindowKind::SyntaxEditor);
     emit_status_message(
         &app,
         format!("Opened syntax '{}'", doc.title),
@@ -98,13 +116,22 @@ pub fn open_syntax_file(
 
 /// Saves the active syntax document to `path`.
 #[tauri::command]
-pub fn save_syntax_file(
+pub async fn save_syntax_file(
     app: AppHandle,
-    state: State<'_, AppState>,
     path: String,
     content: Option<String>,
 ) -> Result<SyntaxDocument, SerializedStatError> {
-    let doc = state.save_syntax_file(&path, content)?;
+    let app_clone = app.clone();
+    let doc = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        state.save_syntax_file(&path, content)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
     emit_status_message(
         &app,
@@ -116,34 +143,63 @@ pub fn save_syntax_file(
 
 /// Validates SPSS syntax text and returns inline diagnostics + command outline.
 #[tauri::command]
-pub fn validate_syntax(source: String) -> Result<SyntaxValidationResponse, SerializedStatError> {
-    let diagnostics = validate_script(&source);
-    let outline = extract_command_outline(&source);
-    Ok(SyntaxValidationResponse {
-        diagnostics,
-        outline,
+pub async fn validate_syntax(
+    source: String,
+) -> Result<SyntaxValidationResponse, SerializedStatError> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let diagnostics = validate_script(&source);
+        let outline = extract_command_outline(&source);
+        SyntaxValidationResponse {
+            diagnostics,
+            outline,
+        }
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
     })
 }
 
 /// Extracts the full command covering `line_1based` (for *Run Current Command*).
 #[tauri::command]
-pub fn extract_current_command(
+pub async fn extract_current_command(
     source: String,
     line_1based: usize,
 ) -> Result<Option<ExtractedCommandResponse>, SerializedStatError> {
-    Ok(extract_command_at_line(&source, line_1based)
-        .map(|(span, snippet)| ExtractedCommandResponse { span, snippet }))
+    tauri::async_runtime::spawn_blocking(move || {
+        extract_command_at_line(&source, line_1based)
+            .map(|(span, snippet)| ExtractedCommandResponse { span, snippet })
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })
 }
 
 /// Appends raw SPSS syntax text to the Syntax Editor, focuses it, and notifies all windows.
 #[tauri::command]
-pub fn paste_syntax_to_editor(
+pub async fn paste_syntax_to_editor(
     app: AppHandle,
-    state: State<'_, AppState>,
     snippet: String,
 ) -> Result<PasteSyntaxResponse, SerializedStatError> {
-    let (doc, from_line, to_line) = state.paste_syntax_to_editor(&snippet)?;
-    let _ = open_or_focus_window(&app, WindowKind::SyntaxEditor);
+    let app_clone = app.clone();
+    let snippet_clone = snippet.clone();
+    let (doc, from_line, to_line) = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let pasted = state.paste_syntax_to_editor(&snippet_clone)?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::SyntaxEditor);
+        Ok::<(SyntaxDocument, usize, usize), SerializedStatError>(pasted)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
     emit_syntax_pasted(&app, doc.clone(), from_line, to_line)?;
     emit_status_message(&app, "Pasted syntax to Syntax Editor", StatusLevel::Info)?;
@@ -157,14 +213,25 @@ pub fn paste_syntax_to_editor(
 
 /// Generates canonical SPSS syntax from a Stage 5 dialog DTO and pastes it into Syntax Editor.
 #[tauri::command]
-pub fn generate_and_paste_syntax(
+pub async fn generate_and_paste_syntax(
     app: AppHandle,
-    state: State<'_, AppState>,
     request: PasteSyntaxRequest,
 ) -> Result<PasteSyntaxResponse, SerializedStatError> {
     let snippet = request.to_syntax();
-    let (doc, from_line, to_line) = state.paste_syntax_to_editor(&snippet)?;
-    let _ = open_or_focus_window(&app, WindowKind::SyntaxEditor);
+    let app_clone = app.clone();
+    let snippet_clone = snippet.clone();
+    let (doc, from_line, to_line) = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let pasted = state.paste_syntax_to_editor(&snippet_clone)?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::SyntaxEditor);
+        Ok::<(SyntaxDocument, usize, usize), SerializedStatError>(pasted)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
     emit_syntax_changed(&app, &doc)?;
     emit_syntax_pasted(&app, doc.clone(), from_line, to_line)?;
     emit_status_message(&app, "Pasted syntax to Syntax Editor", StatusLevel::Info)?;
@@ -200,6 +267,11 @@ pub async fn run_syntax(
         emit_data_mutated(&app, ds_id, version)?;
     }
     if !result.outputs.is_empty() {
+        let app_for_win = app.clone();
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            let _ = open_or_focus_window(&app_for_win, WindowKind::OutputViewer);
+        })
+        .await;
         emit_output_appended(&app, &result.outputs)?;
         emit_output_changed(&app, &state)?;
     }

@@ -1,4 +1,4 @@
-# Release Checklist — StatNova Multi-OS (`v1.0.1`)
+# Release Checklist — StatNova Multi-OS (`v1.0.2`)
 
 Panduan maintainer sebelum menerbitkan rilis resmi Windows, macOS, Linux, dan `statnova` CLI di GitHub Releases.
 

@@ -4,7 +4,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use stat_core::prelude::{ChartSpec, ChartType, Dataset, SerializedStatError, StatError};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
 use crate::events::{emit_output_changed, emit_status_message, StatusLevel};
@@ -52,21 +52,29 @@ pub fn update_chart_spec(
 
 /// Aggregates the active dataset in Rust and appends a new [`ChartSpec`] to the Output Viewer.
 #[tauri::command]
-pub fn build_chart_from_dataset(
+pub async fn build_chart_from_dataset(
     app: AppHandle,
-    state: State<'_, AppState>,
     request: BuildChartRequest,
 ) -> Result<OutputDocumentSnapshot, SerializedStatError> {
-    let ds = state.clone_active_dataset()?;
-    let spec = aggregate_chart_spec(&ds, &request).map_err(SerializedStatError::from)?;
-    let snap = state.append_chart_spec(spec)?;
+    let title = request.title.clone();
+    let app_clone = app.clone();
+    let snap = tauri::async_runtime::spawn_blocking(move || {
+        let state = app_clone.state::<AppState>();
+        let ds = state.clone_active_dataset()?;
+        let spec = aggregate_chart_spec(&ds, &request).map_err(SerializedStatError::from)?;
+        let snap = state.append_chart_spec(spec)?;
+        let _ = open_or_focus_window(&app_clone, WindowKind::OutputViewer);
+        Ok::<OutputDocumentSnapshot, SerializedStatError>(snap)
+    })
+    .await
+    .map_err(|e| {
+        SerializedStatError::from(stat_core::prelude::StatError::ComputationError(format!(
+            "Worker task failed: {e}"
+        )))
+    })??;
+    let state = app.state::<AppState>();
     emit_output_changed(&app, &state)?;
-    let _ = open_or_focus_window(&app, WindowKind::OutputViewer);
-    emit_status_message(
-        &app,
-        format!("Created chart '{}'", request.title),
-        StatusLevel::Info,
-    )?;
+    emit_status_message(&app, format!("Created chart '{title}'"), StatusLevel::Info)?;
     Ok(snap)
 }
 

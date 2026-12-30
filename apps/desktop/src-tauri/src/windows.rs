@@ -1,10 +1,17 @@
 //! Multi-window lifecycle management (`DataEditor`, `OutputViewer`, `SyntaxEditor`).
 
+use std::sync::{Mutex, OnceLock};
+
 use stat_core::prelude::{DatasetSummary, SerializedStatError, StatError};
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 use crate::events::emit_windows_changed;
 use crate::state::{format_data_editor_title, WindowInfo, WindowKind};
+
+fn window_create_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
 
 fn window_spec(kind: WindowKind) -> (&'static str, &'static str, &'static str, f64, f64) {
     match kind {
@@ -67,20 +74,25 @@ pub fn list_open_windows(app: &AppHandle) -> Vec<WindowInfo> {
 }
 
 /// Opens a window for `kind` if it does not exist yet, or brings it into focus.
+///
+/// IMPORTANT: Must only be called from an `async` Tauri command or background thread
+/// (never from a synchronous command or main-thread event handler) to avoid the
+/// Windows WebView2 `WebviewWindowBuilder::build()` deadlock.
 pub fn open_or_focus_window(
     app: &AppHandle,
     kind: WindowKind,
 ) -> Result<WindowInfo, SerializedStatError> {
+    let _create_guard = window_create_lock().lock().ok();
     let (label, default_title, url, width, height) = window_spec(kind);
 
     if let Some(existing) = app.get_webview_window(label) {
         let _ = existing.unminimize();
         let _ = existing.show();
-        existing.set_focus().map_err(map_tauri_err)?;
+        let _ = existing.set_focus();
         let title = existing
             .title()
             .unwrap_or_else(|_| default_title.to_string());
-        emit_windows_changed(app)?;
+        let _ = emit_windows_changed(app);
         return Ok(WindowInfo {
             label: label.to_string(),
             kind,
@@ -89,17 +101,29 @@ pub fn open_or_focus_window(
         });
     }
 
-    let built = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+    let built = match WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
         .title(default_title)
         .inner_size(width, height)
         .min_inner_size(760.0, 520.0)
         .resizable(true)
         .build()
-        .map_err(map_tauri_err)?;
+    {
+        Ok(w) => w,
+        Err(err) => {
+            if let Some(existing) = app.get_webview_window(label) {
+                let _ = existing.unminimize();
+                let _ = existing.show();
+                let _ = existing.set_focus();
+                existing
+            } else {
+                return Err(map_tauri_err(err));
+            }
+        }
+    };
 
     let _ = built.set_focus();
     let title = built.title().unwrap_or_else(|_| default_title.to_string());
-    emit_windows_changed(app)?;
+    let _ = emit_windows_changed(app);
 
     Ok(WindowInfo {
         label: label.to_string(),

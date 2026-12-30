@@ -378,7 +378,7 @@ export const UtilitiesHelpModals: React.FC = () => {
 
   if (activeDialog === "help_licenses") {
     const coreComponents = [
-      ["StatNova", "1.0.1", "MIT (© 2026 M. Riduan / RDN-devApp)"],
+      ["StatNova", "1.0.2", "MIT (© 2026 M. Riduan / RDN-devApp)"],
       ["Polars", "0.55", "MIT"],
       ["nalgebra", "0.33", "Apache-2.0"],
       ["statrs", "0.18", "MIT"],

@@ -2,6 +2,13 @@
 
 Semua perubahan penting pada **StatNova** dicatat dalam dokumen ini mengikuti format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-30
+
+### Fixed
+- **Deadlock Windows WebView2 pada Pembukaan Jendela (Syntax Editor & Output Viewer):** Mengubah seluruh command Tauri yang memanggil `WebviewWindowBuilder::build()` / `open_or_focus_window` (`open_window`, `focus_window`, `new_syntax_document`, `open_syntax_file`, `paste_syntax_to_editor`, `generate_and_paste_syntax`, `new_output_document`, `build_chart_from_dataset`, `paste_procedure_syntax`) menjadi `async` + `spawn_blocking` serta menserialisasi pembuatan jendela dengan mutex agar tidak pernah mengalami deadlock atau *duplicate label error* di Windows.
+- **Penutupan Jendela Native (`X`) Anti-Macet:** Memindahkan seluruh emit di `on_window_event` (`CloseRequested`, `Destroyed`, `Focused`) ke luar main thread Windows dengan `app.emit_to(label, ...)` tepat sasaran, menambahkan *second-click failsafe* (`awaiting_confirm` + `cancel_close_window`), mengubah semua command close-guard menjadi `async`, dan memastikan `app.exit(0)` dipanggil saat jendela utama `data-editor` ditutup.
+- **Stabilitas Syntax Editor & Frontend:** Mengubah `validate_syntax`, `extract_current_command`, `update_syntax_content`, dan `save_syntax_file` ke `async` + `spawn_blocking`, membuka Output Viewer otomatis ketika `run_syntax` menghasilkan output, menambahkan `user-select: text` pada CodeMirror/input/textarea, menambahkan `WindowErrorBoundary` di `main.tsx`, favicon lokal untuk menghilangkan 404, wildcard capability `"windows": ["*"]` + izin event eksplisit, dan CSP `font-src`/`worker-src`.
+
 ## [1.0.1] - 2026-12-29
 
 ### Fixed
